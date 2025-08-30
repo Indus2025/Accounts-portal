@@ -1,0 +1,338 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag cdkDragLockAxis="x">
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                {{view_invoice_data.invoice_number}}
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div class="bg-light" mat-dialog-content *ngIf="!window_minimized">
+
+
+        <div class="pointer shadow d-flex v-center bg-warning text-sm p-2"
+            *ngIf="deal_invoices.length>0 && from!='loop'">
+            There are {{ deal_invoices.length }} other invoices submitted for same deal
+            <span class="filler"></span>
+            <span (click)="showInvoices()" class="btn btn-sm btn-dark"> Show All </span>
+        </div>
+
+        <div class="px-3 mt-1">
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="w-100 d-flex" [class.mb-4]="print_mode">
+                        <span class="filler"></span>
+                        <div class="mb-2">
+                            <button (confirm)="deleteInvoice()" class="context-menu-item"
+                                [swal]="{ title: 'Delete Invoice', text: 'Are you Sure you want to delete this invoice, All the data associated with this.particualar invoice will be deleted.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                type="button" class="btn no-radius btn-sm btn-danger ">
+                                <i data-feather="trash" appFeatherIcon class="icon-md"></i> Delete </button>
+                            <span class="me-1"></span>
+                            <button type="button" class="no-radius btn btn-sm btn-outline-dark  " type="button"
+                                (click)="editInvoice2()"><i data-feather="edit-2" appFeatherIcon class="icon-md"></i>
+                                Edit Invoice </button>
+                            <span class="me-1"></span>
+                            <button type="button" class="no-radius btn-sm btn-dark" type="button"
+                                (click)="downloadInvoice()"><i data-feather="download" appFeatherIcon
+                                    class="icon-md"></i>
+                                Downlaod </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-7">
+                    <label ngbToggle>
+                        <input ngbToggle type="checkbox" (change)="signMode($event)">
+                    </label>
+                    <span> Include Company Stamp </span>
+                </div>
+                <div class="col-5 text-right">
+                    <label ngbToggle>
+                        <input ngbToggle type="checkbox" (change)="printMode($event)">
+                    </label>
+                    <span> Print on Letter-head </span>
+                </div>
+            </div>
+        </div>
+
+
+        <div class=" border-dark m-3" *ngIf="!loader">
+
+            <div class="bg-white border-dark px-4 pb-4 pt-3">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <h3 class="fw-bolder text-success text-underline mt-0 mb-0">{{ view_invoice_data.invoice_type
+                            }}</h3>
+                    </div>
+                    <div *ngIf="!print_mode" class="col-lg-6 mb-3">
+                        <div class="d-block mb-3"> <img src="assets/indus-logo.png" width="150"> </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <p class="text-end mb-1 pb-0 text-sm" *ngIf="edit_mode!='inv_date'"
+                            (dblclick)="edit_mode='inv_date'">
+                            <span class="text-dashed"> Invoice Date :
+                                {{read.getFormattedDateOnly(view_invoice_data.invoice_date)}}
+                            </span>
+                        </p>
+                        <p class="text-end mb-1 text-sm" *ngIf="edit_mode=='inv_date'">
+                            <input #ed_inv_date mask="d0/M0/0000" placeholder=" dd/mm/yyyy" [showMaskTyped]="true"
+                                class="editable">
+                            <br>
+                            <button class="btn btn-sm btn-text text-success" (click)="edit_mode=''"
+                                [disabled]="checkLoader">Cancel</button>
+                            <button class="btn btn-sm btn-text text-success"
+                                (click)="editInvoice('date',ed_inv_date.value)" [disabled]="checkLoader">Save</button>
+                        </p>
+
+                        <p class="text-end text-sm">Deal Ref : {{ deal.ref_number }}</p>
+
+                        <div>
+                            <p class="text-end text-sm" (dblclick)="edit_mode='ref_number'"
+                                *ngIf="edit_mode!='ref_number'">
+                                Invoice Number : <span class="text-dashed"> {{
+                                    view_invoice_data.invoice_number }} </span>
+                            </p>
+                            <p class="text-end text-sm" *ngIf="edit_mode=='ref_number'">
+                                Invoice Number : <input #ed_inv_ref type="text" [disabled]="checkLoader"
+                                    [value]="view_invoice_data.invoice_number" class="editable">
+                                <br>
+                                <button class="btn btn-sm btn-text text-success" (click)="edit_mode=''"
+                                    [disabled]="checkLoader">Cancel</button>
+                                <button class="btn btn-sm btn-text text-success"
+                                    (click)="editInvoice('ref_number',ed_inv_ref.value)"
+                                    [disabled]="checkLoader">Save</button>
+                            </p>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6 pe-1">
+                        <div class="p-3 bg-pail-green">
+                            <h5 class="text-success mb-2">Billed by</h5>
+                            <p *ngIf="deal.branch=='bdo' || deal.branch=='' || deal.branch=='both' " class="mb-1">
+                                <strong>Indus Real Estate LLC</strong><br>
+                                Burdubai, Dubai, UAE, PO:118163
+                            </p>
+                            <p *ngIf="deal.branch=='dmcc'" class="mb-1">
+                                <strong>Indus Real Estate LLC</strong><br>
+                                4H Almas Tower, Jumeirah Lake Towers <br> (Cluster G), Dubai, UAE, PO:118163
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-6 ps-1">
+                        <div class="bg-pail-green p-3">
+                            <h5 class="text-success mb-2">Billed to</h5>
+                            <p class="mb-0">
+                                {{ to_user_data.name }}
+                                <span *ngIf="to_user_data.address"><br>
+                                    {{ to_user_data.address }}</span>
+                                <span *ngIf="view_invoice_data.address"><br> {{view_invoice_data.address}}</span>
+                                <span *ngIf="view_invoice_data.trn && view_invoice_data.trn!=''">
+                                    <br>(TRN : {{
+                                    view_invoice_data.trn }}) </span>
+                                <span *ngIf="optional_TRN && optional_TRN!='' "> <br> TRN:
+                                    {{optional_TRN}}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="mt-0 d-flex justify-content-center w-100">
+                    <div class="table-responsive w-100">
+                        <div class="d-flex mb-2">
+                            <span class="filler"></span>
+
+                        </div>
+                        <table class="table br-r-top invoice-table table-in-main br-l-top table-small table-responsive">
+                            <thead>
+                                <tr class="bg-success br-r-top br-l-top ">
+                                    <th class="text-white br-l-top">Property </th>
+                                    <th class="text-end text-white">Unit</th>
+                                    <th class="text-end text-white">
+                                        <span
+                                            *ngIf="deal.category=='offplan' || deal.category=='sale' || deal.category=='resale' ">
+                                            Purchaser
+                                        </span>
+                                        <span *ngIf="deal.category=='rent'"> Tenant </span>
+                                    </th>
+                                    <th class="text-end text-white">Property Value </th>
+                                    <th class="text-end text-white">Comm. %</th>
+                                    <th class="text-end text-white">Claiming %</th>
+                                    <th class="text-end text-white br-r-top">Comm. Payable </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="text-end">
+                                    <td class="text-start py-3"> {{ deal.building_name }} ,{{ property }} </td>
+                                    <td> {{ deal.unit_number }} </td>
+                                    <td class="text-capitalize"> {{ second_party.name }} </td>
+                                    <td> {{ read.decimalMod(deal.purchase_price,2) | number }} </td>
+                                    <td> {{ read.decimalMod(deal.commission_percentage,2) | number }} </td>
+                                    <td> {{ read.decimalMod(final_percentage,2) | number }}% </td>
+                                    <td> {{ read.decimalMod(view_invoice_data.amount,2) | number }} </td>
+                                </tr>
+
+                                <tr *ngIf="view_invoice_data.vat_percentage>0" class="text-end">
+                                    <td class="text-start" colspan="5">Value Added Tax (VAT) TRN NO :
+                                        100015989500003</td>
+                                    <td> {{ read.decimalMod(view_invoice_data.vat_percentage,2) | number }} %</td>
+                                    <td> AED {{ read.decimalMod(view_invoice_data.vat_amount,2) | number }} </td>
+                                </tr>
+                                <tr class="text-end">
+                                    <td class="text-start" colspan="3">Total</td>
+                                    <td></td>
+                                    <td colspan="3">
+                                        <h3> <span class="text-sm">AED</span> {{
+                                            read.decimalMod(view_invoice_data.total_amount,2)
+                                            | number
+                                            }} </h3>
+                                    </td>
+                                </tr>
+                                <tr class="text-right bg-light border-top-dark">
+                                    <td colspan="7">
+                                        <p class="text-capitalize text-danger">
+                                            {{ inwords }} </p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-2 w-100">
+
+
+
+
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="text-success mb-1"> Account Details </h5>
+                        </div>
+                        <div class="col-md-5">
+                            <table class="table-small table invoice-table lesstable">
+                                <tbody>
+                                    <tr>
+                                        <td class="bold"> Account Number </td>
+                                        <td class="text-end"> {{indus_bank.account_number }} </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="bold"> Bank Name </td>
+                                        <td class="text-end"> {{indus_bank.bank_name }} </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="bold"> Beneficiary Name </td>
+                                        <td class="text-end"> {{indus_bank.account_name }} </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="bold"> Swift </td>
+                                        <td class="text-end"> {{indus_bank.swift }} </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="bold"> Branch </td>
+                                        <td class="text-end"> {{indus_bank.branch_name }} </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="bold"> IBAN Number </td>
+                                        <td class="text-end"> {{indus_bank.iban_number }} </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="bold"> TRN NO </td>
+                                        <td class="text-end"> 100015989500003 </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-2">
+                            <!-- <img src="assets/qr-sample.png" class="img-fluid"> -->
+                        </div>
+                        <div class="col-5">
+                            <table class="table table-small invoice-table lesstables">
+                                <tbody>
+                                    <tr>
+                                        <td>Total Commission </td>
+                                        <td> <b>AED {{ read.decimalMod(deal.commission_amount,2) | number }} </b></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Claiming Percentage </td>
+                                        <td><b> {{ read.decimalMod(view_invoice_data.percentage,2) }}</b> </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Claiming Amount </td>
+                                        <td> <b>AED {{ read.decimalMod(view_invoice_data.total_amount,2) | number }}
+                                            </b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+
+
+                    </div>
+
+                    <div class="row ">
+                        <div class="col-12 mb-2 mt-3">
+                            <h5 class="text-success mb-0">Additional Notes</h5>
+                            <p class="text-sm">{{view_invoice_data.note}} </p>
+                        </div>
+                    </div>
+
+                    <div class="row ">
+                        <div class="col-7 mb-2 mt-3">
+
+                            <div class="text-left" *ngIf="signature_mode">
+                                <div class="d-block ps-3"
+                                    *ngIf="deal.branch=='BDO' || deal.branch=='' || deal.branch=='Both' "> <img
+                                        src="assets/stamp.png" width="120">
+                                </div>
+                                <div class="d-block ps-3" *ngIf="deal.branch=='dmcc'"> <img src="assets/stamp2.jpg"
+                                        width="120">
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="col-5 mb-2 mt-3">
+                            <h5 class="text-muted v-center text-uppercase mb-0 d-flex"> Signed by <div ngbDropdown>
+                                    <button class="ms-2 btn-xs btn btn-light" id="dropdownBasic5" ngbDropdownToggle>
+                                        <i class="mdi mdi-chevron-down"></i>
+                                        Change</button>
+                                    <div ngbDropdownMenu aria-labelledby="dropdownBasic5">
+                                        <button (click)="selected_sign_user=sign_user" ngbDropdownItem
+                                            *ngFor="let sign_user of sign_users">
+                                            {{ sign_user.name }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </h5>
+                            <p class="text-sm mt-3">{{ selected_sign_user.name }}</p>
+                            <p class="text-sm">{{ selected_sign_user.job }}</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="letter-head-bottom pb-2 bg-white "
+                *ngIf="deal.branch=='bdo' || deal.branch=='' || deal.branch=='Both' ">
+                <img src="assets/footer2.png" class="img-fluid">
+            </div>
+            <div class="letter-head-bottom bg-white" *ngIf="deal.branch=='dmcc'">
+                <img src="assets/footer.png" class="img-fluid">
+            </div>
+
+        </div>
+
+
+    </div>
+</div>

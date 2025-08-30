@@ -1,0 +1,47 @@
+.task-tab {
+    background-color: #f0f0f0;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+}
+.task-tab-inner {
+    cursor: pointer;
+    text-align: left;
+    padding: 13px !important;
+    border-radius: 0;
+    min-width: 200px;
+    
+    font-size: 13px !important;
+    font-weight: bold;
+    user-select: none;
+    i {
+        font-size: 18px;
+        color: #555;
+    }
+}
+
+.br-left-10 {
+    border-radius: 0px !important;
+    border-top-left-radius: 10px !important;
+}
+
+.task-tab-active {
+    border-bottom: 3px solid #1c71d1 !important;
+    background-color: #d0d0d0;
+    color: #1c71d1 !important;
+    i {
+        color: #1c71d1 !important;
+    }
+}
+
+.task-tab-table tbody > tr > td {
+    height: 30px !important ;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    vertical-align: middle !important;
+}
+.task-tab-table  thead > tr > th {
+    padding-bottom:5px;padding-top: 0px !important  ;
+    color: #777 !important;
+    text-transform: capitalize !important;
+}
+.btn-circled{ border-radius: 20px; }

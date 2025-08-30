@@ -1,0 +1,163 @@
+<div class="min-59">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12 px-0">
+                <div class="loader-class" *ngIf="loader">
+                    <div>
+                        <span class="spinner-border text-primary spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <span class="mx-1">Loading Agents Data...</span>
+                    </div>
+                </div>
+
+
+
+                <div *ngIf="!loader">
+
+
+                    <div class="d-flex align-items-center flex-wrap text-nowrap mb-2">
+                        <input (keyup)="shortlist($any($event.target).value)" type="text" class="table-search"
+                            placeholder="Search..">
+                        <span class="gap"></span>
+                        <button class="btn text-primary btn-text" (click)="loadData('')"> Reload
+                        </button>
+                        <span class="filler"></span>
+                        <button class="btn btn-danger btn-sm" type="button" (click)="downloadPDF()"> <i
+                                class="mdi mdi-download"></i>
+                            Download PDF </button>
+                        <span class="gap"></span>
+                        <button class="btn text-primary btn-text" (click)="filter_open=!filter_open"> <i
+                                class="mdi mdi-filter"></i> {{
+                            !filter_open?'Show ':'Hide ' }} Filters
+                        </button>
+                        <ng-container *ngIf="filter_open">
+                            <app-picker (Daterange)="setDateRange($event)"></app-picker>
+                            <!-- <app-picker [start]="start_date" [end]="end_date" (Daterange)="setDateRange($event)"></app-picker> -->
+                            <button class="btn btn-link text-danger btn-sm" (click)="clearDate()"
+                                *ngIf="filter.start_date"> Clear
+                            </button>
+                            <span class="gap"></span>
+                            <div class="width-200px">
+                                <ng-select (change)="navigate('branch',$event)" (ngModel)="'All'"
+                                    (clear)="navigate('branch',null)" [items]="['BDO','DMCC','All']" bindLabel="title"
+                                    bindValue="id" [searchable]="true">
+                                </ng-select>
+                            </div>
+                        </ng-container>
+                    </div>
+
+
+
+                    <table class="table table-leader-board">
+                        <thead>
+                            <tr>
+
+                                <th colspan="2"> </th>
+                                <th (click)="sortItems('deal')">
+                                    <div class="d-flex v-center pointer"> Deals <span class="filler"></span> <i
+                                            class="mdi mdi-sort"></i> </div>
+                                </th>
+                                <th (click)="sortItems('indus')">
+                                    <div class="d-flex v-center pointer"> Indus Share <span class="filler"></span> <i
+                                            class="mdi mdi-sort"></i> </div>
+                                </th>
+                                <th>
+                                    <div class="d-flex v-center pointer"> Direct </div>
+                                </th>
+                                <th>
+                                    <div class="d-flex v-center pointer"> Shared </div>
+                                </th>
+                                <th>Rent</th>
+                                <th>Sale</th>
+                                <th>Offplan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr (click)="openAgentReport(whole_item.id)" *ngFor="let whole_item of whole_array">
+                                <td width="50" class="vertical-middle bg-crown">
+                                    <div class="v-center text-center">
+                                        <img *ngIf="whole_item.score_rank==1" src="assets/crown.png" width="32">
+                                        <img *ngIf="whole_item.score_rank==3" src="assets/3rd.png" width="32">
+                                        <img *ngIf="whole_item.score_rank==2" src="assets/winner.png" width="32">
+                                        <h4 class="leader-first number-font" *ngIf="whole_item.score_rank>3">{{
+                                            whole_item.score_rank }} <sup>th</sup> </h4>
+                                    </div>
+                                </td>
+                                <td>
+
+                                    <div class="pl-2 v-center d-flex nowrap">
+                                        <div *ngIf="whole_item.dp">
+                                            <img width="50" class="rounded-circle border-leader2"
+                                                src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{whole_item.dp}}">
+                                        </div>
+                                        <div *ngIf="!whole_item.dp">
+                                            <img width="50" class=" rounded-circle border-leader2"
+                                                src="assets/female2.png" *ngIf="whole_item.gender=='female'">
+                                            <img width="50" class=" rounded-circle border-leader2"
+                                                src="assets/male2.png" *ngIf="whole_item.gender=='male'">
+                                            <img width="50" class=" rounded-circle border-leader2" src="assets/uni.png"
+                                                *ngIf="!whole_item.gender || whole_item.gender ==''">
+                                        </div>
+                                        <span class="mx-2"></span>
+                                        <div>
+                                            <h5 class="mb-1"> {{ whole_item.agent_name | slice:0:25 }}</h5>
+                                            <div class="border-left-55 amount-scored number-font">
+                                                <span *ngIf="whole_item.amount>0">
+                                                    <i class="feather icon-star"></i> AED {{ whole_item.amount |
+                                                    number:'1.0-0' }} </span>
+                                                <span *ngIf="!whole_item.amount || whole_item.amount==0 ">0.00 </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="bg-light text-center number-font border-primary"> <span
+                                        class="d-block text-lg"> {{ whole_item.deal_count }} </span> {{
+                                    read.SorP(whole_item.deal_count,'Deal') }} </td>
+                                <td class="fw-bolder text-primary"> {{ (whole_item.deal_count>0)?'AED':'' }} {{
+                                    whole_item.to_indus | number : '1.0-0'
+                                    }} </td>
+                                <td>{{ whole_item.direct_deals}} {{ read.SorP(whole_item.direct_deals,'Deal') }}<br>
+                                    <span
+                                        class="text-muted-2 number-font text-right">{{(whole_item.direct_commission>0)?'AED':''}}
+                                        {{
+                                        whole_item.direct_commission | number:'1.0-0' }} </span>
+                                </td>
+                                <td>{{ whole_item.shared_deals}} {{ read.SorP(whole_item.shared_deals,'Deal') }}<br>
+                                    <span class="text-muted-2 number-font">
+                                        {{(whole_item.shared_commission>0)?'AED':''}} {{
+                                        whole_item.shared_commission | number:'1.0-0' }}
+                                    </span>
+                                </td>
+                                <td>{{ whole_item.rent}} {{ read.SorP(whole_item.rent,'Deal') }}<br>
+                                    <span class="text-muted-2 number-font">
+                                        {{(whole_item.commission_amount_rent>0)?'AED':''}} {{
+                                        whole_item.commission_amount_rent | number:'1.0-0' }}
+                                    </span>
+                                </td>
+                                <td>{{ whole_item.sale}} {{ read.SorP(whole_item.sale,'Deal') }}<br>
+                                    <span class="text-muted-2 number-font">
+                                        {{(whole_item.commission_amount_sale>0)?'AED':''}} {{
+                                        whole_item.commission_amount_sale | number:'1.0-0' }}
+                                    </span>
+                                </td>
+                                <td>{{ whole_item.offplan}} {{ read.SorP(whole_item.offplan,'Deal') }}<br>
+                                    <span class="text-muted-2 number-font">
+                                        {{(whole_item.commission_amount_offplan>0)?'AED':''}} {{
+                                        whole_item.commission_amount_offplan | number:'1.0-0' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+
+                </div>
+
+
+
+
+            </div>
+        </div>
+    </div>
+</div>

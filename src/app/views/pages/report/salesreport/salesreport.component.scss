@@ -1,0 +1,75 @@
+tr.mat-header-row {
+    cursor: pointer;
+}
+tr.mat-footer-row {
+    font-size: 13px !important;
+    padding: 0 !important;
+}
+.table-excel th {
+    background-color: #072d58;
+    color: #fff;
+    text-align: center;
+    text-transform: capitalize;
+    font-size: 11px !important;
+    line-height: 14px !important;
+    padding: 8px 10px !important;
+    vertical-align: middle;
+    height: 100%;
+    border-right: 1px solid #f0f0f0 !important;
+    border-top: 0px solid #f0f0f0 !important;
+}
+.table-excel td {
+    text-transform: capitalize;
+    font-size: 11px !important;
+    padding: 0px 5px;
+    vertical-align: middle !important;
+    font-weight: 500 !important;
+    border-right: 1px solid #f0f0f0 !important;
+}
+
+.table-fixo-rep {
+    padding-right: 2.5px !important;
+    background-color: #fff;
+    overflow-y: auto;
+    min-height: 450px !important;
+    max-height: calc(100vh - 160px) !important;
+}
+
+tr.mat-header-row {
+    height: 40px !important;
+    z-index: 555 !important;
+}
+
+tr.mat-footer-row td{
+    padding:0 !important;
+}
+
+tr.mat-row {
+    height: 35px !important;
+}
+
+.th-inner {
+    cursor: pointer;
+    font-size: 11px !important;
+    line-height: 14px !important;
+    background-color: #072d58 !important;
+    color: #fff !important;
+    padding-left: 8px !important;
+}
+.descent-width {
+    min-width: 250px !important;
+}
+.widthe-man {
+    min-width: 150px !important;
+}
+.widther-date {
+    width: 200px !important;
+}
+.forcesmall {
+    width: 50px !important;
+}
+
+.sm-td {
+    width: 30px !important;
+}
+.rangefil{ position: absolute !important;width:400px;height: 400px;z-index: 999;padding:15px; }

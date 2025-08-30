@@ -1,0 +1,159 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-text text-white no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div class="bg-white" mat-dialog-content>
+        <div class="p-4">
+            <form [formGroup]="taskAdd" (ngSubmit)="addSubmit()">
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <label class="col-form-label">Bucket</label>
+                            <span class="filler"></span>
+                            <button (click)="createNew('bucket')" class="btn-xs text-primary p-0 btn btn-text"
+                                type="button">Create
+                                New
+                            </button>
+                        </div>
+                        <ng-select class="pl-0 col-12" formControlName="bucket" [items]="bucket_list" bindLabel="name"
+                            bindValue="slug" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="col-form-label"> Title
+                            <span class="required-error">Required</span>
+                        </label>
+                        <div class="width-100">
+                            <input #taskTitle class="form-control" type="text" formControlName="title" matInput
+                                placeholder="Task title">
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <label class="col-form-label">Priority <span class="required-error">Required</span> </label>
+                        <ng-select formControlName="priority" [clearable]="false">
+                            <ng-option value="low"> Low </ng-option>
+                            <ng-option value="medium"> Medium </ng-option>
+                            <ng-option value="high"> High</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="col-form-label">Complexity </label>
+                        <ng-select class="pl-0 col-12" formControlName="complexity" [items]="complexity_list"
+                            bindLabel="name" bindValue="slug" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+
+
+                    <div class="col-md-6">
+                        <label class="col-form-label">Task date </label>
+                        <div class="input-group">
+                            <div class="input-group">
+                                <input type="date" formControlName="task_date" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="col-md-6">
+                        <label class="col-form-label">Due date </label>
+                        <div class="input-group">
+                            <div class="input-group">
+                                <input formControlName="due_date" class="form-control" type="date">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- <div class="col-md-12">
+                        <fieldset class="mt-4 mb-2">
+                            <legend>E.T.A (Estimated Time) </legend>
+                            <div class="pt-3">
+                                <div class="row">
+                                    <div class="col-3 pe-1">
+                                        <input type="text" class="form-control" #ETA_value>
+                                    </div>
+                                    <div class="col-3 ps-1">
+                                        <ng-select [clearable]="false" (change)="calculateETA($event,ETA_value.value)">
+                                            <ng-option value="minute"> Minute </ng-option>
+                                            <ng-option value="hour"> Hour </ng-option>
+                                            <ng-option value="day"> Day </ng-option>
+                                            <ng-option value="week"> Week </ng-option>
+                                            <ng-option value="month"> Month </ng-option>
+                                        </ng-select>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 text-capitalize">
+                                            {{required_time}}
+                                        </div>
+                                    </div>
+                                    <div class="col-12 pt-2">
+                                        <div class="text-left br-min p-2 bg-light" *ngIf="required_time">
+                                            <p class="mb-0 text-sm"> <strong class="text-muted"> <i
+                                                        class="feather icon-calendar"></i> Approx. ETA : </strong> {{
+                                                read.getFormattedDate(required_time_date) }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div> -->
+                    <ng-container>
+                        <div class="col-md-12" *ngIf="action=='add'">
+                            <label class="col-form-label"> <i class="feather icon-search"></i> Assigned to</label>
+                            <ng-select bindLabel="full_name" (change)="setAssignee($event)" formControlName="assignee"
+                                bindValue="userID" [searchable]="true" [clearable]="false" [items]="emp_list">
+                            </ng-select>
+                        </div>
+
+
+                        <div class="col-md-12">
+                            <label class="col-form-label"> <i class="feather icon-search"></i> Ultimate Task
+                                Benefficiary</label>
+                            <ng-select bindLabel="full_name" formControlName="utb" [multiple]="true" bindValue="userID"
+                                [searchable]="true" [clearable]="false" [items]="emp_list">
+                            </ng-select>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="col-form-label"> <i class="feather icon-search"></i> Tag User</label>
+                            <ng-select bindLabel="full_name" formControlName="tag" [multiple]="true" bindValue="userID"
+                                [searchable]="true" [clearable]="false" [items]="emp_list">
+                            </ng-select>
+                        </div>
+                    </ng-container>
+
+                    <div class="col-md-12">
+                        <label class="col-form-label"> Description <span class="required-error">Required</span>
+                        </label>
+                        <textarea rows="7" formControlName="comment" class="form-control"></textarea>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <div class=" d-flex bg-white">
+                            <span class="filler"></span>
+                            <button type="button" class="btn btn-light px-3 mx-1" mat-dialog-close>Cancel</button>
+                            <button type="submit" name="submit" class="btn btn-secondary px-4"
+                                [disabled]="submitLoader">
+                                <span *ngIf="submitLoader">Saving Data...</span> <span *ngIf="!submitLoader"> Submit
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

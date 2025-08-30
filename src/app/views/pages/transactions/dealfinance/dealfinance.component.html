@@ -1,0 +1,194 @@
+<div class="overall-transaction">
+
+    <table class="table table-overview table-small table-borderless mb-4">
+        <tbody>
+            <tr>
+                <th> Property Value </th>
+                <td colspan="2"> AED {{ property_price | number }}</td>
+            </tr>
+            <tr>
+                <th> Commission </th>
+                <td> {{ actual_commission_percentage | number }}%</td>
+                <td> AED {{ actual_commission_amount | number }}</td>
+            </tr>
+            <tr>
+                <th> VAT </th>
+                <td> {{ vat_percentage | number }}%</td>
+                <td> AED {{ vat_amount | number }}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2"> Total </th>
+                <td> AED {{ total_amount | number }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="my-5">
+    </div>
+
+    <div *ngIf="internal_share_list.length>0">
+        <table class="table table-overview table-borderless mb-4" *ngIf="CU.rank==1">
+            <tbody>
+                <tr>
+                    <th>External Sharing </th>
+                    <td colspan="2"> AED {{ total_ext_amount | number }}</td>
+                </tr>
+                <tr>
+                    <th> Other External Expenses </th>
+                    <td colspan="2"> AED {{ total_other_amount?total_other_amount:0 | number
+                        }}
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th> Total External Amount</th>
+                    <td colspan="2"> AED {{ total_outgoing?total_outgoing:0 | number }}</td>
+                </tr>
+            </tfoot>
+
+        </table>
+
+        <table class="table table-overview table-borderless" *ngIf="CU.rank==1">
+            <tbody>
+                <tr>
+                    <th>Gross Indus Commission <p class="text-xs text-muted"> commission - Total Ext. amount </p>
+                    </th>
+                    <td colspan="2"> AED {{ deal_details.gross_commission | number }}</td>
+                </tr>
+                <tr>
+                    <th> <i class="mdi mdi-minus-box text-danger"></i> Total Internal Share </th>
+                    <td colspan="2"> AED
+                        <span *ngIf="internal_share_list.length>0">
+                            {{ (deal_details.gross_commission -
+                            net_indus_commission - other_internal_expence ) |
+                            number }}
+                        </span>
+                        <span *ngIf="internal_share_list.length==0">0</span>
+                    </td>
+                </tr>
+                <tr *ngIf="other_internal_expence>0">
+                    <th> <i class="mdi mdi-minus-box text-danger"></i> Other Internal Expense
+                    </th>
+                    <td colspan="2"> AED {{ other_internal_expence | number }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+        <div class="p-3 bg-light" *ngIf="CU.rank==1">
+            <p class="text-muted mb-0"> Net Commission </p>
+            <h3 class="mb-0"> AED {{ net_indus_commission | number }} </h3>
+        </div>
+
+        <div *ngIf="CU.rank==1">
+            <div class="p-2 d-flex bg-white mt-2" *ngIf="additional_expenses>0">
+                <p class="text-danger mb-0"> <i class="mdi mdi-minus-box text-danger"></i> Additional Internal Expenses
+                </p>
+                <span class="filler"></span>
+                <h5 class="mb-0"> AED {{ additional_expenses | number }} </h5>
+            </div>
+
+
+            <div *ngIf="indus_profit>0">
+                <div class="mt-2 p-3 bg-light">
+                    <p class="text-primary mb-0"> Indus Profit (<small>After covering internal expenses</small>)</p>
+                    <h3 class="mb-0 text-primary"> AED {{ indus_profit | number }} </h3>
+                </div>
+            </div>
+
+            <div *ngIf="manager_commission>0">
+                <div class="p-2 d-flex bg-white pointer mt-2" (click)="showMCLoop=!showMCLoop">
+                    <p class="text-danger mb-0"> Manager's Commission </p>
+                    <span class="filler"></span>
+                    <h5 class="mb-0"> AED {{ manager_commission | number }} </h5>
+                </div>
+                <div class="" *ngIf="showMCLoop">
+                    <table class="table table-small table-bordered">
+                        <tbody>
+                            <tr *ngFor="let manager_fee_item of manager_fee_loop">
+                                <td> {{ manager_fee_item.first_name }} </td>
+                                <td> AED {{ manager_fee_item.amount }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div *ngIf="final_indus_profit>0">
+                    <div class="mt-2 p-3 bg-light">
+                        <p class="text-primary mb-0">Final Indus Profit (<small>After covering manager's
+                                commission</small>)
+                        </p>
+                        <h3 class="mb-0 text-primary"> AED {{ final_indus_profit | number }} </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Button trigger modal -->
+        <button class="btn btn-danger btn-sm mt-2" *ngIf="CU.rank==1" [disabled]="CU.type!='AD' &&  CU.type!='AC'"
+            (click)="openBasicModal(basicModal)"> Manager's
+            Commission </button>
+
+    </div>
+
+
+
+
+
+    <!-- Modal -->
+    <ng-template #basicModal let-modal>
+        <div class="modal-header bg-light">
+            <h5 class="modal-title" id="exampleModalLabel">Manager's Commission </h5>
+            <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="pb-3">
+                <p> Manager's commission will be deducted from net indus commission , which will gives the final indus
+                    profit.</p>
+                <h5 class="mt-3"> Net Commission : {{ indus_profit | number }} </h5>
+                <div class="my-2 row">
+                    <div class="col-12">
+                        <label class="col-form-label">Manager </label>
+                        <ng-select (change)="setManger($event)" [items]="seniors_list" [searchable]="true"
+                            bindLabel="first_name" bindvalue="userID">
+                        </ng-select>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label">Percentage </label>
+                        <div class="input-group">
+                            <input #percenter type="text" [value]="percentage_set"
+                                (keyup)="calculateAmount($any($event).target.value)" class="form-control"
+                                placeholder="0.00">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-8">
+                        <label class="col-form-label">Amount </label>
+                        <div class="input-group">
+                            <input #amounter type="text" [value]="amount_set"
+                                (change)="calculatePercent($any($event).target.value)" class="form-control"
+                                placeholder="0.00">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">AED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="modal.close('by: close button')">Close</button>
+                <button type="button" class="btn btn-primary" *ngIf="percentage_set<100 && percentage_set>0"
+                    (click)="modal.close({val: amounter.value,mode:'save'})">Save
+                    changes</button>
+            </div>
+        </div>
+    </ng-template>
+
+</div>

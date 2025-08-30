@@ -1,0 +1,116 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-light v-center d-flex p-1 dragcursor" mat-dialog-header>
+            <!-- <p class="mb-0 px-2 text-sm text-dark"> Modify Permission </p> -->
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-light btn-sm btn pointer">
+                <i class="mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div mat-dialog-content>
+        <form (ngSubmit)="permissionSubmit()" [formGroup]="permissionForm">
+            <div class="px-0 border py-0">
+
+                <table class="table table-small permiss-table">
+                    <thead>
+                        <tr>
+                            <th>Permission</th>
+                            <th class="text-right">Read</th>
+                            <th class="text-right">Write</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Transaction</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="transaction_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox"
+                                    formControlName="transaction_write"></td>
+                        </tr>
+                        <tr>
+                            <th>Invoices</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="invoice_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="invoice_write">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Vouchers & Cheque Request </th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="voucher_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="voucher_write">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Customers</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="customer_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="customer_write">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Employees</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="employee_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="employee_write">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Deal Reports</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="report"></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th>Tasks & Assigns</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="task_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="task_write"></td>
+                        </tr>
+                        <tr>
+                            <th>General Attendance</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="attendance_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="attendance_write">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>File Manager</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="file_read"></td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="file_write"></td>
+                        </tr>
+                        <tr>
+                            <th>LMS Access</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="lms_read"></td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="lms_write"></td>
+                        </tr>
+                        <tr>
+                            <th>System Settings</th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="settings"></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th> Employee Requets </th>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="request_read">
+                            </td>
+                            <td><input class="form-check-input me-1" type="checkbox" formControlName="request_write">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="d-flex bg-light p-2 mt-3">
+                    <span class="filler"></span>
+                    <button class="btn btn-sm btn-outline-dark no-radius me-1" type="button" mat-dialog-close> Cancel
+                    </button>
+                    <button class="btn btn-sm btn-dark no-radius" type="submit"> Save Changes </button>
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+
+</div>

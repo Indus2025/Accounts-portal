@@ -1,0 +1,225 @@
+<div mat-dialog-container>
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-2 v-center d-flex dragcursor no-radius" mat-dialog-header>
+            <p class="mb-0 px-3 mr-3 text-white">
+                <i class="mdi mdi-user"></i> Agent Listing Report <i class="feather icon-chevron-right"></i> {{ agent_details.name | titlecase }}
+                <span *ngIf="agent_details.dateFilter && agent_details.dateFilter.start_date" class="ms-2 badge bg-warning text-dark">
+                    <i class="mdi mdi-calendar"></i> {{ agent_details.dateFilter.start_date | date:'dd/MM/yyyy' }} - {{ agent_details.dateFilter.end_date | date:'dd/MM/yyyy' }}
+                </span>
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div mat-dialog-content class="p-0">
+        <div class="text-center p-4" *ngIf="loader">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 mb-0">Loading data...</p>
+        </div>
+
+        <div *ngIf="!loader" class="p-3">
+            <!-- Agent Profile & Stats Row -->
+            <div class="row mb-3">
+                <!-- Agent Profile -->
+                <div class="col-md-4 ">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3 flex-shrink-0">
+                                    <img *ngIf="agent_details.dp"
+                                         [src]="read.getURLs().base_url + 'uploads_public/dp/thumb/' + agent_details.dp"
+                                         [alt]="agent_details.name"
+                                         class="rounded-circle"
+                                         width="60"
+                                         height="60">
+                                    <img *ngIf="!agent_details.dp && agent_details.gender=='female'"
+                                         src="assets/female.jpg"
+                                         [alt]="agent_details.name"
+                                         class="rounded-circle"
+                                         width="60"
+                                         height="60">
+                                    <img *ngIf="!agent_details.dp && agent_details.gender=='male'"
+                                         src="assets/male.jpg"
+                                         [alt]="agent_details.name"
+                                         class="rounded-circle"
+                                         width="60"
+                                         height="60">
+                                    <img *ngIf="!agent_details.dp && !agent_details.gender"
+                                         src="assets/uni.png"
+                                         [alt]="agent_details.name"
+                                         class="rounded-circle"
+                                         width="60"
+                                         height="60">
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-2 fw-bold text-dark">{{ agent_details.name | titlecase }}</h5>
+                                    <div class="d-flex flex-column gap-1">
+                                        <div class="d-flex align-items-center">
+                                            <i class="mdi mdi-phone text-primary me-2"></i>
+                                            <span class="text-muted">{{ agent_details.phone }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <i class="mdi mdi-email text-primary me-2"></i>
+                                            <span class="text-muted">{{ agent_details.email }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Stats -->
+                <div class="col-md-8">
+                    <div class="row g-2">
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Property Value</div>
+                                    <div class="fw-bold">AED {{ totalValue | number:'1.0-0' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Total Deals</div>
+                                    <div class="fw-bold">{{ totalDeals | number }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Commission</div>
+                                    <div class="fw-bold">AED {{ totalCommission | number:'1.0-0' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Net Indus</div>
+                                    <div class="fw-bold">AED {{ totalNetIndus | number:'1.0-0' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Total Listing Cost</div>
+                                    <div class="fw-bold">AED {{ totalListingsCost | number:'1.0-0' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Bayut Listings</div>
+                                    <div class="fw-bold">{{ totalBayutListings | number }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Property Finder Listings</div>
+                                    <div class="fw-bold">{{ totalPropertyFinderListings | number }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card bg-light-blue text-white border-0">
+                                <div class="card-body p-2 text-center">
+                                    <div class="small mb-1">Total Listings</div>
+                                    <div class="fw-bold">{{ totalListings | number }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light py-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold">Performance Summary</h6>
+                        <!-- <div class="d-flex gap-3">
+                            <span class="badge bg-danger">Bayut</span>
+                            <span class="badge bg-success">Property Finder</span>
+                            <span class="badge bg-primary">Dubizzle</span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-small table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Portal</th>
+                                    <th *ngIf="show_basic_cost">Amount Spent</th>
+                                    <th>Total Listing Cost</th>
+                                    <th>Listings</th>
+                                    <th>Credits Used</th>
+                                    <th>Leads</th>
+                                    <th>Closure Deals</th>
+                                    <th>Property Value</th>
+                                    <th>Total Commission</th>
+                                    <th>Gross</th>
+                                    <th>Agent Amount</th>
+                                    <th>Net Indus</th>
+                                    <th>Profitability</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let listing_item of listing_data" [class]="listing_item.portalClass">
+                                    <td class="fw-bolder">
+                                        <span *ngIf="listing_item.portal=='by'">Bayut</span>
+                                        <span *ngIf="listing_item.portal=='pf'">Property Finder</span>
+                                        <span *ngIf="listing_item.portal=='du'">Dubizzle</span>
+                                        <span *ngIf="listing_item.isLeadSourceRow">{{ listing_item.portalName }}</span>
+                                    </td>
+                                    <td *ngIf="show_basic_cost" class="fw-bolder"> AED {{ listing_item.listing_cost | number:'1.0-0' }}</td>
+                                    <td class="fw-bolder"> AED {{ listing_item.addition | number:'1.0-0' }}</td>
+                                    <td>{{ listing_item.listings | number }}</td>
+                                    <td>{{ listing_item.credit_used | number }}</td>
+                                    <td>{{ listing_item.leads | number }}</td>
+                                    <td>{{ listing_item.sales_count | number }}</td>
+                                    <td>AED {{ listing_item.purchase_price | number :'1.0-0' }}</td>
+                                    <td>AED {{ listing_item.commission_amount | number :'1.0-0' }}</td>
+                                    <td>AED {{ listing_item.gross_commission | number :'1.0-0' }}</td>
+                                    <td>AED {{ listing_item.agent_amount | number :'1.0-0' }}</td>
+                                    <td>AED {{ listing_item.net_indus | number :'1.0-0' }}</td>
+                                    <td>AED {{ listing_item.profitability | number :'1.0-0' }} </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-dark">
+                                <tr>
+                                    <td><strong>Total</strong></td>
+                                    <td *ngIf="show_basic_cost"> AED {{ totalListingsCost | number }}</td>
+                                    <td class="fw-bolder">AED {{ totalAddition | number: '1.0-0' }}</td>
+                                    <td>{{ totalListings | number }}</td>
+                                    <td>{{ totalCreditsUsed | number }}</td>
+                                    <td>{{ totalLeads | number }}</td>
+                                    <td>{{ totalDeals | number }}</td>
+                                    <td>AED {{ totalValue | number: '1.0-0' }}</td>
+                                    <td>AED {{ totalCommission | number: '1.0-0' }}</td>
+                                    <td> AED {{ totalGross | number: '1.0-0' }}</td>
+                                    <td> AED {{ totalAgentAmount | number: '1.0-0' }}</td>
+                                    <td>AED {{ totalNetIndus | number: '1.0-0' }}</td>
+                                    <td>AED {{ totalProfitability | number: '1.0-0' }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

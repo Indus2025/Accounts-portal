@@ -1,0 +1,348 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading data...</span>
+    </div>
+</div>
+
+<div class="d-flex rounded-bottom ">
+    <ul class="d-flex align-items-center bg-white m-0 p-0">
+        <li (click)="changeTab('list')" class="tabs-cust-view d-flex align-items-center"
+            [class.atcive-tab]="current_tab=='list'">
+            <i class="feather icon-align-justify me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block ">
+                Commission Structure </span>
+        </li>
+        <li (click)="changeTab('new')" class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+            [class.atcive-tab]="current_tab=='new'">
+            <i class="feather icon-plus me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block text-body">New Structure</span>
+        </li>
+        <li (click)="changeTab('view')" class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+            *ngIf="selected_package.id" [class.atcive-tab]="current_tab=='view'">
+            <i class="feather icon-view me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block text-body"> Structure </span>
+        </li>
+        <li (click)="changeTab('packages')" class="tabs-cust-view d-flex align-items-center"
+            [class.atcive-tab]="current_tab=='packages'">
+            <i class="feather icon-folder me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block ">
+                Packages </span>
+        </li>
+    </ul>
+
+</div>
+
+<div class="py-3">
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='new' || current_tab=='edit' ">
+
+        <div class="col-5">
+            <p class="bg-dark p-1 d-inline-block text-white"> Commission Structure </p>
+            <form (ngSubmit)="packageSubmit()" [formGroup]="packageForm" class="p-4 bg-light">
+
+                <div class="row mb-1">
+                    <div class="col-sm-12">
+                        <label class=" col-form-label">Title
+                        </label>
+                        <input type="text" class="form-control" formControlName="title" placeholder="Package Title">
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">From Amount
+                        </label>
+                        <input type="text" class="form-control" formControlName="com_from" placeholder="0.0">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">To Amount
+                        </label>
+                        <input type="text" class="form-control" formControlName="com_to" placeholder="0.0">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Commission (%)
+                        </label>
+                        <input type="text" class="form-control" formControlName="commission" placeholder="0.0">
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Incentive
+                        </label>
+                        <input type="text" class="form-control" formControlName="incentive" placeholder="0.0">
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Profit Margin
+                        </label>
+                        <input type="text" class="form-control" formControlName="profit_margin" placeholder="0.0">
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Expense Margin
+                        </label>
+                        <input type="text" class="form-control" formControlName="expense_margin" placeholder="0.0">
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Effective date </label>
+                        <div class="input-group">
+                            <input mask="d0/M0/0000" formControlName="active_date" class="form-control"
+                                placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="type" class="col-form-label">
+                            Type </label>
+                        <ng-select formControlName="type" [items]="type_list" bindLabel="name" bindValue="code"
+                            [searchable]="true" class="text-capitalize">
+                        </ng-select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="main" class="col-form-label">
+                            Package </label>
+                        <ng-select formControlName="mainID" [items]="data_main" bindLabel="name" bindValue="id"
+                            [searchable]="true" class="text-capitalize">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label for="status" class="col-form-label">
+                            Status </label>
+                        <ng-select class="text-capitalize" formControlName="status" [items]="[ 'active', 'inactive']">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label class=" col-form-label">Comment
+                        </label>
+                        <textarea #commentRes class="form-control" placeholder="Comment" formControlName="comment"
+                            rows="6"></textarea>
+                        <div class="text-right mt-1">
+                            <span class="filler"></span>
+                            {{ commentRes.value.length }}/255
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-12 text-right">
+                        <div class="d-flex mt-2">
+                            <span class="filler"></span>
+                            <button class="btn px-3 btn-dark" type="submit">Save Structure</button>
+                        </div>
+                    </div>
+                </div>
+
+
+            </form>
+
+        </div>
+    </div>
+
+
+
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='list'">
+        <div class="col-12 mb-1">
+            <div class="d-flex v-center">
+                <p *ngIf="!loader" class="mb-0 text-primary fw-bolder text-sm"> {{ data.length }} {{
+                    read.SorP(data.length,'result') }}
+                    found
+                </p>
+
+                <span class="filler"></span>
+                <button class="btn btn-light btn-sm no-radius" (click)="loadData()"> Reload
+                    <i class="feather icon-refresh-cw"></i>
+                </button>
+                <span class="gap-new"></span>
+                <div class="d-flex">
+                    <div ngbDropdown>
+                        <button id="dropdownBasicFin1" class="btn btn-sm btn-dark no-radius" ngbDropdownToggle
+                            type="button">
+                            Packages
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasicFin1">
+                            <button *ngFor="let data_main_item of data_main"
+                                (click)="navigateTo('package',data_main_item.id)"
+                                ngbDropdownItem>{{data_main_item.name}}</button>
+                            <button type="button" (confirm)="addNewMain($event)" [swal]="{ title: 'Add New', text: 'Are you Sure you want to add new package', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel',  input: 'text'
+                                }" class="btn" ngbDropdownItem> <i class="mdi mdi-plus"></i> Add New </button>
+                        </div>
+                    </div>
+                    <span class="gap-new"></span>
+                    <div ngbDropdown>
+                        <button id="dropdownBasicFin" class="btn btn-sm btn-dark no-radius" ngbDropdownToggle
+                            type="button">
+                            Type
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+                            <button (click)="navigateTo('type','fixed')" ngbDropdownItem>Fixed Allowance</button>
+                            <button (click)="navigateTo('type','commission')" ngbDropdownItem>Commission Based</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="col-12">
+            <table class="table table-bordered table-small">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Range From</th>
+                        <th>Range To</th>
+                        <th>Commission</th>
+                        <th>Incentive</th>
+                        <th>Agent Benefit</th>
+                        <th>Profit Margin</th>
+                        <th>Expense Margin</th>
+                        <th>Effective Date</th>
+                        <th>Created By</th>
+                        <th>Created Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let package_item of data" (click)="openDetails(package_item)">
+                        <td> {{ package_item.title }} </td>
+                        <td class="text-capitalize"> {{ package_item.type }} </td>
+                        <td>AED {{ package_item.com_from | number }} </td>
+                        <td>AED {{ package_item.com_to | number }} </td>
+                        <td> {{ package_item.commission }}% </td>
+                        <td> {{ package_item.incentive }}% </td>
+                        <td> {{findTotal(package_item.commission,package_item.incentive)}}% </td>
+                        <td> {{ package_item.profit_margin }}% </td>
+                        <td> {{ package_item.expense_margin }}% </td>
+                        <td> {{ read.getFormattedDateOnly(package_item.effective_date) }} </td>
+                        <td> {{ package_item.fullname }} </td>
+                        <td> {{ read.getFormattedDate(package_item.created_date) }} </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='packages'">
+        <div class="col-6">
+            <div class="py-3">
+                <table class="table table-small">
+                    <thead>
+                        <tr>
+                            <th>Package name</th>
+                            <th class="text-right" >
+                                <button type="button" (confirm)="addNewMain($event)" [swal]="{ title: 'Add New', text: 'Are you Sure you want to add new package', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel',  input: 'text'
+                            }" class="btn btn-secondary btn-sm "> <i class="mdi mdi-plus"></i> Add New </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let data_main_each of data_main">
+                            <td> {{ data_main_each.name }} </td>
+                            <td class="d-flex">
+                                <span class="filler"></span>
+                                <button type="button" (confirm)="updateMain($event,data_main_each.id)" [swal]="{ title: 'Edit', text: 'Are you Sure you want to edit package', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel',  input: 'text' ,inputValue:data_main_each.name
+                                }" class="btn btn-sm btn-light me-1"> <i class="mdi mdi-edit"></i> Edit
+                                </button>
+                                <button (confirm)="deleteMain(data_main_each.id)" [swal]="{ title: 'Delete', text: 'Are you Sure you want to delete Package', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel'
+                                }" type="button" class="btn btn-sm btn-dark"> Delete
+                                </button>
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='view'">
+        <div class="col-6">
+
+
+            <div class="py-3">
+                <div class="d-flex mb-1">
+                    <p class="text-dark fw-bold mb-1"> Commission Structure Details </p>
+                    <span class="filler"></span>
+                    <button type="button" (click)="editPackage()" class="btn btn-sm no-radius btn-secondary ms-1">
+                        Edit Details
+                    </button>
+                </div>
+                <div class="border-monuse p-3">
+                    <div class="row">
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Title</label>
+                            <p>{{ selected_package.title }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Type </label>
+                            <p class="text-capitalize">{{ selected_package.type }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Effective date </label>
+                            <p class="text-capitalize">{{ selected_package.effective_date }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Amount From </label>
+                            <p class="text-capitalize">{{ selected_package.com_from }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Amount To </label>
+                            <p class="text-capitalize">{{ selected_package.com_to }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Commission </label>
+                            <p class="text-capitalize">{{ selected_package.commission }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Incentive </label>
+                            <p class="text-capitalize">{{ selected_package.incentive }} </p>
+                        </div>
+
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Incentive </label>
+                            <p class="text-capitalize">{{ selected_package.incentive }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Profit margin </label>
+                            <p class="text-capitalize">{{ selected_package.profit_margin }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Expense margin </label>
+                            <p class="text-capitalize">{{ selected_package.expense_margin }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted"> Package </label>
+                            <p class="text-capitalize">{{ selected_package.main_title }} </p>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="d-flex mb-1 mt-4">
+                    <p class="text-dark fw-bold mb-0"> Other Details </p>
+                </div>
+                <div class="border-monuse p-3">
+                    <div class="row">
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Created by </label>
+                            <p> {{ selected_package.fullname }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Created date</label>
+                            <p> {{ read.getFormattedDateOnly(selected_package.created_date) }} </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-12 mt-4 mb-2">
+                    <p class="text-dark fw-bold mb-0"> Additional Note </p>
+                    <textarea [disabled]="true" rows="6"
+                        class="form-control pt-3 border-monuse">{{ selected_package.comment}}</textarea>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="col-5">
+    </div>
+</div>

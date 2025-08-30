@@ -1,0 +1,315 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading transactions...</span>
+    </div>
+</div>
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['/users/customers/list']">Customers</a></li>
+        <li class="breadcrumb-item active" [routerLink]="['/users/customers/toplist']" aria-current="page">Top
+            Customers</li>
+    </ol>
+</nav>
+
+<ng-container>
+
+    <div class="row">
+        <div class="col-md-12 px-0 ">
+
+            <div class="task-tab d-flex v-center pe-2">
+                <div class="task-tab-inner d-flex v-center br-left-10 " [class.task-tab-active]="active=='second_party'"
+                    (click)="changeTab('second_party')">
+                    Second Party
+                </div>
+                <div class="task-tab-inner d-flex v-center" [class.task-tab-active]="active=='first_party'"
+                    (click)="changeTab('first_party')">
+                    First Party
+                </div>
+                <div class="task-tab-inner d-flex v-center " [class.task-tab-active]="active=='refferal'"
+                    (click)="changeTab('refferal')">
+                    Refferal
+                </div>
+                <span class="filler"></span>
+                <div class="my-search bg-white">
+                    <i class="feather icon-search text-muted mr-2"></i>
+                    <input type="text" placeholder="Search customer" [value]="searchval" class="search-input"
+                        (change)="searchCustomer($event)">
+                    <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                        (click)="clearParam('search')"></i>
+                </div>
+                <div class="d-flex p-2 v-center border-bottom">
+                    <button class="btn bg-white no-radius btn-sm" (click)="loadData()"> Reload</button>
+                    <span class="ms-1"></span>
+                    <div ngbDropdown>
+                        <button id="dropdownBasicTop" ngbDropdownToggle type="button"
+                            class="no-radius btn-primary btn btn-sm">
+                            Top <span>{{top}} </span> <i class="feather icon-chevron-down"></i>
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasicTop">
+                            <button (click)="navigateTo('top','5')" ngbDropdownItem>Top 5</button>
+                            <button (click)="navigateTo('top','10')" ngbDropdownItem>Top 10</button>
+                            <button (click)="navigateTo('top','20')" ngbDropdownItem>Top 20</button>
+                            <button (click)="navigateTo('top','50')" ngbDropdownItem>Top 50</button>
+                            <input type="text" class="form-control" #percent placeholder="Enter ">
+                            <button class="btn btn-sm btn-light mt-1 btn-block"
+                                (click)="setTopValue(percent.value)">Check</button>
+                        </div>
+                    </div>
+                    <span class="me-1"></span>
+                    <div ngbDropdown>
+                        <button id="dropdownBasicFin" ngbDropdownToggle type="button"
+                            class="fw-bolder btn btn-sm btn-text">
+                            Financial
+                            Year <span class="text-primary" *ngIf="financial_year"> / {{ financial_year }}</span>
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+                            <button *ngFor="let fy_item of generalService.fyList()" (click)="navigateTo('fy',fy_item)"
+                                ngbDropdownItem>{{fy_item}}</button>
+                            <button type="button" (click)="navigateTo('fy',null)" ngbDropdownItem>All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="table-responsive table-fix-cust">
+                    <table mat-table [dataSource]="data" class="table-bordered table-main table" matSortDisableClear>
+
+                        <ng-container matColumnDef="name" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner pointer">Fullname
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort" (click)="sortData('name')"></i>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-white z-index-998 regular-td"
+                                (click)="openCustomerDetails(row.id,'overview')">
+                                <div class="v-center d-flex nowrap">
+                                    <!-- <div>
+                                        <img width="35" class="rounded-circle border" src="assets/badge.png">
+                                    </div>
+                                    <span class="mx-1"></span> -->
+                                    <div>
+                                        <b>{{ row.name | slice:0:30 }}</b>
+                                        <!-- <p>{{ row.phone_1 }}</p> -->
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="nationality">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="lengthy-td th-inner"> Nationality </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell *matCellDef="let row"
+                                class="regular-td bg-white z-index-998">
+                                <!-- <img src="assets/images/flags/{{ (row.nationality).toLowerCase() }}.svg"
+                                    class="flag-icon"> -->
+                                {{ generalService.getCountryByCode(row.nationality) }}
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="designation">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner"> Designation </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell *matCellDef="let row"
+                                class="regular-td">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.designation | slice:0:25}}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="ref_number" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner"> #Ref Number </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell *matCellDef="let row"
+                                class="regular-td bg-light z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.ref_number }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="customer_type">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner">
+                                    <div ngbDropdown>
+                                        <button class="btn btn-link text-dark px-0" id="dropdownBasic3"
+                                            ngbDropdownToggle> <i class="feather icon-filter "></i> Customer
+                                            Type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic3">
+                                            <button (click)="navigateTo('type','corporate')" ngbDropdownItem>
+                                                Corporate </button>
+                                            <button (click)="navigateTo('type','individual')" ngbDropdownItem>
+                                                Individual </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button class="btn btn-text" *ngIf="filter.type" (click)="navigateTo('type',null)">
+                                        <i class="feather icon-x font-closetable text-danger"></i> </button>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="text-capitalize regular-td"
+                                mat-cell *matCellDef="let row">
+                                {{ row.customer_type }} Customer
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="date_of_birth">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> DOB </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row">
+                                <span *ngIf="row.date_of_birth && row.customer_type=='individual'">
+                                    {{ read.getFormattedDateOnly(row.date_of_birth) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="deal_count">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner pointer" (click)="sortData('transaction_count')"> Deal Count
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort"></i>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell class="regular-td"
+                                *matCellDef="let row">
+                                <i class="feather icon-check-square text-success"></i> {{ row.transaction_count }}
+                                {{
+                                read.SorP(row.transaction_count,'Deal') }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="gross_commission">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner pointer" (click)="sortData('gross_commission')"> Gross
+                                    Commission
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort"></i>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell class="regular-td fw-bolder"
+                                *matCellDef="let row">
+                                AED {{ row.gross_commission | number : '1.0-0' }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="agent">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner v-center d-flex">
+                                    Agents
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="px-0">
+                                <div *ngIf="row.internal_share && row.internal_share.length>0">
+                                    <div class="d-flex nowrap">
+                                        <ng-container *ngFor="let internal_sharing_item of row.internal_share">
+                                            <span class=" p-1 me-1"> {{ internal_sharing_item.name |
+                                                ellipsis:20}} </span>
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="total_value">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner pointer" (click)="sortData('total_value')"> Total Value
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort"></i>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row">
+                                <span class="ms-1 fw-bolder "> AED {{ row.total_value | number : '1.0-0' }}</span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="rank">
+                            <th mat-header-cell *matHeaderCellDef class="small-td">
+                                <div class="th-inner">Rank</div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="text-center small-td" mat-cell
+                                *matCellDef="let row; let i = index">
+                                <span class="ms-1 fw-bolder "> {{ i+1 }} </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="net_indus">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner pointer" (click)="sortData('net_indus')"> Net Indus
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort"></i>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row">
+                                <span class="ms-1 fw-bolder "> <i class="mdi mdi-trending-up text-success"></i> AED
+                                    {{
+                                    row.net_indus
+                                    | number : '1.0-0' }}</span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="industry">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Industry</div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row"> {{
+                                row.industry_title | slice:0:25 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="employment_type">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Employment</div>
+                            </th>
+                            <td class="regular-td" (click)="openCustomerDetails(row.id,'overview')" mat-cell
+                                *matCellDef="let row"> {{
+                                row.employment_title | slice:0:25 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="total_commission">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Total Commission </div>
+                            </th>
+                            <td mat-cell (click)="openCustomerDetails(row.id,'overview')" class="main-td regular-td"
+                                *matCellDef="let row">
+                                AED {{ row.total_commission | number : '1.0-0' }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="external_share">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> External Share </div>
+                            </th>
+                            <td mat-cell (click)="openCustomerDetails(row.id,'overview')" class="main-td regular-td"
+                                *matCellDef="let row">
+                                AED {{ row.external_share | number : '1.0-0' }} ({{
+                                read.findPercentage(row.external_share,row.total_commission)
+                                |
+                                number:'1.0-0' }}%)
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                        <tr class="pointer" mat-row *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>

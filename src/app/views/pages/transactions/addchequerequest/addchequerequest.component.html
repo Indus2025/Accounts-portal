@@ -1,0 +1,247 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                Cheque Request
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div mat-dialog-content>
+        <div class="p-5  text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+
+        <div *ngIf="!loader">
+
+
+            <div class="d-flex py-2 px-3 mt-3">
+                <span class="filler"></span>
+                <p> REF NO : <span class="text-primary">2023-IRE-CHECQ-RQ1 </span> </p>
+            </div>
+
+            <div class="p-3">
+                <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                    <div class="row no-gutters" *ngIf="stage==1">
+                        <div class="col-12 mx-auto px-3 kyc-forma ">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label class="col-form-label"> Date </label>
+                                    <input type="text" class="form-control" [value]="read.getFormattedDateOnly(today)"
+                                        disabled>
+                                </div>
+                                <div class="col-6 ms-auto">
+                                    <label class="col-form-label"> Requested By </label>
+                                    <input type="text" value="{{ CU.first_name +' '+ CU.last_name }}"
+                                        class="form-control" disabled>
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-12 mb-3 mt-4">
+                                <fieldset class="pt-4">
+                                    <legend> Add Cheque
+                                        <button (click)="addNewRow()" type="button"
+                                            class="btn text-white btn-sm blue-gradient2"><i
+                                                class="feather icon-plus"></i></button>
+                                    </legend>
+                                    <table class="table table-small mb-0 table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Date
+                                                </th>
+                                                <th colspan="2">
+                                                    Amount
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let cheque_list_item of cheque_list; let i = index">
+                                                <td>
+                                                    {{read.getFormattedDateOnly(cheque_list_item.date)}}
+                                                </td>
+                                                <td class="fw-bolder">
+                                                    AED {{cheque_list_item.amount}}
+                                                </td>
+                                                <td (click)="clearItem(i)" class="pointer bg-danger text-center"><i
+                                                        class="feather icon-x"></i>
+                                                </td>
+                                            </tr>
+                                            <ng-container *ngIf="new_amount_row">
+                                                <tr>
+                                                    <td>
+                                                        <input #chequeDateInput class="form-control" type="date"
+                                                            placeholder="Date">
+                                                    </td>
+                                                    <td>
+                                                        <input #chequeAmountInput class="form-control" type="text"
+                                                            placeholder="Amount ">
+                                                    </td>
+                                                    <td class="bg-primary pointer text-center"
+                                                        (click)="addtoList(chequeDateInput.value, chequeAmountInput.value)">
+                                                        Add
+                                                    </td>
+                                                </tr>
+
+                                            </ng-container>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="bg-light">
+                                                <td>
+                                                    Total Number of Cheques : {{
+                                                    cheque_list.length?cheque_list.length:0 }}
+                                                </td>
+                                                <td colspan="2" class="text-right fw-bolder">
+                                                    Total Amount : AED {{getTotalAmount()}}
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </fieldset>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <label class="col-form-label">Payable to</label>
+                                    <mat-select (selectionChange)="setCtype($event.value)" class="form-control"
+                                        placeholder="User Type" formControlName="user_type">
+                                        <mat-option value="agent">External Agent</mat-option>
+                                        <mat-option value="customer">Customer</mat-option>
+                                        <mat-option value="referral">Referral Person</mat-option>
+                                        <mat-option value="other">Other User</mat-option>
+                                    </mat-select>
+                                </div>
+
+                                <div class="col-6 ms-auto" *ngIf="!other_user">
+                                    <label class="col-form-label">&nbsp;</label>
+                                    <ng-select [items]="defualt_user_list" bindLabel="name" formControlName="user_id"
+                                        bindValue="id" [searchable]="true">
+                                        <ng-template ng-option-tmp let-item="item">
+                                            <p class="mb-0 text-primary"> {{item.name}}</p>
+                                            <p class="mb-0"> Phone : {{ item.phone_1 }} </p>
+                                        </ng-template>
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-6" *ngIf="other_user">
+                                    <label class="col-form-label">&nbsp;</label>
+                                    <input type="text" class="form-control" formControlName="user_id"
+                                        placeholder="Enter Payable Name">
+                                </div>
+                                <div class="col-12">
+                                    <label class="col-form-label"> Note (Cheque Details) </label>
+                                    <textarea formControlName="request_note" rows="8"
+                                        placeholder="Enter cheque details..." class="form-control text-sm"></textarea>
+                                </div>
+
+
+
+                            </div>
+
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <p class="mb-3 text-sm"> <b>Note : </b> <span class="text-muted">Kindly be
+                                            informed
+                                            that
+                                            your
+                                            request will be carefully
+                                            examined and verified by the Accounts Manager to ensure its accuracy and
+                                            validity.</span>
+                                    </p>
+                                    <div class="d-flex">
+                                        <span class="filler"></span>
+                                        <button type="submit" class="btn btn-primary" [disabled]="addLoader"> Submit
+                                            for
+                                            Verification <i class="mdi mdi-send"></i> </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </form>
+
+                <div class="row no-gutters" *ngIf="stage==2">
+                    <div class="col-12 mx-auto px-3 kyc-forma ">
+                        <app-attachdoc [id]="id" doc_for="cheque_request" (changer)="docCheck($event)"></app-attachdoc>
+                        <app-attachlist [id]="id" [reload]="doc_reloader" doc_for="cheque_request"></app-attachlist>
+                    </div>
+                </div>
+
+
+                <!-- <div class="row mt-5">
+                            <div class="col-12">
+                                <h5> Cheque Request Approved </h5>
+                                <hr>
+                                <div class="row">
+
+                                    <div class="col-6">
+                                        <label class="col-form-label"> Approved By </label>
+                                        <input type="text" value="MR.Hamir Asher" class="form-control" disabled>
+                                    </div>
+
+                                    <div class="col-6">
+                                        <img src="assets/sign.png" width="180">
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="col-form-label"> Note </label>
+                                        <textarea disabled rows="3"
+                                            class="form-control text-sm">Please go ahead and approve this after 2 weeks</textarea>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-12">
+                                <h5>After Receiving Cheque From Apparel</h5>
+                                <hr>
+
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="col-form-label"> Cheque Number </label>
+                                        <input type="text" value="" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="col-form-label"> Received By </label>
+                                        <input type="text" value="" class="form-control">
+                                    </div>
+                                    <div class="col-4 ms-auto">
+                                        <label class="col-form-label"> Date </label>
+                                        <input type="text" value="" class="form-control">
+                                    </div>
+                                </div>
+
+                             
+
+
+                                </div>
+                            </div>
+                        </div> -->
+
+
+
+            </div>
+        </div>
+
+
+
+
+
+    </div>
+</div>

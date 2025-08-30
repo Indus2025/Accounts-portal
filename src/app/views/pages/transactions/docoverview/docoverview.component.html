@@ -1,0 +1,332 @@
+<div class="loader-class" *ngIf="loader || silent_loader ">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading transactions...</span>
+    </div>
+</div>
+<div *ngIf="!loader" class="">
+    <div class="row">
+        <div class="col-md-12 my-4">
+            <h4 class="text-underline"> Customer Documents</h4>
+        </div>
+    </div>
+    <div class="py-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="v-center d-flex">
+                    <div class="icon-mini-large text-primary fw-bolder  "> 1<sup>ST</sup> </div>
+                    <div class="ps-3">
+                        <h4> Party Documents </h4>
+                        <p>{{ deal_data.fp_name }}
+                            <span class="text-capitalize" *ngIf="deal_data.fp_type"><i
+                                    class="feather icon-chevron-right"></i> {{ deal_data.fp_type }} Customer
+                                <span class="text-capitalize" *ngIf="deal_data.fp_is_resident"> <i
+                                        class="feather icon-chevron-right"></i> {{
+                                    deal_data.fp_is_resident }} Customer
+                                </span></span>
+                        </p>
+                    </div>
+                </div>
+                <table class="table table-small mt-3 table-bordered">
+                    <!-- <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Is Required</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead> -->
+                    <tbody>
+                        <ng-container *ngFor="let fp_doc_each of fp_docs">
+                            <tr>
+                                <td class="fw-bolder text-capitalize"> <i class="feather icon-paperclip"></i>
+                                    {{fp_doc_each.title?fp_doc_each.title+' - ':''}}
+                                    {{read.cleanString(fp_doc_each.slug)}}
+                                </td>
+                                <td>
+                                    <span *ngIf="fp_doc_each.is_required=='YES'" class="text-danger"> <i
+                                            class="feather icon-star"></i> Required</span>
+                                    <span *ngIf="!fp_doc_each.is_required || fp_doc_each.is_required==''"
+                                        class="text-muted">Not Manadatory</span>
+                                </td>
+                                <td *ngIf="fp_doc_each.file_1 && fp_doc_each.file_1!=''"
+                                    class="bg-primary fw-bolder text-center pointer" (click)="viewFile(fp_doc_each)">
+                                    <i class="mdi mdi-check"></i> File
+                                    Uploaded
+                                </td>
+                                <td *ngIf="!fp_doc_each.file_1 || fp_doc_each.file_1==''" class="bg-light text-center">
+                                    <i class="mdi mdi-close"></i> Not Uploaded
+                                </td>
+                                <td class="text-right">
+                                    <ng-container *ngIf="!fp_doc_each.file_1 || fp_doc_each.file_1==''">
+                                        <label class="btn btn-sm btn-outline-dark btn-up">
+                                            <i class="mdi mdi-upload"></i> Upload
+                                            <input type="file"
+                                                (change)="openFileUpload($event, 'customer', first_party,fp_doc_each.slug)"
+                                                hidden>
+                                        </label>
+                                    </ng-container>
+                                    <button type="button" *ngIf="fp_doc_each.file_1 && fp_doc_each.file_1!=''"
+                                        class="btn-outline-primary btn btn-sm btn-up" (click)="viewFile(fp_doc_each)">
+                                        View Doc
+                                    </button>
+                                </td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md-6">
+                <div class="v-center d-flex">
+                    <div class="icon-mini-large text-primary fw-bolder  "> 2<sup>ND</sup> </div>
+                    <div class="ps-3">
+                        <h4> Party Documents </h4>
+                        <p>{{ deal_data.sp_name }}
+                            <span class="text-capitalize" *ngIf="deal_data.sp_type"> <i
+                                    class="feather icon-chevron-right"></i> {{ deal_data.sp_type }} Customer </span>
+                            <span class="text-capitalize" *ngIf="deal_data.sp_is_resident"> <i
+                                    class="feather icon-chevron-right"></i> {{ deal_data.sp_is_resident }}
+                                Customer
+                            </span>
+                        </p>
+
+                    </div>
+                </div>
+                <table class="table table-small mt-3 table-bordered">
+                    <!-- <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Is Required</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead> -->
+                    <tbody>
+                        <tr *ngFor="let sp_doc_each of sp_docs">
+                            <td class="fw-bolder text-capitalize">
+                                <i class="feather icon-paperclip"></i>
+                                {{sp_doc_each.title?sp_doc_each.title+' - ':''}}
+                                {{read.cleanString(sp_doc_each.slug)}}
+                            </td>
+                            <td>
+                                <span *ngIf="sp_doc_each.is_required=='YES'" class="text-danger"><i
+                                        class="feather icon-star"></i> Required</span>
+                                <span *ngIf="sp_doc_each.is_required==''" class="text-muted">Not Manadatory</span>
+                            </td>
+                            <td *ngIf="sp_doc_each.file_1 && sp_doc_each.file_1!=''"
+                                class="bg-primary fw-bolder text-center"> <i class="mdi mdi-check"></i> File Uploaded
+                            </td>
+                            <td *ngIf="!sp_doc_each.file_1 || sp_doc_each.file_1==''" class="bg-light text-center"> <i
+                                    class="mdi mdi-close"></i> Not Uploaded</td>
+
+                            <td class="text-right">
+                                <ng-container *ngIf="!sp_doc_each.file_1 || sp_doc_each.file_1==''">
+                                    <label class="btn btn-sm btn-outline-dark btn-up">
+                                        <i class="mdi mdi-upload"></i> Upload
+                                        <input type="file"
+                                            (change)="openFileUpload($event, 'customer', second_party,sp_doc_each.doc_type)"
+                                            hidden>
+                                    </label>
+                                </ng-container>
+                                <button type="button" *ngIf="sp_doc_each.file_1 && sp_doc_each.file_1!=''"
+                                    class="btn-outline-primary btn btn-sm btn-up" (click)="viewFile(sp_doc_each)">
+                                    View Doc
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+
+    <hr>
+
+
+    <div class="row pt-2 my-4">
+
+        <div class="col-6">
+            <h4 class=" text-underline"> Deal Documents</h4>
+            <div>
+                <p class="text-capitalize"> {{ deal_data.ref_number }} <i class="feather icon-chevron-right"></i> {{
+                    deal_data.category }} </p>
+            </div>
+
+
+            <div class="py-4 mt-2">
+                <div *ngIf="!deal_cat_loop.length || deal_cat_loop.length==0" class="text-center px-4 py-5 bg-light ">
+                    <p class="text-capitalize"> No Mandatory Documents found for {{
+                        read.slugtoTitleC(deal_data.category) }}
+                    </p>
+                </div>
+                <table class="table table-small table-bordered" *ngIf="deal_cat_loop.length>0">
+                    <!-- <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead> -->
+                    <tbody>
+                        <tr *ngFor="let deal_cat_loop_each of deal_cat_loop">
+                            <td class="fw-bolder text-capitalize">
+                                {{
+                                deal_cat_loop_each.title?deal_cat_loop_each.title:read.cleanString(deal_cat_loop_each.slug)
+                                }}</td>
+                            <td>
+                                <span *ngIf="deal_cat_loop_each.is_required=='YES'" class="text-danger"> <i
+                                        class="feather icon-star"></i> Reqiired</span>
+                                <span *ngIf="deal_cat_loop_each.is_required==''" class="text-muted">Not
+                                    Manadatory</span>
+                            </td>
+                            <td *ngIf="deal_cat_loop_each.file_1 && deal_cat_loop_each.file_1!=''"
+                                class="bg-primary fw-bolder text-center"> <i class="mdi mdi-check"></i> File Uploaded
+                            </td>
+                            <td *ngIf="!deal_cat_loop_each.file_1 || deal_cat_loop_each.file_1==''"
+                                class="bg-light text-center">
+                                <i class="mdi mdi-close"></i> Not Uploaded
+                            </td>
+                            <td class="text-right">
+                                <ng-container *ngIf="!deal_cat_loop_each.file_1 || deal_cat_loop_each.file_1==''">
+                                    <label class="btn btn-sm btn-outline-dark btn-up">
+                                        <i class="mdi mdi-upload"></i> Upload
+                                        <input type="file"
+                                            (change)="openFileUpload($event, 'deal', dealID,deal_cat_loop_each.doc_type)"
+                                            hidden>
+                                    </label>
+                                </ng-container>
+                                <button type="button" *ngIf="deal_cat_loop_each.file_1 && deal_cat_loop_each.file_1!=''"
+                                    class="btn-outline-primary btn btn-sm  btn-up"
+                                    (click)="viewFile(deal_cat_loop_each)">
+                                    View Doc
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="row pt-5 my-4">
+        <div class="col-12">
+            <h3 class="text-underline mb-2"> Office Use Only</h3>
+            <p class="text-capitalize mb-5"> This document is restricted to office use only and must not be shared
+                externally without authorization. </p>
+        </div>
+        <div class="col-6">
+            <h4 class="">1. System Generated Report</h4>
+            <div class="mt-4">
+                <table class="table table-small table-bordered">
+                    <tbody>
+                        <tr>
+                            <td>Screening Report</td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Risk Assessment</td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Compliance Review Report</td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                        <tr>
+                            <td>On going screening (6 months)</td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <h4>2. Commission sharing Doc</h4>
+            <div class="mt-4">
+                <table class="table table-small table-bordered">
+                    <tbody>
+                        <tr>
+                            <td>External share Agreement </td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="bg-light text-center">
+                                <i class="mdi mdi-close"></i> Not Uploaded
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Internal share agreement </td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="bg-light text-center">
+                                <i class="mdi mdi-close"></i> Not Uploaded
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Sharing mail attachment </td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="bg-light text-center">
+                                <i class="mdi mdi-close"></i> Not Uploaded
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Expense related attachment</td>
+                            <td>
+                                <span class="text-danger"> <i class="feather icon-star"></i> Reqiired</span>
+                            </td>
+                            <td class="bg-light text-center">
+                                <i class="mdi mdi-close"></i> Not Uploaded
+                            </td>
+                            <td class="text-right"><button class="btn btn-sm btn-outline-dark"><i
+                                        class="mdi mdi-file"></i>
+                                    View</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+
+
+    </div>
+
+</div>

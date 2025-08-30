@@ -1,0 +1,384 @@
+<div class="p-0">
+
+    <div class="centerralize text-primary fw-bold" *ngIf="loader">
+        Loading data...
+    </div>
+
+
+    <ng-container *ngIf="lead_details.id">
+        <ul ngbNav #fillJustifyNav="ngbNav" class="nav-tabs nav-fill">
+            <li [ngbNavItem]="1">
+                <a ngbNavLink>Lead Overview</a>
+                <ng-template ngbNavContent>
+
+
+
+                    <div class="row waraplead" *ngIf="!loader">
+                        <div class="col-5">
+
+                            <table class="table table-small mb-3">
+                                <tbody>
+
+                                    <tr>
+                                        <th> Customer Name </th>
+                                        <td class="text-capitalize"> {{ lead_details.name }} </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Phone </th>
+                                        <td class="text-capitalize"> {{ lead_details.phone }} </td>
+                                    </tr>
+
+                                    <tr *ngIf="lead_details.country">
+                                        <th> Country </th>
+                                        <td> {{ lead_details.nicename }} {{ lead_details.country }} </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Lead Source </th>
+                                        <td> {{ lead_details.srcName }} <span *ngIf="lead_details.srcType">-{{
+                                                (lead_details.srcType=='POR')?'Portal':'' }}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Campaign </th>
+                                        <td class="text-capitalize"> {{ lead_details.campaignName }}</td>
+                                    </tr>
+                                    <tr *ngIf="lead_details.rent_sale">
+                                        <th> Category </th>
+                                        <td class="text-capitalize"> {{ lead_details.rent_sale }}</td>
+                                    </tr>
+
+                                    <tr *ngIf="lead_details.comName">
+                                        <th> Community </th>
+                                        <td class="text-capitalize"> {{ lead_details.comName }}</td>
+                                    </tr>
+                                    <tr *ngIf="lead_details.projectName">
+                                        <th> Project </th>
+                                        <td class="text-capitalize"> {{ lead_details.projectName }}</td>
+                                    </tr>
+                                    <tr *ngIf="lead_details.devName">
+                                        <th> Developer </th>
+                                        <td class="text-capitalize"> {{ lead_details.devName }}</td>
+                                    </tr>
+
+                                    <tr>
+                                        <th> Lead generated date </th>
+                                        <td class="text-capitalize"> {{ read.getFormattedDateOnly(lead_details.dated) }}
+                                        </td>
+                                    </tr>
+
+
+                                    <ng-container *ngIf="lead_profile">
+
+                                        <tr *ngIf="lead_profile.listing_refID">
+                                            <th> Listing Ref number </th>
+                                            <td class="text-capitalize"> {{ lead_profile.listing_refID }}</td>
+                                        </tr>
+
+                                        <tr *ngIf="lead_profile.budget">
+                                            <th> Budget </th>
+                                            <td class="text-capitalize"> {{ lead_profile.budget }}</td>
+                                        </tr>
+
+                                        <tr *ngIf="lead_profile.property_type">
+                                            <th> Property type </th>
+                                            <td class="text-capitalize"> {{ lead_profile.property_type }}</td>
+                                        </tr>
+                                        <tr *ngIf="lead_profile.phone_2">
+                                            <th> Altertive Phone </th>
+                                            <td class="text-capitalize"> {{ lead_profile.phone_2 }}</td>
+                                        </tr>
+                                        <tr *ngIf="lead_profile.whatsapp">
+                                            <th> Whatsapp Number</th>
+                                            <td class="text-capitalize"> {{ lead_profile.whatsapp }}</td>
+                                        </tr>
+                                        <tr *ngIf="lead_profile.bedroom">
+                                            <th> Bedroom </th>
+                                            <td class="text-capitalize"> {{ lead_profile.bedroom }}</td>
+                                        </tr>
+                                        <tr *ngIf="lead_profile.bathroom">
+                                            <th> Bathroom </th>
+                                            <td class="text-capitalize"> {{ lead_profile.bathroom }}</td>
+                                        </tr>
+                                    </ng-container>
+
+
+
+
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-7">
+                            <div class="py-0">
+
+                                <div *ngIf="!active_assign">
+                                    <div class="text-center p-5">
+                                        <h5> No Agent </h5>
+                                        <p class="text-muted text-sm">Lead is not assigned to any agent</p>
+                                    </div>
+                                </div>
+
+                                <div class="chat-wrapper" *ngIf="active_assign">
+                                    <div class=" chat-content">
+                                        <div class="chat-header bg-light border-bottom py-2">
+                                            <div class="d-flex justify-content-between">
+                                                <div class="d-flex align-items-center">
+                                                    <i
+                                                        class="feather icon-corner-up-left icon-md me-2 ms-n2 text-muted d-lg-none"></i>
+                                                    <figure class="mb-0 me-2">
+                                                        <img *ngIf="agent_data.dp"
+                                                            src="https://www.indus-office.com/{{ agent_data.dp }}"
+                                                            class="img-sm rounded-circle">
+                                                        <img *ngIf="!agent_data.dp" src="assets/uni.png"
+                                                            class="img-sm rounded-circle">
+                                                        <div class="status online"></div>
+                                                        <div class="status online"></div>
+                                                    </figure>
+                                                    <div>
+                                                        <p>{{ agent_data.name }}</p>
+                                                        <p class="text-muted tx-13">
+                                                            <span *ngIf="active_assign.assign_by!='auto'"> Assigned by
+                                                                {{
+                                                                active_assign.name }} </span>
+                                                            <span *ngIf="active_assign.assign_by=='auto'"> Assigned
+                                                                Automatically </span>
+                                                            on {{ read.getFormattedDate(active_assign.AssDate) }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="bg-light my-1 p-2">
+                                            <p class="text-sm text-success" *ngIf="active_assign.view_date"> <i
+                                                    class="mdi mdi-check-all"></i> Agent seen the lead on {{
+                                                read.getFormattedDate(active_assign.view_date) }}
+                                            </p>
+                                            <p class="text-sm text-success" *ngIf="!active_assign.view_date">
+                                                The agent has not seen the lead.
+                                            </p>
+                                        </div>
+                                        <div class="chat-body" *ngIf="agent_updates.length==0">
+                                            <div class="text-center p-3">
+                                                <p class="text-muted text-sm">No updates found from agent</p>
+                                            </div>
+                                        </div>
+                                        <div class="chat-body" *ngIf="agent_updates.length>0">
+                                            <ul class="messages">
+
+                                                <li class="message-item friend"
+                                                    *ngFor="let agent_updates_item of agent_updates">
+                                                    <img src="https://www.indus-office.com/{{ agent_updates_item.dp }}"
+                                                        *ngIf="agent_updates_item.dp" class="img-xs rounded-circle">
+                                                    <img src="assets/uni.png" *ngIf="!agent_updates_item.dp"
+                                                        class="img-xs rounded-circle">
+                                                    <div class="content">
+                                                        <div class="d-flex">
+                                                            <span class="text-muted">{{ agent_updates_item.update_by
+                                                                }}</span>
+                                                            <span class="filler"></span>
+
+                                                        </div>
+                                                        <div class="message">
+                                                            <div class="bubble">
+                                                                <p>{{agent_updates_item.comment}}</p>
+                                                            </div>
+                                                            <span class="text-muted">{{
+                                                                read.getFormattedDate(agent_updates_item.dated)
+                                                                }}</span>
+                                                        </div>
+                                                    </div>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+                                        <div *ngIf="from!='cdf'" class="d-flex mt-5">
+                                            <span class="filler"></span>
+                                            <div>
+                                                <button type="button" (click)="updateLead()"
+                                                    class="px-5 btn btn-success">
+                                                    Convert Deal
+                                                </button>
+                                            </div>
+                                            <span class="filler"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </li>
+            <li [ngbNavItem]="2">
+                <a ngbNavLink>Assign History </a>
+                <ng-template ngbNavContent>
+                    <div class="row">
+
+                        <div class="col-12">
+                            <div *ngIf="!assign_history || assign_history.length==0">
+                                <div class="text-center p-5">
+                                    <h5> Not Found </h5>
+                                    <p class="text-muted text-sm">Lead does not have any history of Agent assign</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-7">
+                            <div class="chat-wrapper">
+
+
+
+                                <div class=" chat-content" *ngIf="assign_history && assign_history.length>0">
+                                    <div [class.selected-chat]="ass_his.id==selected_chat"
+                                        class="chat-header border-bottom py-2 pointer"
+                                        *ngFor="let ass_his of assign_history" (click)="showRespons(ass_his)">
+                                        <div class="d-flex justify-content-between">
+                                            <div class="d-flex align-items-center">
+                                                <i
+                                                    class="feather icon-corner-up-left icon-md me-2 ms-n2 text-muted d-lg-none"></i>
+                                                <figure class="mb-0 me-2">
+                                                    <img src="https://www.indus-office.com/{{ ass_his.dp }}" width="50"
+                                                        class="rounded-circle" *ngIf="ass_his.dp">
+                                                    <img src="assets/uni.png" width="50" class="" *ngIf="!ass_his.dp">
+                                                    <div class="status offline"></div>
+                                                    <div class="status offline"></div>
+                                                </figure>
+                                                <div>
+                                                    <p class="text-dark tx-12"> Assigned to <span
+                                                            class="fw-bolder">{{ass_his.name}}</span> on <span
+                                                            class="text-muted">{{
+                                                            read.getFormattedDate(ass_his.expired) }} </span> </p>
+                                                    <p class="text-success tx-12 mb-0" *ngIf="ass_his.update_count>0">
+                                                        Agent
+                                                        update
+                                                        found </p>
+                                                    <p class="text-danger tx-12 mb-0" *ngIf="ass_his.update_count==0">
+                                                        No
+                                                        updates
+                                                        form Agent
+
+                                                    </p>
+                                                    <p class="text-muted tx-12 mb-0" *ngIf="ass_his.expired"> Expired on
+                                                        {{
+                                                        read.getFormattedDate(ass_his.expired) }} </p>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center me-n1">
+                                                <a href="" (click)="false">
+                                                    <i class="mdi mdi-chevron-right  icon-lg text-muted me-3"
+                                                        ngbTooltip="More Details"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <div class="p-3">
+                                <div class="chat-wrapper" *ngIf="current_update_history">
+                                    <div class=" chat-content">
+                                        <div class="chat-header pb-2">
+                                            <div class="chat-body">
+                                                <ul class="messages">
+
+                                                    <li class="message-item friend"
+                                                        *ngFor="let history_updates_item of current_update_history">
+                                                        <img src="https://www.indus-office.com/{{ history_updates_item.dp }}"
+                                                            *ngIf="history_updates_item.dp"
+                                                            class="img-xs rounded-circle">
+                                                        <img src="assets/uni.png" *ngIf="!history_updates_item.dp"
+                                                            class="img-xs rounded-circle">
+                                                        <div class="content">
+                                                            <div class="d-flex">
+                                                                <span class="text-muted">{{
+                                                                    history_updates_item.update_by
+                                                                    }}</span>
+                                                                <span class="filler"></span>
+
+                                                            </div>
+                                                            <div class="message">
+                                                                <div class="bubble">
+                                                                    <p>{{history_updates_item.comment}}</p>
+                                                                </div>
+                                                                <span class="text-muted">{{ history_updates_item.dated
+                                                                    }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </li>
+
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </ng-template>
+            </li>
+            <li [ngbNavItem]="3">
+                <a ngbNavLink> Duplicates <span class="badge bg-danger">{{ duplicates.length }}</span> </a>
+                <ng-template ngbNavContent>
+                    <div class="waraplead p-3">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <p class="text-ml mb-3">
+                                    <strong class="text-danger">Note : </strong> The below list showing all the possible
+                                    duplicates. All of
+                                    the leads are not marked as Duplicates in the original lead list, The leads
+                                    which added manually after ignoring the duplicate warning will be considered as
+                                    duplicate.
+                                </p>
+                            </div>
+                        </div>
+
+
+                        <table class="table table-small table-banking shadow-sm mb-0 table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>email</th>
+                                    <th>Status</th>
+                                    <th>Agent</th>
+                                    <th>Source</th>
+                                    <th>Date</th>
+                                    <!-- <th></th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let dup of duplicates">
+                                    <td>{{ dup.id }}</td>
+                                    <td>{{ dup.name }}</td>
+                                    <td> {{dup.phone}} </td>
+                                    <td> {{ dup.email }} </td>
+                                    <td>{{ dup.title }}</td>
+                                    <td>{{ dup.agentName }}</td>
+                                    <td>{{dup.srcName }}</td>
+                                    <td>{{dup.dated }}</td>
+                                    <!-- <td class="text-blue text-underline">Details</td> -->
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </ng-template>
+            </li>
+
+        </ul>
+
+        <div [ngbNavOutlet]="fillJustifyNav" class="border border-top-0 p-3"></div>
+    </ng-container>
+    <ng-container *ngIf="!lead_details.id && !loader ">
+        <div class="text-center p-4">
+            <h4> Unidentified Lead Data </h4>
+            <p> The lead associated with submitted C.D.F is not valid.Please contact Marketing team </p>
+        </div>
+    </ng-container>
+</div>

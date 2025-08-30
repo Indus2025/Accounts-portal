@@ -1,0 +1,26 @@
+<!-- <div class="p-3 text-left">Please drag and drop your files <span (click)="onFileSelected()"
+        class="text-capitalize text-primary" *ngIf="default_type!=undefined && default_type!=''">[{{
+        read.slugtoTitleC(default_type)}}] <input type="file" (change)="openFileUpload($event)" #fileInput
+            class="d-none"> </span> below</div> -->
+
+<!-- <div class="my-2">
+    <ng-container *ngFor="let missing_data_item of missing_data">
+        <span *ngIf="missing_data_item.is_required" (click)="onFileSelected()" >
+            <span class="me-1">
+                <input type="file" (change)="openFileUpload($event,missing_data_item)" #fileInput class="d-none">
+                <button (click)="onFileSelected()" class="btn btn-sm btn-primary">{{
+                    missing_data_item.title }}</button>
+            </span>
+        </span>
+    </ng-container>
+</div> -->
+
+<ng-container *ngFor="let alert_item of missing_data ">
+    <span (click)="onFileSelected(alert_item)" class="me-1 mb-2" >
+        <input type="file" (change)="openFileUpload($event)" #fileInput class="d-none">
+        <button class="btn btn-sm btn-primary mb-1"> <i class="mdi mdi-upload"></i> Upload
+            {{alert_item.title}}</button>
+    </span>
+</ng-container>
+<div class="dropzone" [dropzone]="config" (error)="onUploadError($event)" (success)="onUploadSuccess($event)"
+    (addedFiles)="setSize($event)"></div>

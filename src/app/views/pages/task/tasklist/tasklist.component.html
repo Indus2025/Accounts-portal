@@ -1,0 +1,682 @@
+<div class="container-fluid">
+    <!-- <div class="row py-2">
+        <div class="col-12 px-0">
+
+            <div class="d-flex px-1 py-1 v-center task-new">
+                <p class="ps-2 text-muted fw-bold text-sm"> <span class="pe-2 text-xs text-muted">Press</span>
+                    <span class="badge bg-dark"><i class="feather icon-arrow-up"></i> Up</span> or <span
+                        class="badge task-bg"><i class="feather icon-arrow-down"></i> Down</span> and
+                    <span class="badge bg-dark"><i class="feather icon-corner-down-right"></i> Enter</span>
+                </p>
+                <span class="px-3"></span>
+                <div class="task-input d-flex v-center">
+                    <i class="feather icon-search me-1 text-task"></i>
+                    <input (change)="searchTask($any($event.target).value)" [value]="search_key" type="text"
+                        placeholder="Search any task here...">
+                    <span class="filler"></span>
+                    <button class="btn p-0" *ngIf="search_key" type="button" (click)="navigateTo('search',null)">
+                        <i class="feather icon-x-circle ms-1 text-danger"></i>
+                    </button>
+                    <button class="btn p-0 text-task" *ngIf="!search_key">
+                        Go
+                    </button>
+                </div>
+                <span class="filler"></span>
+
+                <button class="btn btn-text btn-sm text-task" (click)="getTaskList('')"> <i
+                        class="feather icon-repeat"></i>
+                    Reload </button>
+                <span class="ms-1"></span>
+                <div ngbDropdown *ngIf="selection.length>0">
+                    <div id="dropdownBasic14" ngbDropdownToggle>
+                        <button class="btn btn-task btn-secondary">{{selection.length }} {{
+                            read.SorP(selection.length,'Task') }}
+                            Selected</button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasic14">
+                            <button type="button" ngbDropdownItem (click)="addToBucket('bulk')"> Add To Bucket </button>
+                        </div>
+                    </div>
+                </div>
+                <span class="ms-1"></span>
+                <button class="btn btn-task btn-secondary" (click)="columns_settings=!columns_settings">
+                    <i class="feather icon-columns"></i> Column Settings
+                </button>
+                <span class="ms-1"></span>
+                <button class="btn task-bg btn-task text-white" (click)="addNewTask('add')"> <i
+                        class="feather icon-plus"></i> Add New Task
+                </button>
+
+            </div>
+        </div>
+    </div> -->
+
+    <nav aria-label="breadcrumb">
+        <div class="d-flex v-center">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Accounts</a></li>
+                <li class="breadcrumb-item active">Tasks</li>
+                <li class="breadcrumb-item active" [routerLink]="['/task/task/list']" aria-current="page">
+                    Task List
+                </li>
+            </ol>
+            <span class="filler"></span>
+            <button type="button" (click)="NewdailyTask()" class="btn btn-sm blue-gradient2 text-white px-4"> Daily Task </button>
+        </div>
+    </nav>
+
+    <div class="row pt-1">
+        <div class="col-12 px-0">
+            <div class="task-tab d-flex v-center pe-2">
+                <div class="task-tab-inner d-flex v-center br-left-10 " [class.task-tab-active]="active=='mytask'"
+                    (click)="changeTab('mytask')">
+                    <i class="feather icon-inbox me-2"></i>
+                    My Task <span class="bg-primary p-1 rounded text-xs ms-2">{{ counter.myt }}</span>
+                </div>
+                <div class="task-tab-inner d-flex v-center" [class.task-tab-active]="active=='assigned'"
+                    (click)="changeTab('assigned')">
+                    <i class="feather icon-users me-2"></i>
+                    Assigned <span class="bg-warning p-1 rounded text-xs ms-2">{{ counter.ass }}</span>
+                </div>
+                <div class="task-tab-inner d-flex v-center " [class.task-tab-active]="active=='tagged'"
+                    (click)="changeTab('tagged')">
+                    <i class="feather icon-tag me-2"></i>
+                    Tagged <span class="bg-success p-1 rounded text-xs ms-2">{{ counter.tag }}</span>
+                </div>
+                <div class="task-tab-inner d-flex v-center" [class.task-tab-active]="active=='team'"
+                    (click)="changeTab('team')">
+                    <i class="feather icon-users me-2"></i>
+                    Team's Task
+                </div>
+                <div class="task-tab-inner d-flex v-center" [class.task-tab-active]="active=='assigned_by_me'"
+                    (click)="changeTab('assigned_by_me')">
+                    <i class="feather icon-share me-2"></i>
+                    Assigned by me
+                </div>
+
+                <span class="filler"></span>
+
+                <button class="btn btn-text btn-sm text-task" (click)="getTaskList('')"> <i
+                        class="feather icon-repeat"></i>
+                    Reload </button>
+                <span class="ms-1"></span>
+                <div ngbDropdown *ngIf="selection.length>0">
+                    <div id="dropdownBasic14" ngbDropdownToggle>
+                        <button class="btn btn-task btn-secondary">{{selection.length }} {{
+                            read.SorP(selection.length,'Task') }}
+                            Selected</button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasic14">
+                            <button type="button" ngbDropdownItem (click)="addToBucket('bulk')"> Add To Bucket
+                            </button>
+                            <button type="button" ngbDropdownItem (click)="addToTopList('bulk',1)"> Add to Top List
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <span class="ms-1"></span>
+                <button class="btn btn-task btn-secondary" (click)="columns_settings=!columns_settings">
+                    <i class="feather icon-columns"></i> Column Settings
+                </button>
+                <span class="ms-1"></span>
+                <button class="btn task-bg btn-task text-white" (click)="addNewTask('add')"> <i
+                        class="feather icon-plus"></i> Add New Task
+                </button>
+
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="row">
+        <!-- <div class="col-1 p-2  bg-white ">
+            <div class="task-group-list">
+                <ul>
+                    <li [class.selected-date]="spec_date_selected==null" (click)="navigateTo('spec_date',null)"> <i
+                            class="mdi text-warning me-1 mdi-folder"></i> Show All
+                    </li>
+                    <li *ngFor="let date_group_item of date_group" class="v-center"
+                        (click)="openDay(date_group_item.task_date)"
+                        [class.selected-date]="spec_date_selected==date_group_item.task_date">
+                        <i class="mdi text-warning me-1 mdi-folder"></i>
+                        {{ read.getFormattedDateShort(date_group_item.task_date) }}
+                        <span class="filler"></span>
+                        <span class="p-1 text-xs bg-primary br-min">
+                            {{ date_group_item.count }}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div> -->
+        <div class="col-12 px-0">
+            <div>
+                <div #tablespace class="table-fix-cust table-responsive task-list">
+                    <table mat-table [dataSource]="data" class="table table-task table-bordered table-main"
+                        matSortDisableClear>
+
+
+
+                        <ng-container matColumnDef="title" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="z-index-998">
+                                <div class=" th-inner v-center ">
+                                    <i class="feather icon-search text-dark me-1"></i>
+                                    <input type="text" class="bold-placeholder" [value]="filter.title?filter.title:''"
+                                        placeholder="Task Title"
+                                        (change)="navigateTo('title',$any($event.target).value)">
+                                    <span class="filler"></span>
+                                    <button (click)="navigateTo('title',null)" *ngIf="filter.title"
+                                        class="btn btn-text btn-sm p-0 "> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td z-index-998">
+                                <div class="d-flex v-center">
+                                    <input type="checkbox" (change)="selectLead(row.id)" class="form-check-input">
+                                    <span class="gap"></span>
+                                    <div class="v-center nowrap width-100p fw-bold" (dblclick)="openTask(row)">
+                                        <p class="fs-13">{{row.title | ellipsis:70 }}</p>
+                                        <span class="text-muted">{{ row.comment | ellipsis:70 }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="ref" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="z-index-998">
+                                <div class=" th-inner v-center ">
+                                    <i class="feather icon-search text-dark me-1"></i>
+                                    <input type="text" class="bold-placeholder" [value]="filter.id?filter.id:''"
+                                        placeholder="Ref Number" (change)="navigateTo('id',$any($event.target).value)">
+                                    <span class="filler"></span>
+                                    <button (click)="navigateTo('id',null)" *ngIf="filter.id"
+                                        class="btn btn-text btn-sm p-0 "> <i
+                                            class="mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td z-index-998">
+                                <div (dblclick)="openTask(row)">
+                                    <p class="fs-13"> TA/EM/{{row.id }}</p>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="priority">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div ngbDropdown>
+                                    <div class="th-inner width-100p pointer v-center d-flex" id="dropdownBasic4"
+                                        ngbDropdownToggle>
+                                        <i class=" mdi mdi-menu-down fs-25 text-muted me-1"></i> Priority <div
+                                            ngbDropdownMenu aria-labelledby="dropdownBasic4">
+                                            <button *ngFor="let prior_it of priority_list"
+                                                (click)="navigateTo('priority',prior_it.slug)" ngbDropdownItem>{{
+                                                prior_it.name
+                                                }}</button>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <i class="feather icon-x pointer font-closetable text-danger mx-1"
+                                            *ngIf="filter.priority" (click)=" navigateTo('priority',null)"></i>
+                                    </div>
+
+                                </div>
+                            </th>
+                            <td mat-cell class="p-0" *matCellDef="let row" (dblclick)="openTask(row)">
+                                <span
+                                    class="{{ generalServices.priorityStatus(row.priority).color }} nowrap text-center text-white btn btn-block btn-sm ">
+                                    {{ generalServices.priorityStatus(row.priority).title }} Priority
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="complexity">
+                            <th mat-header-cell *matHeaderCellDef class="px-0">
+                                <div ngbDropdown>
+                                    <div class="th-inner ps-0 pointer v-center d-flex" id="dropdownBasics2"
+                                        ngbDropdownToggle>
+                                        <i class=" mdi mdi-menu-down fs-20 text-muted me-0"></i> Complexity <div
+                                            ngbDropdownMenu aria-labelledby="dropdownBasics2">
+                                            <button *ngFor="let comp_it of complexity_list"
+                                                (click)="navigateTo('complexity',comp_it.slug)" ngbDropdownItem>{{
+                                                comp_it.name
+                                                }}</button>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <i class="feather icon-x pointer font-closetable text-danger mx-1"
+                                            *ngIf="filter.complexity" (click)="navigateTo('complexity',null)"></i>
+                                    </div>
+                                </div>
+                            </th>
+                            <td class="text-capitalize main-td" mat-cell *matCellDef="let row"
+                                (dblclick)="openTask(row)">
+                                {{ row.complexity }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="bucket">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center d-flex">
+                                    <ng-select [clearable]="false" [(ngModel)]="bucket_filter"
+                                        (change)="navigateTo('bucket',$event.slug)" placeholder="Bucket"
+                                        [items]="bucket_list" bindLabel="name" class="auto-grow" bindValue="slug">
+                                    </ng-select>
+                                    <i class="feather icon-x pointer font-closetable text-danger me-1"
+                                        *ngIf="filter.bucket" (click)="navigateTo('bucket',null)"></i>
+                                </div>
+                            </th>
+                            <td class="text-capitalize main-td" mat-cell *matCellDef="let row"
+                                (dblclick)="openTask(row)">
+                                {{ row.bucket_name }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div ngbDropdown class="max-widther">
+                                    <div class="th-inner pointer v-center d-flex " id="dropdownBasic1"
+                                        ngbDropdownToggle>
+                                        <i class=" mdi text-muted mdi-menu-down fs-20 text-muted me-1"></i>
+                                        Status
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                                            <button (click)="navigateTo('status','NEW')"
+                                                ngbDropdownItem>Pending</button>
+                                            <button (click)="navigateTo('status','REJECTED')"
+                                                ngbDropdownItem>Declined</button>
+                                            <button (click)="navigateTo('status','OPEN')"
+                                                ngbDropdownItem>Progress</button>
+                                            <button (click)="navigateTo('status','DONE')" ngbDropdownItem>Task
+                                                Closed</button>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <i class="feather icon-x pointer font-closetable text-danger me-1"
+                                            *ngIf="filter.status" (click)="navigateTo('status',null)"></i>
+                                    </div>
+
+                                </div>
+                            </th>
+                            <td class="main-td" mat-cell *matCellDef="let row">
+                                <div class="d-flex v-center">
+                                    <ng-container *ngIf="row.assignee == CU.userID || row.created_by == CU.userID ">
+                                        <div ngbDropdown>
+                                            <button
+                                                class="btn taskbt p-1 {{ generalServices.taskStatus(row.status).color }} text-sm"
+                                                type="button" id="dropdownBasicn1" ngbDropdownToggle>
+                                                {{ generalServices.taskStatus(row.status).title }}
+                                            </button>
+                                            <div ngbDropdownMenu aria-labelledby="dropdownBasicn1"
+                                                *ngIf="row.assignee == CU.userID || row.created_by == CU.userID">
+                                                <button (click)="openBasicModal(row,'DONE')" type="button"
+                                                    ngbDropdownItem class="mb-0 no-radius task-done text-whiter">
+                                                    Task Done
+                                                </button>
+                                                <button (click)="openBasicModal(row,'OPEN')" type="button"
+                                                    ngbDropdownItem
+                                                    class="mb-0 task-open no-radius text-whiter">Working</button>
+                                                <button (click)="openBasicModal(row,'REJECTED')" type="button"
+                                                    ngbDropdownItem
+                                                    class="mb-0 task-rejected no-radius text-whiter">Decline</button>
+                                            </div>
+                                        </div>
+
+                                        <button *ngIf="row.status=='NEW' "
+                                            class="btn btn-sm nowrap btn-outline-danger mx-1" type="button"
+                                            (confirm)="declineTask(row.id,$event)"
+                                            [swal]="{ title: 'Decline Task', text: 'Are you Sure you want to decline this task, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel',  input: 'textarea',  inputPlaceholder: 'Type your comment here...' }">
+                                            <i class="feather icon-x"></i> Decline
+                                        </button>
+
+                                        <div class="ms-2" *ngIf="row.status!='REJECTED' && row.status!='DONE' ">
+                                            <ngb-progressbar class="task-progress-large" *ngIf="row.completion>0"
+                                                [type]="generalServices.colorTest(row.completion)"
+                                                [value]="row.completion">
+                                                {{row.completion}}%</ngb-progressbar>
+                                        </div>
+                                    </ng-container>
+                                    <ng-container
+                                        *ngIf="row.tagID && row.assignee != CU.userID && row.created_by != CU.userID ">
+                                        <span
+                                            class="text-center btn p-1 taskbt {{ generalServices.taskStatus(row.status).color }} text-sm">
+                                            {{ generalServices.taskStatus(row.status).title }}
+                                        </span>
+                                        <span class="px-2 fw-bold">
+                                            Tagged </span>
+                                    </ng-container>
+
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+
+
+                        <ng-container matColumnDef="department">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> <ng-select [clearable]="false"
+                                        [(ngModel)]="department_filter" (change)="navigateTo('department',$event.slug)"
+                                        placeholder="Department" [items]="department_list" bindLabel="name"
+                                        class="auto-grow" bindValue="slug">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigateTo('department',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.department">
+                                        <i class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" (dblclick)="openTask(row)">
+                                <div class="text-capitalize fw-bold">
+                                    {{ read.slugtoTitleC(row.department) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+
+
+                        <ng-container matColumnDef="due_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner table-head-date ps-0 widther-date v-center">
+                                    <app-picker placeholder="Due" (Daterange)="setDueDateRange($event)"></app-picker>
+                                    <span class="btn btn-sm btn-text p-0 text-danger"
+                                        (click)="navigateTo('due_date',null)"
+                                        *ngIf="filter.start_due && filter.end_due "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="px-2" (dblclick)="openTask(row)">
+                                <div class="d-flex v-center nowrap text-capitalize lh-1">
+                                    {{ read.getFormattedDateOnly(row.due_date) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="task_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class=" th-inner table-head-date ps-0 widther-date v-center">
+                                    <app-picker placeholder="Task date" (Daterange)="setDateRange($event)"></app-picker>
+                                    <span class="btn btn-sm btn-text p-0 text-danger"
+                                        (click)="navigateTo('task_date',null)"
+                                        *ngIf="filter.start_date && filter.end_date "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="px-2" (dblclick)="openTask(row)">
+                                <div class="d-flex v-center nowrap text-capitalize lh-1">
+                                    {{read.getFormattedDateOnly(row.task_date) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="start_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class=" th-inner table-head-date ps-0 widther-date v-center">
+                                    <app-picker placeholder="Start date"
+                                        (Daterange)="setDateRange($event)"></app-picker>
+                                    <span class="btn btn-sm btn-text p-0 text-danger"
+                                        (click)="navigateTo('task_date',null)"
+                                        *ngIf="filter.task_start_a && filter.task_start_b "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="px-2" (dblclick)="openTask(row)">
+                                <div class="d-flex v-center nowrap text-capitalize lh-1"> {{
+                                    read.getFromNow(row.start_date) }}<br>
+                                    {{
+                                    read.getFormattedDateOnly(row.start_date) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="finish_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class=" th-inner table-head-date ps-0 widther-date v-center">
+                                    <app-picker placeholder="Finish date"
+                                        (Daterange)="setDateRange($event)"></app-picker>
+                                    <span class="btn btn-sm btn-text p-0 text-danger"
+                                        (click)="navigateTo('task_date',null)"
+                                        *ngIf="filter.task_finish_date_a && filter.task_finish_date_b "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="px-2" (dblclick)="openTask(row)">
+                                <div class="d-flex v-center nowrap text-capitalize lh-1"> {{
+                                    read.getFromNow(row.finish_date) }}<br>
+                                    {{
+                                    read.getFormattedDateOnly(row.finish_date) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="assignee">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="d-flex v-center pe-1">
+                                    <ng-select [clearable]="false" [(ngModel)]="assignee_filter"
+                                        (change)="navigateTo('assignee',$event.userID)" placeholder="Assigned to"
+                                        [items]="emp_list" bindLabel="full_name" class="auto-grow" bindValue="userID">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigateTo('assignee',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.assignee"> <i
+                                            class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell class="main-td " *matCellDef="let row" (dblclick)="openTask(row)">
+                                <div class="ps-0 v-center d-flex">
+                                    <div *ngIf="row.dp">
+                                        <img width="30" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                                    </div>
+                                    <div *ngIf="!row.dp">
+                                        <img width="30" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ps-1"></span>
+                                    <div>
+                                        {{ row.assignee_name | slice:0:35 }}
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="created_by">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="d-flex v-center pe-1">
+                                    <ng-select [clearable]="false" [(ngModel)]="created_by_filter"
+                                        (change)="navigateTo('created_by',$event.userID)" placeholder="Task Owner"
+                                        [items]="emp_list" bindLabel="full_name" class="auto-grow" bindValue="userID">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigateTo('created_by',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.created_by">
+                                        <i class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell class="main-td " *matCellDef="let row" (dblclick)="openTask(row)">
+                                <div class="ps-0 v-center d-flex">
+                                    <div *ngIf="row.created_by_dp">
+                                        <img width="30" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.created_by_dp}}">
+                                    </div>
+                                    <div *ngIf="!row.created_by_dp">
+                                        <img width="30" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ps-1"></span>
+                                    <div>
+                                        {{ row.created_by_fullname | slice:0:35 }}
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100">
+                        </tr>
+                        <tr [class.toplist_bg]="row.toplist=='1'" [class.selected_row]="row.id==selected_row"
+                            (click)="hiliteRow(row)" (contextmenu)="onRightClick($any($event),row)" class="pointer"
+                            mat-row *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+
+
+
+
+                    </table>
+                </div>
+
+                <mat-paginator [showFirstLastButtons]="true" class="bg-light" [length]="resultsLength"
+                    [pageSize]="pageSize">
+                </mat-paginator>
+
+            </div>
+
+
+
+            <div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu
+                [style.left]="contextmenuX" [style.top]="contextmenuY">
+                <button (click)="editTask()" class="context-menu-item"
+                    *ngIf="contexted.assignee == CU.userID || contexted.created_by == CU.userID">
+                    <i class="feather icon-edit text-primary mx-2"></i> Edit Task
+                </button>
+                <button (click)="openTask(contexted)" class="context-menu-item">
+                    <i class="feather icon-eye text-primary mx-2"></i> More Details
+                </button>
+                <button (click)="addToTopList('context',1)" class="context-menu-item"
+                    *ngIf="contexted.status != 'DONE' && contexted.toplist != 1">
+                    <i class="feather icon-toggle-right text-primary mx-2"></i> Pin To Toplist
+                </button>
+                <button (click)="addToTopList('context',0)" class="context-menu-item" *ngIf="contexted.toplist == 1">
+                    <i class="feather icon-toggle-left text-primary mx-2"></i> Remove from Toplist
+                </button>
+                <button (click)="openBasicModal(contexted,'OPEN')" class="context-menu-item"
+                    *ngIf="contexted.assignee == CU.userID || contexted.created_by == CU.userID">
+                    <i class="feather icon-pen-tool text-primary mx-2"></i> Update Task
+                </button>
+                <button (click)="addToBucket('context')" class="context-menu-item"
+                    *ngIf="contexted.assignee == CU.userID || contexted.created_by == CU.userID">
+                    <i class="feather icon-briefcase text-primary mx-2"></i> Add To Bucket
+                </button>
+                <button class="context-menu-item" type="button" (confirm)="deleteTrans()"
+                    *ngIf="contexted.assignee == CU.userID || contexted.created_by == CU.userID"
+                    [swal]="{ title: 'Delete Task', text: 'Are you Sure you want to delete task, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+                    <i class="feather icon-trash text-primary mx-2"></i> Delete Task
+                </button>
+                <button (click)="copyTask()" class="context-menu-item">
+                    <i class="feather icon-copy text-primary mx-2"></i> Copy Task
+                </button>
+                <button class="context-menu-item" (click)="getTaskList()">
+                    <i class="feather icon-refresh-cw text-primary mx-2"></i> Reload
+                </button>
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+
+
+
+<div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+    <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+        <div class="row no-gutters">
+            <div class="col-md-12">
+                <div class="py-2">
+                    <h4 class="mb-0 mt-0 text-primary bold">Re-arrange
+                        Columns</h4>
+                </div>
+                <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                    (cdkDropListDropped)="droptoProgress($event)">
+                    <ng-container *ngFor="let gs of displayedColumns">
+                        <div class="p-2 mb-1 bg-white shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                            {{ read.slugtoTitle(gs) }}
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="py-3">
+                <h5 class=" text-primary bold mb-1"> Select Columns
+                </h5>
+                <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+            </div>
+
+
+            <div class=" my-1">
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'title')" [checked]="columnExist('title')"
+                        class="text-ml">
+                        Title
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'ref')" [checked]="columnExist('ref')" class="text-ml">
+                        Ref Number
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'priority')" [checked]="columnExist('priority')"
+                        class="text-ml">
+                        Priority
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'department')" [checked]="columnExist('department')"
+                        class="text-ml">
+                        Department
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'bucket')" [checked]="columnExist('bucket')"
+                        class="text-ml">
+                        Bucket
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'task_date')" [checked]="columnExist('task_date')"
+                        class="text-ml"> Task Date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'due_date')" [checked]="columnExist('due_date')"
+                        class="text-ml"> Due Date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'start_date')" [checked]="columnExist('start_date')"
+                        class="text-ml"> Start Date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'finish_date')" [checked]="columnExist('finish_date')"
+                        class="text-ml"> Finish Date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'assignee')" [checked]="columnExist('assignee')"
+                        class="text-ml"> Assignee
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'created_by')" [checked]="columnExist('created_by')"
+                        class="text-ml"> Created By
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'complexity')" [checked]="columnExist('complexity')"
+                        class="text-ml"> Complexity
+                    </mat-checkbox>
+                </div>
+                <div class="d-flex mt-3 bg-light">
+                    <span class="filler"></span>
+                    <button class="btn px-3 me-1 btn-danger btn-sm" (click)="columns_settings=!columns_settings">
+                        Cancel
+                    </button>
+                    <button class="btn px-3 btn-primary btn-sm" (click)="save_preference()"
+                        [disabled]="!askto_save || pref_loader "> Save </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

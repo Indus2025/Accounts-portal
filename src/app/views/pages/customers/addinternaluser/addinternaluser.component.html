@@ -1,0 +1,428 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 text-white" *ngIf="mode=='add'"> New User </p>
+            <p class="mb-0 px-2 text-white" *ngIf="mode=='edit'"> {{ user_details.first_name }}
+                {{user_details.last_name}} </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="no-radius btn-sm btn btn-danger close-btn-icon text-white pointer">
+                <i class="mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-light" mat-dialog-content>
+
+        <div *ngIf="loader">
+            <div class="row py-3">
+                <div class="col-4 py-0" *ngFor="let in of read.counterArr(38) ;let i = index">
+                    <div class="skeleton skeleton-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="!loader">
+            <div class="d-flex bg-white v-center">
+                <ul class="d-flex align-items-center m-0 p-0">
+                    <li (click)="changeTab('basic')" class="tabs-cust-view d-flex align-items-center"
+                        [class.atcive-tab-deal]="current_tab=='basic'">
+                        <span class="pt-1px d-none d-md-block ">
+                            Basic Details</span>
+                    </li>
+                    <li (click)="changeTab('doc')" class="tabs-cust-view ps-3 border-start d-flex align-items-center"
+                        [class.atcive-tab-deal]="current_tab=='doc'">
+                        Documents
+                    </li>
+                    <li (click)="changeTab('bank')" class="tabs-cust-view ps-3 border-start d-flex align-items-center"
+                        [class.atcive-tab-deal]="current_tab=='bank'">
+                        Bank Details
+                    </li>
+                </ul>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12 mx-auto grid-margin">
+
+
+
+                    <div [class.d-none]="current_tab!='basic'">
+                        <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                            <div class="px-4 pt-4">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label for="size" class="col-form-label">First name
+                                                    <span class="text-danger text-xs"
+                                                        *ngIf="validationForm1.controls.f_name.errors">
+                                                        Required </span>
+                                                </label>
+                                                <div>
+                                                    <input type="text" class="form-control" id="f_name"
+                                                        formControlName="f_name" placeholder="First name">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <label for="l_name" class="col-form-label">Last name
+                                                </label>
+                                                <div>
+                                                    <input type="text" class="form-control" id="l_name"
+                                                        formControlName="l_name" placeholder="Last name">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label for="gender" class="col-form-label"> Gender
+                                                    <span class="text-danger text-xs"
+                                                        *ngIf="validationForm1.controls.gender.errors">
+                                                        Required </span>
+                                                </label>
+                                                <ng-select formControlName="gender" bindLabel="title" bindValue="slug"
+                                                    [items]="[{title:'Male',slug:'male'},{title:'Female',slug:'female'}]"
+                                                    [searchable]="true">
+                                                </ng-select>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <div class="d-flex">
+                                                    <label class="col-form-label">Branch </label>
+                                                    <span class="filler"></span>
+                                                    <button (click)="createNew('branch')"
+                                                        class="btn-xs text-primary p-0 btn btn-text"
+                                                        type="button">Create
+                                                        New
+                                                    </button>
+                                                </div>
+                                                <ng-select formControlName="branch" [items]="['BDO','DMCC']">
+                                                </ng-select>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label for="type" class="col-form-label"> User type
+                                                    <span class="text-danger text-xs"
+                                                        *ngIf="validationForm1.controls.type.errors">
+                                                        Required </span>
+                                                </label>
+                                                <ng-select (change)="setUtype($event)" formControlName="type"
+                                                    bindLabel="title" bindValue="type" [items]="user_types"
+                                                    [searchable]="true">
+                                                </ng-select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="d-flex">
+                                                    <label class="col-form-label">Department </label>
+                                                    <span class="filler"></span>
+                                                    <button (click)="createNew('department')"
+                                                        class="btn-xs text-primary p-0 btn btn-text"
+                                                        type="button">Create
+                                                        New
+                                                    </button>
+                                                </div>
+                                                <ng-select class="pl-0 col-12" formControlName="department"
+                                                    [items]="department_list" bindLabel="name" bindValue="slug"
+                                                    [searchable]="true">
+                                                </ng-select>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label for="pos" class="col-form-label">
+                                                    Position</label>
+                                                <ng-select class="text-capitalize" formControlName="position"
+                                                    [items]="['senior','regular']">
+                                                </ng-select>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label for="job" class="col-form-label">Designation</label>
+                                                <input type="text" class="form-control" id="job" formControlName="job"
+                                                    placeholder="Designation">
+                                            </div>
+
+                                            <div class="col-6">
+                                                <label for="size" class=" col-form-label">Phone
+                                                    <span class="text-danger text-xs"
+                                                        *ngIf="validationForm1.controls.phone.errors">
+                                                        Required </span>
+                                                </label>
+                                                <div>
+                                                    <input mask="000-000000000"
+                                                        (change)="checkDuplicates($any($event.target).value,'phone')"
+                                                        prefix="+" [showMaskTyped]="false" type="text"
+                                                        class="form-control" id="phone1" formControlName="phone"
+                                                        placeholder="Phone">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <label for="email_1" class="col-form-label">Email</label>
+                                                <div>
+                                                    <input type="email" class="form-control" id="primary_email"
+                                                        formControlName="email" placeholder="Email">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label for="reporting_manager" class="col-form-label">Reporting
+                                                    Manager</label>
+                                                <ng-select formControlName="reporting_manager" [items]="seniors"
+                                                    bindLabel="first_name" bindValue="userID" [searchable]="true">
+                                                </ng-select>
+                                            </div>
+
+
+
+
+                                            <div class="col-sm-6">
+                                                <label for="nationality" class="col-form-label">Nationality</label>
+                                                <ng-select formControlName="nationality" [items]="country_array"
+                                                    bindLabel="name" bindValue="code" [searchable]="true">
+                                                </ng-select>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label for="join_date" class="col-sm-12 col-form-label">Join
+                                                    date</label>
+                                                <div class="input-group">
+                                                    <input (change)="setDate($event)" class="form-control"
+                                                        formControlName="join_date" mask="d0/M0/0000"
+                                                        placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label for="dob" class="col-sm-12 col-form-label">Date
+                                                    of
+                                                    Birth</label>
+                                                <div class="input-group">
+                                                    <input (dateSelect)="setDate($event)" class="form-control"
+                                                        formControlName="dob" mask="d0/M0/0000" placeholder="dd/mm/yyyy"
+                                                        [showMaskTyped]="true">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-3">
+                                                <label for=" emp_id" class="col-form-label">Employee ID
+                                                </label>
+                                                <div>
+                                                    <input type="text" class="form-control" id="emp_id"
+                                                        formControlName="emp_id" placeholder="Employee ID">
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <label for="biometric_id" class="col-form-label">Biometric
+                                                    ID
+                                                </label>
+                                                <div>
+                                                    <input type="text" class="form-control" id="biometric_id"
+                                                        formControlName="biometric_id" placeholder="Biometric ID">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6" *ngIf="utype=='AG'">
+                                                <label for="brn" class="col-form-label"> #BRN </label>
+                                                <div>
+                                                    <input type="text" class="form-control" id="brn"
+                                                        formControlName="brn" placeholder="BRN">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <label for="address" class="col-form-label">Address
+                                                </label>
+                                                <div>
+                                                    <input class="form-control" id="address" formControlName="address"
+                                                        type="text" placeholder="address">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6">
+
+                                        <h5 class="mt-3"> Accounts Details </h5>
+                                        <div class="p-4 bg-white ">
+                                            <div class="row mb-1 pb-3">
+                                                <div class="col-6">
+                                                    <label for="op_balance" class="col-form-label">Opening
+                                                        balance
+                                                        (2022)</label>
+                                                    <div>
+                                                        <input type="op_balance" class="form-control" id="op_balance"
+                                                            formControlName="op_balance" placeholder="0.00">
+                                                    </div>
+                                                </div>
+
+
+                                                <div class="col-sm-6">
+                                                    <label for="pay_type" class="col-form-label">Payment
+                                                        type</label>
+                                                    <ng-select formControlName="pay_type" [items]="pay_type_array"
+                                                        bindLabel="name" bindValue="code" [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="multiple_factor" class="col-form-label">Fixed
+                                                        Allowance Multiple Factor</label>
+                                                    <div>
+                                                        <input type="number" class="form-control" id="multiple_factor"
+                                                            formControlName="multiple_factor">
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="main" class="col-form-label">
+                                                        Package </label>
+                                                    <ng-select formControlName="package" [items]="package_main"
+                                                        bindLabel="name" bindValue="id" [searchable]="true"
+                                                        class="text-capitalize">
+                                                    </ng-select>
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <label for="salary" class="col-form-label">Salary
+                                                        (AED)</label>
+                                                    <div>
+                                                        <input type="salary" class="form-control" id="salary"
+                                                            formControlName="salary" placeholder="Salary">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-6" *ngIf="utype=='AG'">
+                                                    <label for="comm" class="col-form-label">Commission
+                                                        (%)</label>
+                                                    <div>
+                                                        <input type="text" class="form-control" id="comm"
+                                                            formControlName="commission_percentage"
+                                                            placeholder="Commission">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-6" *ngIf="utype=='AG'">
+                                                    <label for="advance_commission" class="col-form-label">Commission
+                                                        Advance (WPS)
+                                                    </label>
+                                                    <div>
+                                                        <input type="text" class="form-control" id="advance_commission"
+                                                            formControlName="advance_commission"
+                                                            placeholder="Advance commission">
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="row mb-1">
+                                    <div class="col-12 text-right">
+                                        <label for="buttom" class="col-form-label">&nbsp;</label>
+                                        <div class="d-flex">
+                                            <span class="filler"></span>
+                                            <button class="btn px-5 btn-primary" [disabled]="addLoader"
+                                                type="submit">Continue</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="mt-3 ms-3">
+                                            <div *ngIf="errorObject.status " class="alert-danger alert">
+                                                {{ errorObject.value }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div [class.d-none]="current_tab!='doc'" class="px-2">
+                        <div class="row">
+                            <div class="col-md-12 mt-3">
+                                <div class="bg-white p-1 mb-2" *ngIf="CU.type=='AD' || CU.type=='AC' || CU.type=='HR' ">
+                                    <app-attachdoc [id]="id" doc_for="internal_user" (changer)="checkOutcoming($event)">
+                                    </app-attachdoc>
+                                </div>
+                                <div class="bg-white p-1" *ngIf="attachments_list.length>0">
+                                    <app-attachlist [id]="id" doc_for="internal_user"
+                                        (changer)="checkOutcoming($event)">
+                                    </app-attachlist>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-1">
+                            <div class="col-12 text-right">
+                                <div class="d-flex mt-2">
+                                    <span class="filler"></span>
+                                    <button class="btn btn-secondary me-2" (click)="changeTab('basic')"
+                                        type="button">Back</button>
+                                    <button class="btn px-5 btn-primary" (click)="changeTab('bank')"
+                                        type="button">Continue</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div [class.d-none]="current_tab!='bank'" class="p-3">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="p-0">
+                                    <div class="d-flex my-3">
+                                        <span class="filler"></span>
+                                        <button (click)="addBank('add','')" type="button"
+                                            class="btn btn-primary btn-sm btn-rounded"> <i class="feather icon-plus">
+                                            </i>
+                                            Add New </button>
+                                    </div>
+                                    <table class="table table-small table-primary mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th> Beneficiary name </th>
+                                                <th> Account Number </th>
+                                                <th> Bank Name </th>
+                                                <th> Account Type </th>
+                                                <th> Branch </th>
+                                                <th> SWIFT </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let bank_account of bank_accounts">
+                                                <td class="text-uppercase">{{bank_account.account_name }}
+                                                </td>
+                                                <td>{{ bank_account.account_number}}</td>
+                                                <td>{{ bank_account.account_type }} </td>
+                                                <td>{{bank_account.bank_name }} </td>
+                                                <td>{{bank_account.branch_name }} </td>
+                                                <td>{{bank_account.swift }} </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <div class="bg-white p-5 text-center" *ngIf="bank_accounts.length==0"> No bank
+                                        accounts </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <div class="d-flex">
+                                    <span class="filler"></span>
+                                    <button class="btn btn-secondary px-5" (click)="changeTab('doc')"
+                                        type="button">Back</button>
+                                    <span class="pe-1"></span>
+                                    <button class="btn px-5 btn-primary" (click)="closeNicely()"
+                                        type="button">Continue</button>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div> <!-- col -->
+        </div>
+    </div> <!-- row -->
+
+
+</div>

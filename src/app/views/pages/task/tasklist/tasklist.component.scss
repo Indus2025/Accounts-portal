@@ -1,0 +1,95 @@
+.dropdown-menu {
+    padding: 0 !important;
+}
+.dropdown-item {
+    border-radius: 0px !important;
+}
+.task-check-input,
+.ng-dropdown-panel input[type="checkbox"] {
+    width: 25px !important;
+    height: 25px !important;
+}
+.taskbt {
+    min-width: 100px !important;
+}
+
+tr.mat-row,
+tr.mat-footer-row {
+    height: 35px !important;
+}
+tr.mat-header-row {
+    height: 32px !important;
+}
+.table-fix-cust {
+    background-color: #fff;
+    overflow-y: auto;
+    min-height: 450px;
+    max-height: calc(100vh - 230px) !important;
+}
+td {
+    min-width: 120px;
+}
+.table-main th {
+    background-color: #fff !important;
+    border-right: 1px solid #f0f0f0;
+}
+.th-inner {
+    padding: 0px !important;
+}
+.ng-select-container {
+    box-shadow: none !important;
+}
+.super-width {
+    width: 300px !important;
+}
+.widther-date {
+    width: 200px !important;
+}
+
+.task-tab {
+    background-color: #f0f0f0;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+}
+.task-tab-inner {
+    cursor: pointer;
+    text-align: left;
+    padding: 13px !important;
+    border-radius: 0;
+    min-width: 200px;
+    
+    font-size: 13px !important;
+    font-weight: bold;
+    user-select: none;
+    i {
+        font-size: 18px;
+        color: #555;
+    }
+}
+
+.br-left-10 {
+    border-radius: 0px !important;
+    border-top-left-radius: 10px !important;
+}
+
+.task-tab-active {
+    border-bottom: 3px solid #1c71d1 !important;
+    background-color: #d0d0d0;
+    color: #1c71d1 !important;
+    i {
+        color: #1c71d1 !important;
+    }
+}
+
+.task-tab-table tbody > tr > td {
+    height: 30px !important ;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    vertical-align: middle !important;
+}
+.task-tab-table  thead > tr > th {
+    padding-bottom:5px;padding-top: 0px !important  ;
+    color: #777 !important;
+    text-transform: capitalize !important;
+}
+.btn-circled{ border-radius: 20px; }

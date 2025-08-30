@@ -1,0 +1,273 @@
+<div mat-dialog-container>
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                C.D.F Details
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div mat-dialog-content>
+        <div class="p-5 text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+        <div *ngIf="!loader">
+            <div>
+                <div class="card">
+                    <div class="d-flex justify-content-center rounded-bottom v-center pe-2">
+                        <ul class="d-flex align-items-center v-center m-0 p-0">
+                            <li (click)="changeTab('overview')" class="tabs-cust-view d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='overview'">
+                                <i class="feather icon-columns me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block ">
+                                    Overvirew </span>
+                            </li>
+                            <li (click)="changeTab('docs')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='docs'">
+                                <i class="feather icon-image me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='docs'">Documents </span>
+                            </li>
+                            <li (click)="changeTab('lead')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='lead'">
+                                <i class="feather icon-user me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='lead'">Lead Details </span>
+                            </li>
+                        </ul>
+                        <span class="filler"></span>
+                        <div>
+                            <button (click)="approveCDF('view-form')" *ngIf="cdf_details.status=='APP-COMPLETE'"
+                                class="btn no-radius btn-sm btn-success" type="button">
+                                C.D.F Approved & Deal Updated <i
+                                    class="feather icon-check btn-icon-prepend"></i></button>
+                            <div ngbDropdown>
+                                <button *ngIf="cdf_details.status=='NEW' || cdf_details.status=='APP-INCOMPLETE'"
+                                    class="btn no-radius btn-sm btn-outline-dark" id="dropdownBasic6" ngbDropdownToggle>
+                                    C.D.F OPTIONS <i class="feather icon-more-vertical btn-icon-prepend"></i></button>
+                                <div ngbDropdownMenu aria-labelledby="dropdownBasic6" class="p-1">
+                                    <button (click)="approveCDF('APP-COMPLETE')" class="no-radius bg-success mb-1"
+                                        type="button" ngbDropdownItem>Approve
+                                        & Convert </button>
+                                    <button (click)="approveCDF('APP-INCOMPLETE')" *ngIf="cdf_details.status=='NEW'"
+                                        type="button" class="no-radius mb-1 bg-primary" ngbDropdownItem>Add to
+                                        Deal</button>
+                                    <button type="button" *ngIf="cdf_details.status=='NEW'" class="no-radius bg-danger"
+                                        ngbDropdownItem>Reject
+                                        C.D.F</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div [class.d-none]="current_tab!='lead'">
+                    <div *ngIf="cdf_details.leadID">
+                        <app-leadview [id]="cdf_details.leadID" from="cdf"></app-leadview>
+                    </div>
+                </div>
+
+                <div [class.d-none]="current_tab!='overview'" class="p-4">
+
+                    <div class="row no-gutters">
+
+                        <div class="col-12" *ngIf="cdf_details.status=='NEW'">
+                            <div class="alert alert-dark py-1 px-2 mb-4">
+                                <p class="mb-0"><strong> Note :</strong> Close Deal Form is not approved , Please take
+                                    an action.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+
+
+                            <fieldset>
+                                <legend> General Details </legend>
+
+                                <table class="table table-small mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <th> RefID </th>
+                                            <td> {{ 'CDFR-'+cdf_details.id }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Fullname </th>
+                                            <td> {{ cdf_details.name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Phone </th>
+                                            <td> {{ cdf_details.phone }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Email </th>
+                                            <td> {{ cdf_details.email?cdf_details.email:'- - -' }}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th> Property type </th>
+                                            <td class="text-capitalize"> {{
+                                                cdf_details.property_type?cdf_details.property_type:'- - -' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Category </th>
+                                            <td class="text-capitalize"> {{ cdf_details.category?cdf_details.category:'-
+                                                - -' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Location </th>
+                                            <td> {{ cdf_details.location?cdf_details.location:'- - -' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> LMS Lead Ref </th>
+                                            <td> {{ 'IL'+cdf_details.leadID }}</td>
+                                        </tr>
+                                        <tr *ngIf="cdf_details.comment">
+                                            <th>Comment</th>
+                                            <td> {{ cdf_details.comment?cdf_details.comment:'- - -' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Submitted Agent</th>
+                                            <td> {{ cdf_details.agent_name }} </td>
+                                        </tr>
+                                        <tr>
+                                            <th> Submitted Date </th>
+                                            <td> {{readService.getFormattedDate(cdf_details.created_date)}} </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="d-flex v-center mt-2">
+                                    <span class="filler"></span>
+                                    <p class="text-muted me-2"> CDF Status </p>
+                                    <button class="btn bg-{{ cdf_status_details.color }} btn-sm"> {{
+                                        cdf_status_details.title }}
+                                    </button>
+                                </div>
+
+                            </fieldset>
+
+
+                        </div>
+
+                        <div class="col-md-7 pl-1">
+                            <fieldset>
+                                <legend> Financial Details </legend>
+
+                                <table class="table table-overview table-small table-borderless">
+                                    <tbody>
+                                        <tr>
+                                            <th> Property Value </th>
+                                            <td colspan="2"> AED {{ cdf_details.purchase_price | number }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Commission </th>
+                                            <td> {{ cdf_details.commission_percentage | number }}%</td>
+                                            <td> AED {{ cdf_details.commission_amount | number }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Total External Share </th>
+                                            <td colspan="2"> AED <span *ngIf="total_internal_sum>0">{{
+                                                    total_internal_sum |
+                                                    number }} </span> </td>
+                                        </tr>
+                                        <tr>
+                                            <th> Total Internal Share </th>
+                                            <td colspan="2"> AED <span *ngIf="total_external_sum>0"> {{
+                                                    total_external_sum |
+                                                    number }} </span> </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="2"> Gross Commission </th>
+                                            <td> AED {{ gross_commission | number }}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                            </fieldset>
+
+                            <div *ngIf="internal_array.length>0" class="pt-2">
+                                <p class="text-primary"> Internal Share </p>
+                                <table class="table table-dark table-small">
+                                    <thead>
+                                        <tr>
+                                            <th> Agent name </th>
+                                            <th> Percetage </th>
+                                            <th class="text-right"> Amount </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let internal_item of internal_array">
+                                            <td> {{ internal_item.name }} </td>
+                                            <td> {{ internal_item.percentage | number }}% </td>
+                                            <td class="text-right"> AED {{ internal_item.amount | number }} </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="text-right" colspan="3"> AED {{ total_internal_sum | number
+                                                }}
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div class="pt-3" *ngIf="external_array.length>0">
+                                <p class="text-primary"> External Share </p>
+                                <table class="table table-dark table-small">
+                                    <thead>
+                                        <tr>
+                                            <th> Ext. user </th>
+                                            <th> Percetage </th>
+                                            <th class="text-right"> Amount </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let external_item of external_array">
+                                            <td> {{ external_item.name }} </td>
+                                            <td> {{ external_item.percentage | number }}% </td>
+                                            <td class="text-right"> AED {{ external_item.amount | number }} </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="text-right" colspan="3"> AED {{ total_external_sum | number
+                                                }}
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div [class.d-none]="current_tab!='docs'" class="p-4">
+                    <div class="d-flex mb-2">
+                        <h5 class="mb-0"> Documents </h5>
+                        <span class="filler"></span>
+                    </div>
+                    <hr>
+                    <div>
+                        <app-attachlist view_type="grid" [id]="id" doc_for="CDF">
+                        </app-attachlist>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

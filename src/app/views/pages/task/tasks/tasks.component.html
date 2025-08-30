@@ -1,0 +1,199 @@
+<div class="container-fluid">
+    <div class="row py-2">
+        <div class="col-12 px-0">
+
+            <div class="task-tab d-flex v-center">
+                <div class="task-tab-inner d-flex v-center br-left-10 " [class.task-tab-active]="active=='mytask'"
+                    (click)="changeTab('mytask')">
+                    <i class="feather icon-inbox me-2"></i>
+                    My Task <span class="bg-primary p-1 rounded text-xs ms-2">{{ counter.mytask }}</span>
+                </div>
+                <div class="task-tab-inner d-flex v-center" [class.task-tab-active]="active=='assigned'"
+                    (click)="changeTab('assigned')">
+                    <i class="feather icon-users me-2"></i>
+                    Assigned <span class="bg-warning p-1 rounded text-xs ms-2">{{ counter.assigned }}</span>
+                </div>
+                <div class="task-tab-inner d-flex v-center " [class.task-tab-active]="active=='tagged'"
+                    (click)="changeTab('tagged')">
+                    <i class="feather icon-tag me-2"></i>
+                    Tagged <span class="bg-success p-1 rounded text-xs ms-2">{{ counter.tagged }}</span>
+                </div>
+            </div>
+
+
+            <div class="task-tab-content px-3 border">
+                <h5 class="py-4">Today / Upcoming </h5>
+                <table class="table task-tab-table">
+                    <thead>
+                        <tr>
+                            <th class="ps-0">Task Title</th>
+                            <th>Assigned to</th>
+                            <th>Task Owner</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-left">Priority</th>
+                            <th class="text-center">Date</th>
+                            <th class="text-center">Due</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let today_item of today_list">
+                            <td width="200">
+                                <div class="v-center d-flex px-2 nowrap width-100p fw-bold">
+                                    <p class="fs-14">{{ today_item.title | ellipsis:70 }}</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="v-center d-flex">
+                                    <div *ngIf="today_item.dp">
+                                        <img width="28" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{today_item.dp}}">
+                                    </div>
+                                    <div *ngIf="!today_item.dp">
+                                        <img width="28" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ps-1"></span>
+                                    <div>
+                                        <p> {{ today_item.assignee_name | slice:0:35 }}</p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="v-center d-flex">
+                                    <div *ngIf="today_item.created_by_dp">
+                                        <img width="28" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{today_item.created_by_dp}}">
+                                    </div>
+                                    <div *ngIf="!today_item.created_by_dp">
+                                        <img width="28" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ps-1"></span>
+                                    <div>
+                                        {{ today_item.created_by_fullname | slice:0:35 }}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="text-center {{ generalServices.taskStatus(today_item.status).color }}">
+                                {{ generalServices.taskStatus(today_item.status).title }}
+                            </td>
+                            <td class="text-left">
+                                <i class="feather icon-flag"></i> {{
+                                generalServices.priorityStatus(today_item.priority).title }}
+                            </td>
+                            <td class="text-center">
+                                {{read.getFormattedDateOnly(today_item.task_date) }}
+                            </td>
+                            <td class="text-center">
+                                <span class="btn btn-xs px-4 btn-circled btn-primary">{{
+                                    read.getFormattedDateOnly(today_item.due_date) }}</span>
+                            </td>
+                            <td width="100">
+                                <ngb-progressbar class="task-progress-large" type="warning"
+                                    [value]="today_item.completion">
+                                    {{ today_item.completion }}%</ngb-progressbar>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+
+
+
+                <h5 class="py-4"> Old Tasks </h5>
+
+                <div *ngIf="loader" class="text-center" >
+                    Loading...
+                </div>
+
+                <table class="table task-tab-table"  *ngIf="!loader"  >
+                    <thead>
+                        <tr>
+                            <th class="ps-0">Task Title</th>
+                            <th>Assigned to</th>
+                            <th>Task Owner</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-left">Priority</th>
+                            <th class="text-center">Date</th>
+                            <th class="text-center">Due</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let today_item of old_list"
+                            class="border-{{generalServices.taskStatus(today_item.status).color}}">
+                            <td width="200">
+                                <div class="v-center d-flex px-2 nowrap width-100p fw-bold">
+                                    <p class="fs-14">{{ today_item.title | ellipsis:70 }}</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="v-center d-flex">
+                                    <div *ngIf="today_item.dp">
+                                        <img width="28" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{today_item.dp}}">
+                                    </div>
+                                    <div *ngIf="!today_item.dp">
+                                        <img width="28" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ps-1"></span>
+                                    <div>
+                                        <p> {{ today_item.assignee_name | slice:0:35 }}</p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="v-center d-flex">
+                                    <div *ngIf="today_item.created_by_dp">
+                                        <img width="28" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{today_item.created_by_dp}}">
+                                    </div>
+                                    <div *ngIf="!today_item.created_by_dp">
+                                        <img width="28" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ps-1"></span>
+                                    <div>
+                                        {{ today_item.created_by_fullname | slice:0:35 }}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="text-center {{ generalServices.taskStatus(today_item.status).color }}">
+                                {{ generalServices.taskStatus(today_item.status).title }}
+                            </td>
+                            <td class="text-left">
+                                <i class="feather icon-flag"></i> {{
+                                generalServices.priorityStatus(today_item.priority).title }}
+                            </td>
+                            <td class="text-center">
+                                {{read.getFormattedDateOnly(today_item.task_date) }}
+                            </td>
+                            <td class="text-center">
+                                <span *ngIf="today_item.due_date" class="btn btn-xs px-4 btn-circled btn-primary">{{
+                                    read.getFormattedDateOnly(today_item.due_date) }}</span>
+                            </td>
+                            <td width="100">
+                                <ngb-progressbar class="task-progress-large"
+                                    [type]="generalServices.colorTest(today_item.completion)"
+                                    [value]="today_item.completion">
+                                    {{ today_item.completion }}%</ngb-progressbar>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+
+
+                <mat-paginator (page)="paginateMe($event)" [showFirstLastButtons]="true" class="bg-light" [length]="old_count"
+                    [pageSize]="20">
+                </mat-paginator>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,534 @@
+<div class="row">
+    <div class="col-md-12 px-0">
+        <div class="loader-class" *ngIf="loader">
+            <div>
+                <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span class="mx-1">Loading...</span>
+            </div>
+        </div>
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Accounts</a></li>
+                <li class="breadcrumb-item active" [routerLink]="['/transactions/invoices']" aria-current="page">
+                    Invoices</li>
+            </ol>
+        </nav>
+
+
+        <div>
+            <div class="d-flex v-center py-1 px-2 bg-white">
+
+                <div class="bg-white my-search">
+                    <i class="feather icon-search text-muted mr-2"></i>
+                    <input type="text" placeholder="Search" [value]="searchval" class="text-sm search-input"
+                        (change)="searchInvoices($event)">
+                    <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                        (click)="clearParam('search')"></i>
+                </div>
+                <span class="gap"></span>
+                <p *ngIf="!loader" class="mb-0 text-sm"> {{ resultsLength }} {{ read.SorP(resultsLength,'result') }}
+                    found
+                </p>
+                <span class="filler"></span>
+                <div>
+                    <button (click)="generateBulk()" class="no-radius btn btn-light btn-sm" type="button"
+                        *ngIf="selection.length>0"> {{
+                        selection.length
+                        }} {{ read.SorP(selection.length,'item') }} selected
+                        <i class="mdi mdi-arrow-down-drop-circle "></i>
+                    </button>
+                    <span class="ps-1"></span>
+                    <button class="no-radius btn btn-light btn-sm" type="button" (click)="loadInvoices()"> Reload
+                    </button>
+                    <span class="ps-1"></span>
+                    <button class="btn no-radius btn-sm btn-primary" type="button"
+                        (click)="columns_settings=!columns_settings">
+                        Column Settings <i class="feather icon-table"></i>
+                    </button>
+                </div>
+            </div>
+
+
+            <div>
+                <div class="table-fix-cust table-responsive">
+                    <table mat-table [dataSource]="data" class="table-bordered table-main table" matSortDisableClear>
+
+                        <ng-container matColumnDef="select">
+                            <th mat-header-cell *matHeaderCellDef class="sm-td text-center ">
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="text-center sm-td">
+                                <input type="checkbox" [disabled]="row.claimed_percentage>=100"
+                                    (change)="selectLead(row)" class="form-check-input">
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="invoice_to">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner ps-0 search- v-center">
+                                    <div>
+                                        <app-userpicker (userOutput)="setUserPick($event,'invoice_to')"
+                                            [add_option]="false" user_type="customer" input_class="auto-grow"
+                                            placeholder="Invoiced to"></app-userpicker>
+                                    </div>
+                                    <span (click)="navigate('invoice_to',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.invoice_to"> <i
+                                            class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td" (click)="updateInvoice(row)">
+                                <div class="d-flex pl-2 v-center nowrap">
+                                    <div class="fakeDP-xs bg-primary">
+                                        <span class="fdp-inner-xs">{{row.to_user_name | slice:0:1 }}</span>
+                                    </div>
+                                    <span class="mx-1"></span>
+                                    <b> {{ row.to_user_name | slice:0:35 }}</b>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="commission_type">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner">
+                                    <div ngbDropdown>
+                                        <button class="px-0 btn btn-link text-dark " id="dropdownBasic5"
+                                            ngbDropdownToggle> <i class="feather icon-filter me-1"></i> Comm
+                                            . type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic5">
+                                            <button (click)="navigate('commission_type','direct')" ngbDropdownItem>
+                                                Direct Deals
+                                            </button>
+                                            <button (click)="navigate('commission_type','referral')" ngbDropdownItem>
+                                                Shared Deals
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('commission_type',null)" *ngIf="filter.commission_type"
+                                        class="btn btn-text btn-sm "> <i
+                                            class="feather font-closetable icon-x text-danger"></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.commission_type }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="invoiced_percentage">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Invoiced </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row">
+                                <div class="d-flex">
+                                    <span *ngIf="row.invoice_percentage>0">{{ row.invoice_percentage |number:'1.2-2'
+                                        }}%</span>
+                                    <span class="filler"></span>
+                                    <span class="text-danger fw-bold" *ngIf="row.invoice_amount>0"> {{
+                                        row.invoice_amount
+                                        |number:'1.2-2' }} </span>
+                                </div>
+
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="recieved">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Recieved </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row">
+                                <div class="d-flex">
+                                    <span *ngIf="row.claimed_percentage>0">{{ row.claimed_percentage }}%</span>
+                                    <span class="filler"></span>
+                                    <span *ngIf="row.claimed_amount>0" class="text-danger font-weight-bold">{{
+                                        row.claimed_amount | number:'1.0-0' }} </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="added_by">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner ps-0 search- v-center">
+                                    <div>
+                                        <app-userpicker (userOutput)="setUserPick($event,'added_by')"
+                                            [add_option]="false" user_type="internal_user" input_class="auto-grow"
+                                            placeholder="Added by"></app-userpicker>
+                                    </div>
+                                    <span (click)="navigate('added_by',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.added_by"> <i
+                                            class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td class="text-capitalize" mat-cell *matCellDef="let row">
+                                <div class="d-flex v-center nowrap ">
+                                    <div *ngIf="row.dp">
+                                        <img width="30" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                                    </div>
+                                    <div *ngIf="!row.dp">
+                                        <img width="27" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ms-2"></span>
+                                    <span class="fw-bold">{{row.created_by_name }}</span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="deal_value">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Deal value</div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row"> {{
+                                row.purchase_price |number:'1.0-0' }} </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="category">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner">
+                                    <div ngbDropdown>
+                                        <button class="px-0 btn btn-link text-dark " id="dropdownBasic6"
+                                            ngbDropdownToggle> <i class="feather icon-filter me-1"></i>
+                                            Category</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic6">
+                                            <button *ngFor="let category_item of category_array"
+                                                (click)="navigate('category',category_item.slug)" ngbDropdownItem>
+                                                {{ category_item.title }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('category',null)" *ngIf="filter.category"
+                                        class="btn btn-text btn-sm text-danger"> <i
+                                            class="feather icon-x text-danger"></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row" class="text-capitalize">
+                                {{ row.category }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="property">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center">
+                                    <i class="feather icon-search text-dark me-1"></i>
+                                    <input type="text" class="bold-placeholder"
+                                        [value]="filter.property?filter.property:''" placeholder="property details"
+                                        (change)="navigate('property',$any($event.target).value)">
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('property',null)" *ngIf="filter.property"
+                                        class="btn btn-text btn-sm p-0 "> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row">
+                                {{ row.project_name?row.project_name:row.building_name }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="property_type">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner">
+                                    <div ngbDropdown>
+                                        <button class="btn px-0 btn-link text-dark" id="dropdownBasic4"
+                                            ngbDropdownToggle> <i class="feather icon-filter me-1"></i> Property
+                                            type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic4">
+                                            <button *ngFor="let ptype_item of property_type_list"
+                                                (click)="navigate('property_type',ptype_item.slug)" ngbDropdownItem>
+                                                {{ ptype_item.name }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('property_type',null)" *ngIf="filter.property_type"
+                                        class="btn btn-text btn-sm"> <i class="feather icon-x text-danger"></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row" class="text-capitalize">
+                                {{row.type }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="invoice_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner table-head-date ps-0 widther-date v-center">
+                                    <app-picker placeholder="Invoice date"
+                                        (Daterange)="setDateRange($event)"></app-picker>
+                                    <span class="btn btn-sm btn-text p-0 text-danger"
+                                        (click)="clearParam('date_filter')"
+                                        *ngIf="filter.start_date && filter.end_date "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row"> {{
+                                read.getFormattedDateOnly(row.invoice_date) }} </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="bank_account">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Bank account </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row"> {{
+                                row.bank_account }} </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="invoice_number">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class=" th-inner v-center ps-0">
+                                    <span class="pointer me-1" (click)="is_ref_filter=!is_ref_filter"> <i
+                                            class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                                    </span>
+                                    <span (click)="is_ref_filter=true"> # Invoice no.</span>
+                                    <span class="filler"></span>
+                                    <span class="text-danger btn p-0 btn-sm" (click)="clearParam('ref_filter')"
+                                        *ngIf="start_ref!='INV-2023-' || end_ref!= 'INV-2023-' "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                                <div *ngIf="is_ref_filter" class="outer-ref-filter">
+                                    <label>Ref. Number from</label>
+                                    <input type="text" #fer_start class="form-control mb-1" [value]="start_ref">
+                                    <label>Ref. Number to</label>
+                                    <input type="text" #fer_end class="form-control mb-2" [value]="end_ref">
+                                    <div class="d-flex">
+                                        <span class="filler"></span>
+                                        <button (click)="is_ref_filter=false"
+                                            class="btn btn-sm btn-light ">Cancel</button>
+                                        <span class="me-1"></span>
+                                        <button class="btn btn-sm btn-primary"
+                                            (click)="filterRef(fer_start.value,fer_end.value)">Filter</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row">
+                                <div class="d-flex">
+                                    <span class="text-uppercase text-danger"> {{ row.invoice_number }} {{
+                                        row.is_valid }} </span>
+                                    <span class="filler"></span>
+                                    <span class="badge bg-red" *ngIf="row.is_valid=='NO'">Credit Note</span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="deal_ref">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> #Deal Ref </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" class=" text-uppercase " mat-cell *matCellDef="let row">
+                                <span class="text-danger"> {{ row.ref_number }} </span>
+                            </td>
+                        </ng-container>
+
+
+
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner">
+                                    <div ngbDropdown>
+                                        <button class="px-0 btn btn-link text-dark " id="dropdownBasicst"
+                                            ngbDropdownToggle> <i class="feather icon-filter me-1"></i> Status </button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasicst">
+                                            <button (click)="navigate('status','fully_recieved')" ngbDropdownItem>
+                                                Fully Recieved
+                                            </button>
+                                            <button (click)="navigate('status','partially_recieved')" ngbDropdownItem>
+                                                Partially
+                                            </button>
+                                            <button (click)="navigate('status','pending')" ngbDropdownItem>
+                                                Pending
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('status',null)" *ngIf="filter.status"
+                                        class="btn btn-text btn-sm "> <i
+                                            class="feather font-closetable icon-x text-danger"></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td (click)="updateInvoice(row)" mat-cell *matCellDef="let row">
+                                <span *ngIf="row.claimed_percentage>0 && row.claimed_percentage<100"
+                                    class="badge ticket-open text-capitalize">
+                                    Partially Recieved
+                                </span>
+                                <span *ngIf="row.claimed_percentage==100" class="badge ticket-closed text-capitalize">
+                                    Fully Recieved
+                                </span>
+                                <span
+                                    *ngIf="(row.claimed_percentage>0 && row.claimed_percentage>100) || !row.claimed_percentage "
+                                    class="badge text-capitalize ticket-warning">
+                                    Pending
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100"></tr>
+
+                        <tr (contextmenu)="onRightClick($any($event),row)" class="pointer" mat-row
+                            *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+
+                    </table>
+                </div>
+
+
+                <mat-paginator [class.d-none]="resultsLength<=pageSize" [length]="resultsLength" [pageSize]="pageSize">
+                </mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+    <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+        <div class="row no-gutters">
+            <div class="col-md-12">
+                <div class="py-2">
+                    <h5 class="mb-0 mt-0 text-primary bold"> Re-arrange
+                        Columns</h5>
+                </div>
+                <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                    (cdkDropListDropped)="droptoProgress($event)">
+                    <ng-container *ngFor="let gs of displayedColumns">
+                        <div class="p-2 mb-1 bg-white shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                            {{ read.slugtoTitleB(gs) }}
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="py-3">
+                <h5 class=" text-primary bold mb-1"> Select Columns
+                </h5>
+                <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+            </div>
+
+            <div class=" my-1">
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'select')" [checked]="columnExist('select')"
+                        class="text-ml">
+                        Select
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'invoice_number')"
+                        [checked]="columnExist('invoice_number')" class="text-ml">
+                        Invoice Number
+                    </mat-checkbox>
+                </div>
+
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'commission_type')"
+                        [checked]="columnExist('commission_type')" class="text-ml"> Commission Type
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'property')" [checked]="columnExist('property')"
+                        class="text-ml"> Property
+                    </mat-checkbox>
+                </div>
+
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'deal_value')" [checked]="columnExist('deal_value')"
+                        class="text-ml"> Deal value
+                    </mat-checkbox>
+                </div>
+
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'added_by')" [checked]="columnExist('added_by')"
+                        class="text-ml"> Added by
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'category')" [checked]="columnExist('category')"
+                        class="text-ml"> Category
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'invoice_date')" [checked]="columnExist('invoice_date')"
+                        class="text-ml"> Invoice date
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'property_type')"
+                        [checked]="columnExist('property_type')" class="text-ml"> Property Type
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'recieved')" [checked]="columnExist('recieved')"
+                        class="text-ml"> Recieved
+                    </mat-checkbox>
+                </div>
+
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'invoice_to')" [checked]="columnExist('invoice_to')"
+                        class="text-ml"> Invoice to
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'invoiced_percentage')"
+                        [checked]="columnExist('invoiced_percentage')" class="text-ml"> Invoiced percentage
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'status')" [checked]="columnExist('status')"
+                        class="text-ml"> Invoice Status
+                    </mat-checkbox>
+                </div>
+
+
+                <div class="p-3">
+                    <div class="d-flex v-center my-1 bg-light">
+                        <span class="filler"></span>
+                        <button class="me-1 btn btn-danger btn-sm" (click)="columns_settings=!columns_settings">
+                            Cancel
+                        </button>
+                        <button class="btn btn-primary btn-sm" (click)="save_preference()"
+                            [disabled]="!askto_save || pref_loader "> Save </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div *ngIf="contextmenu && contexted.invoiceID && !hide_context" class="contextMenu shadow-lg" #contextmenu
+    [style.left]="contextmenuX" [style.top]="contextmenuY">
+    <button class="context-menu-item" (click)="updateInvoice(contexted)">
+        <i class="mx-2 feather icon-file"></i> View Details
+    </button>
+    <button class="context-menu-item" (confirm)="creditNoteInvoice(contexted.invoiceID)" class="context-menu-item"
+        [swal]="{ title: 'Credit Note', text: 'Are you Sure you want to credit note this invoice, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+        <i class="mx-2 feather icon-delete"></i> Credit Note
+    </button>
+    <button class="context-menu-item" (click)="loadInvoices()">
+        <i class="mx-2 feather icon-refresh-cw"></i> Reload
+    </button>
+
+</div>

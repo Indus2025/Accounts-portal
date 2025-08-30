@@ -1,0 +1,99 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading...</span>
+    </div>
+</div>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Accounts</a></li>
+        <li class="breadcrumb-item active">Budget</li>
+        <li class="breadcrumb-item active" [routerLink]="['/transactions/budget-list']" aria-current="page">
+            List of Budget
+        </li>
+    </ol>
+</nav>
+
+<div class="row mt-3">
+    <div class="col-8">
+
+        <div class="d-flex">
+            <p class="fw-bolder">
+                {{ budget_list.length }} {{read.SorP(budget_list.length,'Result')}} Found
+            </p>
+            <span class="filler"></span>
+        </div>
+
+        <table class="table table-small">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Title</th>
+                    <th>Created Date</th>
+                    <th>Created By</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let budget_item of budget_list;let i=index">
+                    <tr class="user-select-none pointer">
+                        <td (click)="openBudget(budget_item)" class="bg-secondary text-center" width="40"> {{ i+1 }}
+                        </td>
+                        <td (click)="openBudget(budget_item)" class="fw-bolder"> <i
+                                class="feather icon-chevron-right"></i> {{ budget_item.title }}</td>
+                        <td>{{ budget_item.created_date }} </td>
+                        <td>{{ budget_item.fullname }} </td>
+                        <td>
+                            <span class="bg-primary p-1" *ngIf="budget_item.status=='ACT'"><i
+                                    class="feather icon-check-circle"></i> Active
+                            </span>
+                            <span class="bg-danger p-1" *ngIf="budget_item.status=='DEA'"><i
+                                    class="feather icon-x-circle"></i> Disabled
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <div ngbDropdown>
+                                <button id="dropdownBasicFin" class="btn btn-sm btn-light" ngbDropdownToggle
+                                    type="button"><i class="mdi mdi-dots-vertical "></i>
+                                </button>
+                                <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+                                    <button ngbDropdownItem type="button" class="btn"
+                                        [routerLink]="['/transactions/budget-calculator']"
+                                        [queryParams]="{ id:budget_item.id }"> Check
+                                        Details</button>
+                                    <button ngbDropdownItem type="button" class="btn"
+                                        (confirm)="deleteBudget(budget_item.id)"
+                                        [swal]="{ title: 'Delete Budget', text: 'Are you Sure you want to delete budget', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">Delete</button>
+                                    <button class="btn" ngbDropdownItem type="button" *ngIf="budget_item.status=='ACT'"
+                                        (confirm)="toggleStatus(budget_item.id,'DEA')"
+                                        [swal]="{ title: 'Disable Budget', text: 'Are you Sure you want to disable budget', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">Disable</button>
+                                    <button class="btn" ngbDropdownItem type="button" *ngIf="budget_item.status=='DEA'"
+                                        (confirm)="toggleStatus(budget_item.id,'ACT')"
+                                        [swal]="{ title: 'Enable Budget', text: 'Are you Sure you want to enable budget', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">Enable</button>
+                                    <button class="btn" ngbDropdownItem type="button"
+                                        (confirm)="downloadPresent(budget_item.id)"
+                                        [swal]="{ title: 'Download Budget', text: 'Are you Sure you want to download budget '+budget_item.title, icon: 'question', confirmButtonText: 'Download',showDenyButton: true,  denyButtonText:'Cancel' }">Download</button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="budget_item.id==selected.id">
+                        <td colspan="6" class="ps-0">
+                            <div class="table-sub">
+                                <p class="nowrap" *ngFor="let selected_item of selected.items">
+                                    <span class="text-capitalize">{{ read.slugtoTitleB(selected_item.title)
+                                        }} : </span>
+                                    <span class="filler"></span>
+                                    <span class="fw-bolder ms-4">{{ selected_item.percentage }}</span>
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-container>
+        </table>
+
+
+
+    </div>
+</div>

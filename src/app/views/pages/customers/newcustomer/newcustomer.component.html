@@ -1,0 +1,547 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white" *ngIf="mode=='edit'">
+                Update Customer <i class="mdi mdi-chevron-right"></i>
+                {{ customer_details.name | slice:0:30 }}
+            </p>
+            <p class="mb-0 px-2 mr-3 text-white" *ngIf="mode=='add'">
+                Add Customer
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div class="px-3 bg-light" mat-dialog-content>
+
+
+        <div class="row pt-5">
+
+            <div class="col-md-12 mx-auto grid-margin">
+                <div class="bg-light">
+                    <div class="px-2" *ngIf="CU.type=='AC' || CU.type=='AD' ">
+
+
+                        <aw-wizard navBarLayout="large-empty" [defaultStepIndex]="dstep" #wizardForm>
+
+                            <aw-wizard-step [canExit]="true" [awOptionalStep]="mode=='edit'"
+                                [awCompletedStep]="mode=='edit'" stepTitle="Customer Details"
+                                [navigationSymbol]="{ symbol: '1' }">
+                                <ng-template awWizardStepTitle>
+                                    <span class="hidden-sm-down"> <i class="mdi text-elg mdi-account-box "></i> Basic
+                                        Details
+                                    </span>
+                                    <span class="hidden-md-up"> </span>
+                                </ng-template>
+                                <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                                    <div class="row mb-1 mt-4">
+
+                                        <div class="col-md-7">
+
+                                            <div class="row mb-1">
+                                                <div class="col-sm-6">
+                                                    <label for="ref" class="col-form-label"> #Ref No. <span
+                                                            class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.ref_number.errors">
+                                                            Required </span> </label>
+                                                    <div>
+                                                        <input type="text" class="form-control"
+                                                            formControlName="ref_number" id="ref"
+                                                            placeholder="#Customer Ref No.">
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="cus_type" class="col-form-label"> Customer
+                                                        type
+                                                        <span class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.customer_type.errors">
+                                                            Required </span>
+                                                    </label>
+                                                    <ng-select id="cus_type" (change)="setCtype($event)"
+                                                        formControlName="customer_type" class="text-capitalize"
+                                                        [items]="['individual','corporate']" [searchable]="false">
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label for="name" class="col-form-label">
+                                                        {{ ctype!='corporate'?'Fullname':'Business name' }}
+                                                        <span class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.name.errors">
+                                                            Required </span>
+                                                        <span class="text-muted ms-2 text-xs"
+                                                            *ngIf="name_validity!=true && !validationForm1.controls.name.errors ">
+                                                            Name is already found </span>
+
+                                                    </label>
+                                                    <div>
+                                                        <input type="text" class="form-control" id="name"
+                                                            formControlName="name" placeholder="Name"
+                                                            (change)="checkName($any($event.target).value)">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-6" *ngIf="ctype!='corporate'">
+                                                    <label for="dob" class="col-form-label">Date of Birth</label>
+                                                    <div class="input-group">
+                                                        <input (change)="setDate($event)" mask="d0/M0/0000"
+                                                            class="form-control" placeholder="dd/mm/yyyy"
+                                                            [showMaskTyped]="true" formControlName="dob">
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="nationality" class="col-form-label">Nationality</label>
+                                                    <ng-select id="nationality" formControlName="nationality"
+                                                        [items]="country_array" bindLabel="name" bindValue="code"
+                                                        [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-sm-6" *ngIf="ctype!='corporate'">
+                                                    <label for="birth_place" class="col-form-label">Place of
+                                                        Birth</label>
+                                                    <input type="text" class="form-control" id="birth_place"
+                                                        formControlName="birth_place" placeholder="Place of
+                                                        Birth">
+                                                    <!-- <ng-select id="birth_place" formControlName="birth_place"
+                                                        [items]="country_array" bindLabel="name" bindValue="code"
+                                                        [searchable]="true">
+                                                    </ng-select> -->
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="current_resident" class="col-form-label">Current
+                                                        Residence Country</label>
+                                                    <ng-select id="current_resident" formControlName="current_resident"
+                                                        [items]="country_array" bindLabel="name" bindValue="code"
+                                                        [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="industry" class="col-form-label d-flex">
+                                                        <span *ngIf="ctype!='corporate'">
+                                                            Current Working industry </span>
+                                                        <span *ngIf="ctype=='corporate'">
+                                                            Nature of Business
+                                                        </span>
+                                                        <span class="filler"></span> <span
+                                                            class="bold pointer text-primary text-right" type="button"
+                                                            (click)="openSmModal(smModal)">Add New</span> </label>
+                                                    <ng-select id="industry" formControlName="industry"
+                                                        [items]="job_array" bindLabel="title" bindValue="id"
+                                                        [searchable]="true">
+                                                    </ng-select>
+
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="employment_type" class="col-form-label">
+                                                        <span *ngIf="ctype!='corporate'">
+                                                            Current employment</span>
+                                                        <span *ngIf="ctype=='corporate'">
+                                                            Nature of entity
+                                                        </span>
+                                                    </label>
+                                                    <ng-select formControlName="employment_type" id="employment_type"
+                                                        [items]="employment_type_array" bindLabel="title" bindValue="id"
+                                                        [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-sm-6" *ngIf="ctype!='corporate'">
+                                                    <label for="employer" class=" col-form-label">Current
+                                                        Employer</label>
+                                                    <input type="text" class="form-control" id="employer"
+                                                        formControlName="current_employer"
+                                                        placeholder="Current employer">
+                                                </div>
+                                                <div class="col-sm-6" *ngIf="ctype!='corporate'">
+                                                    <label for="designation" class="col-form-label">Designation</label>
+                                                    <input type="text" class="form-control" id="designation"
+                                                        formControlName="designation" placeholder="designation">
+                                                </div>
+                                                <div class="col-sm-6" *ngIf="ctype!='corporate'">
+                                                    <label for="work_location" class="col-form-label">Work/Business
+                                                        Location</label>
+                                                    <ng-select formControlName="work_location" [items]="country_array"
+                                                        bindLabel="name" bindValue="code" [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+
+                                                <div class="col-sm-6">
+                                                    <label for="work_location" class="col-form-label">Source of Fund
+                                                    </label>
+                                                    <ng-select formControlName="fund_source" [items]="fund_source"
+                                                        bindLabel="name" bindValue="slug" [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+
+
+
+                                                <div class="col-sm-6">
+                                                    <label for="work_location" class="col-form-label">Emirate</label>
+                                                    <ng-select formControlName="emirate" [items]="emirate_list"
+                                                        bindLabel="name" bindValue="slug" [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+
+
+                                                <div class="col-sm-6" *ngIf="ctype=='corporate'">
+                                                    <label for="initial" class=" col-form-label">Initial</label>
+                                                    <input type="text" class="form-control" id="initial"
+                                                        formControlName="initial" placeholder="Initial">
+                                                </div>
+
+                                            </div>
+
+
+
+
+
+                                            <div class="row pt-3" *ngIf="duplicate_count>0">
+                                                <div class="col-sm-12">
+                                                    <div class="d-flex v-center bg-white p-3 text-error p-2 br-min">
+                                                        <span><strong>Error : </strong>
+                                                            {{ duplicate_count }} {{
+                                                            read.SorP(duplicate_count,'duplicate') }} found, Please
+                                                            check and add transaction under the existing client.
+                                                        </span>
+                                                        <span class="filler"></span>
+                                                        <button class="btn btn-rounded btn-sm btn-light btn-text">
+                                                            Check
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-5">
+
+
+
+                                            <div class="row">
+
+                                                <div class="col-sm-6">
+                                                    <label for="phone1" class="col-form-label">Phone
+                                                        <span class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.phone_1.errors">
+                                                            Required </span>
+                                                    </label>
+                                                    <input mask="000-000000000"
+                                                        (change)="checkDuplicates($any($event.target).value,'phone')"
+                                                        prefix="+" [showMaskTyped]="true" type="text"
+                                                        class="form-control" id="phone1" formControlName="phone_1"
+                                                        placeholder="Phone 1">
+
+                                                </div>
+
+
+                                                <div class="col-sm-6">
+                                                    <label for="phone2" class="col-form-label">Alt Phone </label>
+                                                    <input mask="000-000000000" prefix="+"
+                                                        (change)="checkDuplicates($any($event.target).value,'phone')"
+                                                        [showMaskTyped]="true" type="text" class="form-control"
+                                                        id="phone_2" formControlName="phone_2" placeholder="phone 2">
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <label for="email_1" class=" col-form-label">Email
+                                                        Primary</label>
+                                                    <input type="email"
+                                                        (change)="checkDuplicates($any($event.target).value,'email')"
+                                                        class="form-control" id="primary_email"
+                                                        formControlName="email_1" placeholder="Primary Email">
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <label for="email_2" class="col-form-label">Alternative Email
+                                                    </label>
+                                                    <input type="email"
+                                                        (change)="checkDuplicates($any($event.target).value,'email')"
+                                                        class="form-control" id="email_2" formControlName="email_2"
+                                                        placeholder="Alternative email ">
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6" *ngIf="ctype!='corporate'">
+                                                    <label for="gender" class="col-form-label"> Gender </label>
+                                                    <ng-select formControlName="gender" class="text-capitalize"
+                                                        [items]="['male','female']" [searchable]="false">
+                                                    </ng-select>
+                                                </div>
+
+                                                <div class="col-sm-6">
+                                                    <label for="TRN" class=" col-form-label">TRN</label>
+                                                    <input type="text" class="form-control" id="trn"
+                                                        formControlName="trn" placeholder="TRN">
+                                                </div>
+
+                                            </div>
+
+                                            <div class="row" *ngIf="ctype!='corporate'">
+                                                <div class="col-sm-12">
+                                                    <label for="address_1" class="col-form-label"> Current Residence
+                                                        Address</label>
+                                                    <input type="text" class="form-control" id="address_1"
+                                                        formControlName="address_1" placeholder="Current Residence">
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <label for="address_2" class=" col-form-label"
+                                                        *ngIf="ctype!='corporate'"> Address as per
+                                                        ID
+                                                    </label>
+                                                    <label for="address_2" class=" col-form-label"
+                                                        *ngIf="ctype=='corporate'"> Address <span
+                                                            class="text-xs text-danger text-uppercase">for
+                                                            Invoice</span>
+                                                    </label>
+                                                    <input type="text" class="form-control" id="address_2"
+                                                        formControlName="address_2">
+                                                </div>
+                                                <div class="col-md-12" *ngIf="ctype!='corporate'">
+                                                    <label for="is_resident" class="col-form-label"> Resident/Non
+                                                        Resident </label>
+                                                    <ng-select class="text-capitalize" formControlName="is_resident"
+                                                        [items]="['resident','non-resident']">
+                                                    </ng-select>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <label class=" col-form-label">City</label>
+                                                    <input type="text" class="form-control" formControlName="city"
+                                                        placeholder="city">
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label class=" col-form-label">ZIP/Post</label>
+                                                    <input type="text" class="form-control" formControlName="zip"
+                                                        placeholder="ZIP">
+                                                </div>
+                                            </div>
+
+
+
+
+                                        </div>
+
+
+                                    </div>
+
+
+                                    <div class="row">
+                                        <div class="col-sm-12 pt-4 pb-3" *ngIf="ctype=='corporate'">
+                                            <h5 class="text-primary mb-1"> Contact Person </h5>
+                                            <div class="row">
+                                                <div class="col-3">
+                                                    <label for="pc_name" class=" col-form-label">Name</label>
+                                                    <input type="text" class="form-control" id="pc_name"
+                                                        formControlName="pc_name" placeholder="Contact name">
+                                                </div>
+                                                <div class="col-3">
+                                                    <label for="pc_phone" class=" col-form-label">Phone</label>
+                                                    <input type="text" mask="000-000000000" prefix="+"
+                                                        [showMaskTyped]="true" class="form-control" id="pc_phone"
+                                                        formControlName="pc_phone" placeholder="Phone">
+                                                </div>
+                                                <div class="col-3">
+                                                    <label for="pc_email" class=" col-form-label">Email</label>
+                                                    <input type="email" class="form-control" id="pc_email"
+                                                        formControlName="pc_email" placeholder="Email">
+                                                </div>
+                                                <div class="col-3">
+                                                    <label for="pc_company" class=" col-form-label">Company</label>
+                                                    <input type="text" class="form-control" id="pc_company"
+                                                        formControlName="pc_company" placeholder="company">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="row" *ngIf="ctype!='corporate'">
+                                        <div class="col-md-6">
+                                            <div class="form-check pt-1 mt-2">
+                                                <input type="checkbox" formControlName="premium"
+                                                    class="form-check-input ">
+                                                <label class="form-check-label" for="authCheck">
+                                                    <i class="mdi mdi-crown text-warning"></i> Premium Customer
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-1">
+                                        <div class="col-12">
+                                            <div *ngIf="errorObject.status && validationForm1.invalid "
+                                                class="alert-danger alert">
+                                                {{ errorObject.value }}
+                                            </div>
+                                        </div>
+                                        <div class="col-12 text-right">
+                                            <div class="d-flex mt-2">
+                                                <span class="filler"></span>
+                                                <button [disabled]="duplicate_count!=0 && addLoader "
+                                                    class="btn px-5 btn-primary" type="submit">Continue</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </aw-wizard-step>
+
+
+
+                            <aw-wizard-step [canExit]="true" [canEnter]="true" stepTitle="Documents"
+                                [awCompletedStep]="mode=='edit'" [awOptionalStep]="true"
+                                [navigationSymbol]="{ symbol: '2' }">
+                                <ng-template awWizardStepTitle>
+                                    <span class="hidden-sm-down"> <i class="mdi text-elg mdi-upload"></i> Documents
+                                    </span>
+                                </ng-template>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+
+                                        <div class="bg-white p-1 mb-2 mt-2">
+                                            <app-attachdoc [missing_data]="missing_data" [id]="id" doc_for="customer"
+                                                (changer)="checkOutcoming($event)" [default_type]="default_doc_type">
+                                            </app-attachdoc>
+                                        </div>
+                                        <div class="bg-white p-1" *ngIf="attachments_list.length>0">
+                                            <app-attachlist [id]="id" doc_for="customer"
+                                                [default_type]="default_doc_type" (changer)="checkOutcoming($event)">
+                                            </app-attachlist>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-12 text-right">
+                                        <div class="d-flex mt-2">
+                                            <span class="filler"></span>
+                                            <button class="btn btn-secondary me-2" type="button"
+                                                awPreviousStep>Back</button>
+                                            <button class="btn px-5 btn-primary" (click)="navtab()"
+                                                type="button">Continue</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aw-wizard-step>
+
+                            <aw-wizard-step stepTitle="Bank Accounts" [awCompletedStep]="mode=='edit'"
+                                [navigationSymbol]="{ symbol: '3' }" [awOptionalStep]="true" [canExit]="true"
+                                [canEnter]="true">
+
+                                <ng-template awWizardStepTitle>
+                                    <span class="hidden-sm-down"> <i class="text-elg mdi mdi-bank"></i> Bank
+                                        Accounts
+                                    </span>
+                                </ng-template>
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="p-3">
+                                            <div class="d-flex my-3">
+                                                <span class="filler"></span>
+                                                <button (click)="addBank('add','','')" type="button"
+                                                    class="btn btn-primary btn-sm btn-rounded"> <i
+                                                        class="feather icon-plus">
+                                                    </i>
+                                                    Add New </button>
+                                            </div>
+                                            <table class="table table-small table-primary mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th> Beneficiary name </th>
+                                                        <th> Account Number </th>
+                                                        <th> Bank Name </th>
+                                                        <th> Account Type </th>
+                                                        <th> Branch </th>
+                                                        <th> SWIFT </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let bank_account of bank_accounts"
+                                                        (click)="addBank('edit',bank_account.id,bank_account)">
+                                                        <td class="text-uppercase">{{bank_account.account_name }} </td>
+                                                        <td>{{ bank_account.account_number}}</td>
+                                                        <td>{{ bank_account.account_type }} </td>
+                                                        <td>{{bank_account.bank_name }} </td>
+                                                        <td>{{bank_account.branch_name }} </td>
+                                                        <td>{{bank_account.iban_number }} </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <div class="p-5 text-center" *ngIf="bank_accounts.length==0"> No bank
+                                                accounts </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="row mb-1">
+                                    <div class="col-12 text-right">
+                                        <div class="d-flex mt-2">
+                                            <span class="filler"></span>
+                                            <button class="btn btn-secondary me-2" type="button"
+                                                awPreviousStep>Back</button>
+                                            <button class="btn px-5 btn-primary" (click)="closeNicely()"
+                                                type="button">Done</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aw-wizard-step>
+
+
+                        </aw-wizard>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<!-- Modal -->
+<ng-template #smModal let-modal>
+    <div class="modal-header">
+        <h5> Working Industry </h5>
+        <button type="button" class="btn-close" (click)="modal.close('cancel')" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <p>Select a working industry and a enter the Industry name to add a new industry.</p>
+        <div class="row">
+            <div class="col-12">
+                <label for="industry" class="col-form-label">Parent
+                    industry</label>
+                <ng-select [items]="job_array" (change)="setNewIndustry($event)" bindLabel="title" bindValue="id"
+                    [searchable]="true">
+                </ng-select>
+            </div>
+            <div class="col-sm-12" *ngIf="selected_new_industry.id!=''">
+                <label for="industry" class="col-form-label"> Industry name </label>
+                <div>
+                    <input type="text" class="form-control" placeholder="Indusrty name" #newindname
+                        (change)="setNewIndustryName(newindname.value)">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.close('cancel')">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="modal.close('save')">Save </button>
+    </div>
+</ng-template>

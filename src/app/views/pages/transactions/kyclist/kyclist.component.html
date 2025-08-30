@@ -1,0 +1,262 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading K.Y.C...</span>
+    </div>
+</div>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions/kyc']">KYC</a></li>
+        <li class="breadcrumb-item active" [routerLink]="['/transactions/kyc']" aria-current="page">List</li>
+    </ol>
+</nav>
+
+<ng-container>
+
+    <div class="row">
+        <div class="col-md-12 px-0 ">
+            <div class="d-flex p-2 v-center border-bottom bg-white">
+                <div class="my-search bg-white">
+                    <i class="feather icon-search text-muted mr-2"></i>
+                    <input type="text" placeholder="Search K.Y.C" [value]="searchval" class="search-input"
+                        (change)="searchKYC($event)">
+                    <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                        (click)="clearParam('search')"></i>
+                </div>
+                <span class="gap"></span>
+                <p *ngIf="!loader" class="text-sm mb-0"> {{ resultsLength }} {{
+                    read.SorP(resultsLength,'result') }}
+                    found
+                </p>
+                <span class="p-1"></span>
+                <button class="btn btn-light no-radius btn-sm" (click)="loadData()"> Reload
+                </button>
+                <span class="filler"></span>
+                <span class="p-1"></span>
+                <button class="btn btn-sm no-radius btn-primary" (click)="columns_settings=!columns_settings">
+                    Column Settings
+                </button>
+            </div>
+
+            <div>
+                <div class="table-responsive table-fix-cust">
+                    <table mat-table [dataSource]="data" class="table-bordered table-main table" matSortDisableClear>
+
+
+
+                        <ng-container matColumnDef="name" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner pointer">Fullname
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-white z-index-998 regular-td">
+                                <div class="v-center d-flex nowrap">
+                                    <div *ngIf="row.customer_type=='corporate'">
+                                        <div class="fakeDP-xs bg-primary">
+                                            <span class="fdp-inner-xs">{{row.name | slice:0:1 }}</span>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="row.customer_type!='corporate'">
+                                        <img width="28" class="rounded-circle border" src="assets/female2.png"
+                                            *ngIf="row.gender=='female'">
+                                        <img width="28" class="rounded-circle border" src="assets/male2.png"
+                                            *ngIf="row.gender=='male'">
+                                        <img width="28" class="rounded-circle border" src="assets/uni.png"
+                                            *ngIf="!row.gender || row.gender ==''">
+                                    </div>
+                                    <span class="mx-1"></span>
+                                    <b>
+                                        {{ row.fullname | slice:0:30 }}</b>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="ref_number">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner"> ID </div>
+                            </th>
+                            <td class="main-td regular-td bg-white z-index-998" mat-cell *matCellDef="let row">
+                                <div class=" table-cell-mul">
+                                    KYC-00{{ row.id }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="phone">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner"> Phone </div>
+                            </th>
+                            <td class="main-td regular-td bg-white z-index-998" mat-cell *matCellDef="let row">
+                                <div class=" table-cell-mul">
+                                    {{ row.phone?row.phone:'- - -' }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nationality">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="lengthy-td th-inner"> Nationality </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="regular-td bg-white z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.nationality }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="lengthy-td th-inner"> Status </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row"
+                                class="regular-td z-index-998 bg-{{generalService.checkKYCStatus(row.status).color}} ">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ generalService.checkKYCStatus(row.status).title }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+
+
+                        <ng-container matColumnDef="date_of_birth">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> DOB </div>
+                            </th>
+                            <td class="regular-td" mat-cell *matCellDef="let row">
+                                {{ read.getFormattedDateOnly(row.dob) }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner pointer"> Added date
+                                </div>
+                            </th>
+                            <td mat-cell class="regular-td" *matCellDef="let row">
+                                {{ read.getFromNow(row.created_date) }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="added_by">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Added by</div>
+                            </th>
+                            <td class="regular-td" mat-cell *matCellDef="let row">
+
+                                <div class=" v-center d-flex">
+                                    <div class="fakeDP-xs bg-{{ row.color }} ">
+                                        <span class="fdp-inner-xs">{{row.created_by_fname | slice:0:1 }}</span>
+                                    </div>
+                                    <span class="ms-1">{{ row.created_by_fname }}</span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="industry">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Industry</div>
+                            </th>
+                            <td class="regular-td" mat-cell *matCellDef="let row"> {{
+                                row.industry_title | slice:0:25 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="employment_type">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Employment</div>
+                            </th>
+                            <td class="regular-td" mat-cell *matCellDef="let row"> {{
+                                row.employment_title | slice:0:25 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="last_update">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Last Updated </div>
+                            </th>
+                            <td mat-cell class="main-td regular-td" *matCellDef="let row">
+                                {{ read.getFromNow(row.modified_date) }}
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                        <tr class="pointer" (click)="KYCDetails(row.id)" (contextmenu)="onRightClick($any($event),row)"
+                            mat-row *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+                    </table>
+                </div>
+
+                <mat-paginator [length]="resultsLength" [pageSize]="pageSize" [showFirstLastButtons]="true">
+                </mat-paginator>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+        <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+            <div class="row no-gutters">
+                <div class="col-md-12">
+                    <div class="px-0 py-2">
+                        <h5 class="mb-0 mt-0 text-primary bold">Re-arrange
+                            Columns</h5>
+                    </div>
+                    <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                        (cdkDropListDropped)="droptoProgress($event)">
+                        <ng-container *ngFor="let gs of displayedColumns">
+                            <div class="p-2 mb-1 bg-white  shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                                {{ read.slugtoTitle(gs) }}
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-3">
+                <h5 class=" text-primary bold mb-1"> Select Columns
+                </h5>
+                <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+            </div>
+
+            <div class=" my-1">
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'ref_number')" [checked]="columnExist('ref_number')"
+                        class="text-ml"> #Ref Number
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'date_of_birth')"
+                        [checked]="columnExist('date_of_birth')" class="text-ml">
+                        Date of birth
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'date')" [checked]="columnExist('date')"
+                        class="text-ml">
+                        Created Date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'status')" [checked]="columnExist('status')"
+                        class="text-ml"> Status
+                    </mat-checkbox>
+                </div>
+
+                <div class="py-2 my-1 d-flex bg-light">
+                    <span class="filler"></span>
+                    <button class="me-1 px-4 btn btn-danger btn-sm" (click)="columns_settings=!columns_settings"> Cancel
+                    </button>
+                    <button class="btn px-4 btn-primary btn-sm" (click)="updateAnyData('kyc_column','')"
+                        [disabled]="!askto_save || pref_loader "> Save </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</ng-container>

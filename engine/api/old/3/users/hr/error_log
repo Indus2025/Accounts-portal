@@ -1,0 +1,14 @@
+[21-Jun-2024 22:23:02 UTC] PHP Warning:  include(../../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 2
+[21-Jun-2024 22:23:02 UTC] PHP Warning:  include(../../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 2
+[21-Jun-2024 22:23:02 UTC] PHP Warning:  include(): Failed opening '../../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 2
+[21-Jun-2024 22:23:02 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 3
+[24-Jun-2024 23:08:34 UTC] PHP Warning:  include(../../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 2
+[24-Jun-2024 23:08:34 UTC] PHP Warning:  include(../../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 2
+[24-Jun-2024 23:08:34 UTC] PHP Warning:  include(): Failed opening '../../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 2
+[24-Jun-2024 23:08:34 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/3/users/hr/leave_request.php on line 3

@@ -1,0 +1,11 @@
+.input-group-text {
+    border: 0 !important;
+    background-color: #fff !important;
+    border-radius: 0 !important;
+}
+.form-control,
+.dataTable-top .dataTable-search .dataTable-input,
+quill-editor .ql-container .ql-tooltip input[type="text"],
+.ng-select .ng-select-container {
+    border: 0 !important;
+}

@@ -1,0 +1,68 @@
+<div class="bg-white">
+    <div class="container-fluid bg-whiter">
+        <div class="row ">
+            <div class="px-0">
+
+
+
+                <div class="d-flex px-3 mb-3 mt-3 py-1 v-center">
+                    <div>
+                        <h4 class="mb-0 text-muted fw-normal">Indus Locker / Secured </h4>
+                    </div>
+                    <span class="filler"></span>
+                    <div class="bg-white my-search">
+                        <i class="feather icon-search text-sm text-muted mr-4"></i>
+                        <input type="text" placeholder="Search" class="text-sm search-input">
+                    </div>
+                    <span class="gap"></span>
+                    <button class="btn btn-text btn-light btn-sm" (click)="getTaskList('')"> <i
+                            class="feather icon-repeat"></i>
+                        Reload </button>
+                    <span class="ms-1"></span>
+                    <button class="btn btn-dark btn-sm" type="button" (click)="addNewTask('add')"> <i
+                            class="feather icon-plus"></i> New File
+                    </button>
+                </div>
+
+
+
+
+                <div class="mt-1">
+                    <table class="table table-files mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Name </th>
+                                <th>Total size</th>
+                                <th>Created by</th>
+                                <th></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngFor="let in of read.counterArr(12) ;let i = index">
+                                <tr (click)="openFolder(i)">
+                                    <td>
+                                        <div class="ps-3 v-center d-flex">
+                                            <div class="text-exlg">
+                                                <i class="mdi mdi-folder-lock text-lock"></i>
+                                            </div>
+                                            <span class="ps-3"></span>
+                                            <div>
+                                                <p class="fw-bold text-sg">Trade licence</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted"> 225 Kb </td>
+                                    <td class="text-muted"> Muhammed Asif </td>
+                                    <td class="text-lock"> Locked </td>
+                                    <td class="text-muted"> 4 Members </td>
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,2 @@
+[21-Jun-2024 11:05:19 UTC] PHP Fatal error:  Interface 'Swift_Plugins_Reporter' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Plugins/Reporters/HitReporter.php on line 16
+[21-Jun-2024 11:05:35 UTC] PHP Fatal error:  Interface 'Swift_Plugins_Reporter' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Plugins/Reporters/HtmlReporter.php on line 16

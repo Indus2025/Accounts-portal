@@ -1,0 +1,119 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-book-open"></i> External Share
+            </p>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div mat-dialog-content>
+        <div class="calculate-input p-3 ">
+
+            <div class="row mb-1">
+                <div class="col-4">
+                    <label for="type" class="col-form-label">Type of user</label>
+                    <mat-select class="form-control" [value]="external_person_type"
+                        (selectionChange)="setSharingType($event.value)" placeholder="User Type">
+                        <mat-option value="customer">Customer</mat-option>
+                        <mat-option value="agent">Ext. Agent</mat-option>
+                        <mat-option value="referral"> Refferal Person </mat-option>
+                    </mat-select>
+                </div>
+                <div class="col-8">
+                    <ng-container *ngIf="(mode=='add' || user_edit) && !new_user_added">
+                        <div class="d-flex">
+                            <label for="user" class="col-form-label">Select a user</label>
+                            <span class="filler"></span>
+                            <span (click)="user_edit=false" *ngIf="mode=='edit' && user_edit "
+                                class="btn pe-0 btn-sm btn-text text-muted" type="button">
+                                Cancel </span>
+                        </div>
+                        <app-userpicker [add_option]="true" *ngIf="external_person_type" (userOutput)="setUser($event)"
+                            [user_type]="external_person_type" placeholder="Search here"></app-userpicker>
+                    </ng-container>
+                    <ng-container *ngIf="(mode=='edit' && !user_edit)|| new_user_added ">
+                        <div>
+                            <label for="user" class="col-form-label">Selected user</label>
+                            <input class="form-control" [value]="user_name">
+                            <button (click)="user_edit=true" class="btn ps-0 btn-sm btn-text text-primary"
+                                type="button">
+                                Change User </button>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-4">
+                    <label class="col-form-label">Percentage</label>
+                    <input class="form-control" (keyup)="setExtShare($any($event.target).value)" [value]="percentage"
+                        placeholder="Agent Percentage">
+                </div>
+                <div class="col-8">
+                    <label class="col-form-label">Amount</label>
+                    <input class="form-control" (keyup)="reverseAmount($any($event.target).value)"
+                        [value]="share_actual_commission_amount" placeholder="Agent Amount">
+                </div>
+            </div>
+            <div class="row mb-1">
+                <div class="col-4">
+                    <label class="col-form-label">VAT (%) </label>
+                    <input class="form-control" (keyup)="calculateVAT($any($event.target).value)"
+                        [value]="child_vat_percentage" placeholder="VAT">
+                </div>
+                <div class=" col-8">
+                    <label class="col-form-label">VAT (Amount)</label>
+                    <input class="form-control" [value]="child_vat_amount"
+                        (keyup)="reverseVATAmount($any($event.target).value)" placeholder="VAT Amount">
+                </div>
+            </div>
+            <div class="row mb-1">
+                <div class="col-12">
+                    <label class="col-form-label">Net Amount</label>
+                    <input class="form-control" [value]="child_total_amount" placeholder="Net Amount (VAT Inc.)">
+                </div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-12">
+                    <label class="col-form-label">Note</label>
+                    <textarea class="form-control" (keyup)="setExtShareComment($any($event.target).value)"
+                        [value]="child_ext_comment" placeholder="enter additional note.."></textarea>
+                </div>
+            </div>
+
+
+            <div class="row mb-1">
+                <div class="mb-1 col-12 mt-4">
+                    <div class="d-flex">
+                        <span class="filler"></span>
+                        <button class="btn btn-light " mat-dialog-close type="button">
+                            Cancel </button>
+                        <span class="mx-1"></span>
+                        <button class="btn btn-secondary" type="button" (click)="saveTemp()">
+                            Save </button>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3 " *ngIf="error_obj.status">
+                    <div class="text-white bounce alert alert-danger bg-danger d-flex">
+                        <p class="mb-0">Error : {{ error_obj.message }}</p>
+                        <span class="filler"></span>
+                        <button class="btn btn-text text-white btn-sm" (click)="error_obj={ status:false }">OK</button>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,12 @@
+:host {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #bddfff;
+  background-image: url('../../../../../assets/login/3.png');
+  background-size: 600px;background-position: bottom right;
+  background-repeat: no-repeat;
+}
+.login-suer img{ border-radius: 100px; }
+.most-bottom{ position: absolute;width: 100%;color: #000;bottom:0;font-size: 10px !important;padding:5px; }

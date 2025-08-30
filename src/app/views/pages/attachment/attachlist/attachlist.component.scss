@@ -1,0 +1,25 @@
+.table td img{
+    border-radius: 5px !important;
+}
+.img-thumb-sm img{
+    width: 80px !important;
+    height: 80px !important;
+}
+
+.files:hover{  }
+.files {
+    display: inline-grid;
+    grid-template-columns: repeat(3, auto);
+  }
+  .files img{ height: 80px;width: 80px;object-fit: cover;object-position: center; }
+  .files-each h4{ font-size: 12px !important;color: #000; }
+  .files-each p{ font-size: 10px !important; }
+  .files-each {
+    cursor: pointer;
+    margin:5px;
+    border: 1px solid #f0f0f0;
+    gap: 15px;
+    padding: .25em;
+  }
+  
+  

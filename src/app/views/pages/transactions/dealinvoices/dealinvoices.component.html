@@ -1,0 +1,43 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white">
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="px-3 bg-light" mat-dialog-content>
+
+
+
+
+
+        <div class="p-0">
+            <div class="row no-gutters">
+                <div class="col-12 px-0" *ngFor="let deal_invoices_item of deal_invoices">
+                    <div class="p-2 bg-white pointer m-1 border v-center d-flex"
+                        (click)="viewInvoice(deal_invoices_item.id)">
+                        <i class="mdi mdi-receipt big-icon"></i>
+                        <div class="p-2">
+                            <p class="text-sm">{{deal_invoices_item.invoice_number}}</p>
+                            <p class="fw-bold text-danger"> AED {{ deal_invoices_item.amount | number }}</p>
+                            <p class="text-sm mb-0 text-muted">
+                                {{read.getFormattedDateOnly(deal_invoices_item.invoice_date) }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+    </div>
+</div>

@@ -1,0 +1,25 @@
+tr.mat-row,
+tr.mat-footer-row {
+    height: 35px !important;
+}
+
+.form-check-input,
+.ng-dropdown-panel input[type="checkbox"] {
+    width: 20px !important;
+    height: 20px !important;
+}
+.sm-td {
+    min-width: 30px !important;
+}
+th {
+    background-color: #fff !important;
+}
+td {
+    min-width: 150px;
+}
+.table-fix-cust {
+    background-color: #fff;
+    overflow-y: auto;
+    min-height: 450px;
+    max-height: calc(100vh - 200px) !important;
+}

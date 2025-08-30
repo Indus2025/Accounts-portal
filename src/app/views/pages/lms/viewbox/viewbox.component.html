@@ -1,0 +1,19 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white">
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white" mat-dialog-content>
+        <div *ngIf="leadID">
+            <app-leadview [id]="leadID"></app-leadview>
+        </div>
+    </div>
+</div>

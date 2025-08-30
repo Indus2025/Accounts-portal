@@ -1,0 +1,424 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading transactions...</span>
+    </div>
+</div>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['/users/customers/list']">Customers</a></li>
+        <li class="breadcrumb-item active" [routerLink]="['/users/customers/list']" aria-current="page">List</li>
+    </ol>
+</nav>
+
+<ng-container>
+
+    <div class="row">
+        <div class="col-md-12 px-0 ">
+            <div class="d-flex p-2 v-center border-bottom bg-white">
+                <div class="my-search bg-white">
+                    <i class="feather icon-search text-muted mr-2"></i>
+                    <input type="text" placeholder="Search customer" [value]="searchval" class="search-input"
+                        (change)="searchCustomer($event)">
+                    <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                        (click)="clearParam('search')"></i>
+                </div>
+                <span class="gap"></span>
+                <p *ngIf="!loader" class="text-sm mb-0"> {{ resultsLength }} {{
+                    read.SorP(resultsLength,'result') }}
+                    found
+                </p>
+                <span class="p-1"></span>
+                <button class="btn btn-light no-radius btn-sm" (click)="loadData()"> Reload
+                </button>
+                <span class="filler"></span>
+                <button [disabled]="CU.type != 'AD' && CU.type != 'AC'" (click)="editCustomer('','add',0)"
+                    class="btn btn-sm no-radius btn-light" type="button">
+                    Add Customer <i class="feather icon-plus-circle"></i>
+                </button>
+                <span class="p-1"></span>
+                <button class="btn btn-sm no-radius btn-primary" (click)="columns_settings=!columns_settings">
+                    Column Settings
+                </button>
+            </div>
+
+            <div>
+                <div class="table-responsive table-fix-cust">
+                    <table mat-table [dataSource]="data" class="table-bordered table-main table" matSortDisableClear>
+
+                        <ng-container matColumnDef="completion">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner d-flex">
+                                    <div ngbDropdown>
+                                        <button class="btn btn-link text-dark px-0" id="dropdownBasic1"
+                                            ngbDropdownToggle> <i class="feather icon-filter "
+                                                *ngIf="!filter.completion"></i> Completion</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                                            <button (click)="navigateTo('completion','l30')" ngbDropdownItem>Less
+                                                than
+                                                30</button>
+                                            <button (click)="navigateTo('completion','b3050')" ngbDropdownItem>30 -
+                                                50</button>
+                                            <button (click)="navigateTo('completion','b5075')" ngbDropdownItem>50 -
+                                                75</button>
+                                            <button (click)="navigateTo('completion','a75')" ngbDropdownItem> Greter
+                                                than
+                                                75</button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigateTo('completion',null)" *ngIf="filter.completion"
+                                        class="btn btn-text btn-sm "> <i
+                                            class="text-danger font-closetable feather icon-x"></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td regular-td "
+                                (click)="openCustomerDetails(row.id,'overview')">
+                                <p class="mb-0">
+                                    <ngb-progressbar [type]="generalService.checkScore(row.profile_completion)"
+                                        [value]="row.profile_completion" [showValue]="true"></ngb-progressbar>
+                                </p>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="name" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner pointer" (click)="sortData('name')">Fullname
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort"></i>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-white z-index-998 regular-td"
+                                (click)="openCustomerDetails(row.id,'overview')">
+                                <div class="v-center d-flex nowrap">
+                                    <div *ngIf="row.customer_type=='corporate'">
+                                        <div class="fakeDP-xs bg-primary">
+                                            <span class="fdp-inner-xs">{{row.name | slice:0:1 }}</span>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="row.customer_type!='corporate'">
+                                        <img width="28" class="rounded-circle border" src="assets/female2.png"
+                                            *ngIf="row.gender=='female'">
+                                        <img width="28" class="rounded-circle border" src="assets/male2.png"
+                                            *ngIf="row.gender=='male'">
+                                        <img width="28" class="rounded-circle border" src="assets/uni.png"
+                                            *ngIf="!row.gender || row.gender ==''">
+                                    </div>
+                                    <span class="mx-1"></span>
+                                    <b>
+                                        {{ row.name | slice:0:30 }}</b>
+                                    <span class="filler"></span>
+                                    <div>
+                                        <!-- <mat-spinner diameter="29" mode="determinate" class="d-inline-block"
+                                            [value]="row.profile_completion"></mat-spinner>
+                                        <span [class.fckup100]="row.profile_completion=='100'"
+                                            [class.fckup]="row.profile_completion!='100'">{{row.profile_completion}}</span> -->
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="phone">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner"> Phone </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')"
+                                class="main-td regular-td bg-white z-index-998" mat-cell *matCellDef="let row">
+                                <div class=" table-cell-mul">
+                                    {{ row.phone_1?row.phone_1:'- - -' }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nationality">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="lengthy-td th-inner"> Nationality </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell *matCellDef="let row"
+                                class="regular-td bg-white z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ generalService.getCountryByCode(row.nationality) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="designation">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner"> Designation </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell *matCellDef="let row"
+                                class="regular-td">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.designation | slice:0:25}}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="ref_number" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner"> #Ref Number </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell *matCellDef="let row"
+                                class="regular-td bg-light z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.ref_number }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="customer_type">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner">
+                                    <div ngbDropdown>
+                                        <button class="btn btn-link text-dark px-0" id="dropdownBasic3"
+                                            ngbDropdownToggle> <i class="feather icon-filter "></i> Type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic3">
+                                            <button (click)="navigateTo('type','corporate')" ngbDropdownItem>
+                                                Corporate </button>
+                                            <button (click)="navigateTo('type','individual')" ngbDropdownItem>
+                                                Individual </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button class="btn btn-text" *ngIf="filter.type" (click)="navigateTo('type',null)">
+                                        <i class="feather icon-x font-closetable text-danger"></i> </button>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="text-capitalize regular-td"
+                                mat-cell *matCellDef="let row">
+                                {{ row.customer_type }}
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="date_of_birth">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> DOB </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row">
+                                <span *ngIf="row.date_of_birth && row.customer_type=='individual'">
+                                    {{ read.getFormattedDateOnly(row.date_of_birth) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner pointer" (click)="sortData('date')"> Added date
+                                    <span class="filler"></span>
+                                    <i class="mdi mdi-sort"></i>
+                                </div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" mat-cell class="regular-td"
+                                *matCellDef="let row">
+                                {{ read.getFromNow(row.created_date) }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="added_by">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Added by</div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row">
+
+                                <div class=" v-center d-flex">
+                                    <div class="fakeDP-xs bg-{{ row.color }} ">
+                                        <span class="fdp-inner-xs">{{row.created_by_fname | slice:0:1 }}</span>
+                                    </div>
+                                    <span class="ms-1">{{ row.created_by_fname }}</span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="industry">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Industry</div>
+                            </th>
+                            <td (click)="openCustomerDetails(row.id,'overview')" class="regular-td" mat-cell
+                                *matCellDef="let row"> {{
+                                row.industry_title | slice:0:25 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="employment_type">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Employment</div>
+                            </th>
+                            <td class="regular-td" (click)="openCustomerDetails(row.id,'overview')" mat-cell
+                                *matCellDef="let row"> {{
+                                row.employment_title | slice:0:25 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="last_update">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner"> Last Updated </div>
+                            </th>
+                            <td mat-cell (click)="openCustomerDetails(row.id,'overview')" class="main-td regular-td"
+                                *matCellDef="let row">
+                                {{ read.getFromNow(row.modified_date) }}
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                        <tr class="pointer" (contextmenu)="onRightClick($any($event),row)" mat-row
+                            *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+                    </table>
+                </div>
+
+                <mat-paginator [length]="resultsLength" [pageSize]="pageSize" [showFirstLastButtons]="true">
+                </mat-paginator>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+        <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+            <div class="row no-gutters">
+                <div class="col-md-12">
+                    <div class="px-0 py-2">
+                        <h5 class="mb-0 mt-0 text-primary bold">Re-arrange
+                            Columns</h5>
+                    </div>
+                    <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                        (cdkDropListDropped)="droptoProgress($event)">
+                        <ng-container *ngFor="let gs of displayedColumns">
+                            <div class="p-2 mb-1 bg-white  shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                                {{ read.slugtoTitle(gs) }}
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-3">
+                <h5 class=" text-primary bold mb-1"> Select Columns
+                </h5>
+                <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+            </div>
+
+            <div class=" my-1">
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'ref_number')" [checked]="columnExist('ref_number')"
+                        class="text-ml"> #Ref Number
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'industry')" [checked]="columnExist('industry')"
+                        class="text-ml"> Industry
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'employment_type')"
+                        [checked]="columnExist('employment_type')" class="text-ml"> Employment type
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'customer_type')"
+                        [checked]="columnExist('customer_type')" class="text-ml"> Customer type
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'date_of_birth')"
+                        [checked]="columnExist('date_of_birth')" class="text-ml">
+                        Date of birth
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'completion')" [checked]="columnExist('completion')"
+                        class="text-ml"> Completion
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'designation')" [checked]="columnExist('designation')"
+                        class="text-ml"> Designation
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'last_update')" [checked]="columnExist('last_update')"
+                        class="text-ml"> Last Updated date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'date')" [checked]="columnExist('date')"
+                        class="text-ml">
+                        Created Date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-4  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'added_by')" [checked]="columnExist('added_by')"
+                        class="text-ml"> Deal Added By
+                    </mat-checkbox>
+                </div>
+
+                <div class="py-2 my-1 d-flex bg-light">
+                    <span class="filler"></span>
+                    <button class="me-1 px-4 btn btn-danger btn-sm" (click)="columns_settings=!columns_settings"> Cancel
+                    </button>
+                    <button class="btn px-4 btn-primary btn-sm" (click)="updateAnyData('customer_column','')"
+                        [disabled]="!askto_save || pref_loader "> Save </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu [style.left]="contextmenuX"
+        [style.top]="contextmenuY">
+
+        <button (click)="editCustomer(contexted,'edit',0)" class="context-menu-item">
+            <i class="feather icon-edit mx-2"></i> Edit Customer
+        </button>
+
+        <button (click)="openCustomerDetails(contexted.id,'overview')" class="context-menu-item">
+            <i class="feather icon-eye mx-2"></i> View More Details
+        </button>
+
+
+        <button (click)="openCustomerDetails(contexted.id,'aml')" class="context-menu-item">
+            <i class="feather icon-shield mx-2 text-success"></i> AML Details
+        </button>
+
+        <button (click)="openCustomerDetails(contexted.id,'docs')" class="context-menu-item">
+            <i class="feather icon-paperclip mx-2"></i> View Documents
+        </button>
+
+        <button (click)="editCustomer(contexted,'edit',1)" class="context-menu-item">
+            <i class="feather icon-upload mx-2"></i> Upload Dcuments
+        </button>
+
+        <button (click)="syncCompletion(contexted.id)" class="context-menu-item">
+            <i class="feather icon-crosshair mx-2"></i> Sync Completion
+        </button>
+        <button (click)="openCustomerDetails(contexted.id,'alerts')" class="context-menu-item">
+            <i class="feather icon-alert-triangle mx-2"></i> Check Alerts
+        </button>
+        <button class="context-menu-item" (click)="loadData()">
+            <i class="feather icon-refresh-cw  mx-2"></i> Reload
+        </button>
+        <button (confirm)="updateAnyData('delete_customer',contexted.id)" class="context-menu-item"
+            [swal]="{ title: 'Delete Customer', text: 'Are you sure you want to delete customer, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+            <i class="mx-2 feather text-error icon-trash"></i> Delete
+        </button>
+
+
+    </div>
+</ng-container>

@@ -1,0 +1,903 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex">
+        <h4 class="mb-3 mb-md-0">Deal Summary</h4>
+        <span class="gap"></span>
+        <button class="btn btn-outline-primary btn-sm" (click)="getData('silent')"> <i class="mdi mdi-reload"></i>
+            Reload data </button>
+
+    </div>
+
+
+    <div class="d-flex align-items-center flex-wrap text-nowrap">
+        <span class="filler"></span>
+        <button class="btn text-primary btn-text" (click)="filter_open=!filter_open"> <i class="mdi mdi-filter"></i> {{
+            !filter_open?'SHOW ':'HIDE ' }} FILTERS
+        </button>
+        <ng-container *ngIf="filter_open">
+            <app-picker placeholder="Date filter" (Daterange)="setDateRange($event)"></app-picker>
+            <!-- <app-picker [start]="start_date" [end]="end_date" (Daterange)="setDateRange($event)"></app-picker> -->
+            <button class="btn btn-link text-danger btn-sm" (click)="clearDate()" *ngIf="filter.start_date"> Clear
+            </button>
+            <span class="gap"></span>
+            <div class="width-200px">
+                <ng-select (change)="navigate('developer',$event.id)" [(ngModel)]="devfil"
+                    (clear)="navigate('developer',null)" [items]="developer_list" bindLabel="title" bindValue="id"
+                    [searchable]="true">
+                </ng-select>
+            </div>
+        </ng-container>
+    </div>
+</div>
+
+
+<div class="row" *ngIf="loader">
+    <div class="col-9">
+        <div class="row">
+            <div class="col-3">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+            <div class="col-3">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+            <div class="col-6">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+            <div class="col-12">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+            <div class="col-12">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+            <div class="col-6">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+            <div class="col-6">
+                <div class="skeleton skeleton-text"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="skeleton skeleton-text" *ngFor="let in of read.counterArr(8) ;let i = index"></div>
+    </div>
+</div>
+
+
+
+<div class="row" *ngIf="!loader">
+    <ng-container *ngIf="!count_array.total || count_array.total==0 ">
+        <div class="row text-center">
+            <div class="col-4 mx-auto mt-5 p-5 bg-white m-3">
+                <h4 class="mb-2 fw-bold text-lg text-muted"> <i class="mdi mdi-folder-outline "></i> No Data </h4>
+                <p class=" text-sm"> Sorry, but no data was found. </p>
+            </div>
+        </div>
+    </ng-container>
+    <ng-container *ngIf="count_array.total || count_array.total>0 ">
+        <div class="col-9">
+
+            <div class="row flex-grow-1">
+
+
+
+
+                <div class="col-2 pe-1">
+                    <div class="card bg-primary">
+                        <div class="card-body">
+                            <h6 class=" text-white mb-2"> Total Deals </h6>
+                            <h3 class="text-white number-font">{{count_array.total?count_array.total:0}}</h3>
+                        </div>
+                        <div class="ticky-icon"><i class="mdi mdi-archive"></i></div>
+                    </div>
+                    <div class="card bg-primary my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Amt <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font"> {{amount_array.total_amount | number:'1.2-2'}}</h5>
+                        </div>
+                    </div>
+                    <div class="card bg-primary my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Com. <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font">{{ amount_array.total_commission | number:'1.2-2'}}</h5>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="show_more">
+                        <div class="card bg-primary my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> External Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.external_share_total?amount_array.external_share_total:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card bg-primary my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Gross Com. </p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateGross(amount_array.external_share_total,amount_array.total_commission) |
+                                    number}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card bg-primary my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Internal Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.internal_share_total?amount_array.internal_share_total:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1 bg-primary">
+                            <div class="p-3">
+                                <p class="mb-1"> Net Indus <small class="text-sm"></small></p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateNetIndus(amount_array.internal_share_total,amount_array.external_share_total,amount_array.total_commission)|
+                                    number}}
+                                </h5>
+                            </div>
+                            <div class="ticky-icon"><i class="mdi text-white mdi-check-circle-outline"></i></div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="col-2 px-1 ">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class=" text-muted mb-2"> Rent </h6>
+                            <div class="d-flex">
+                                <h3 class="number-font">{{count_array.rent?count_array.rent:0}}</h3>
+                                <span class="filler"></span>
+                                <p class="top-ticky badge bg-light" *ngIf="count_array.rent"> {{
+                                    read.findPercentage(count_array.rent,count_array.total) |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="ticky-icon"><i class="mdi mdi-home"></i></div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> <small class="text-sm text-muted"></small> Total Amt </p>
+                            <h5 class="mb-0 number-font">{{amount_array.rent_total | number:'1.2-2'}}</h5>
+                            <p class="top-ticky badge bg-light" *ngIf="amount_array.rent_total"> {{
+                                read.findPercentage(amount_array.rent_total,amount_array.total_amount) |number:'1.2-2'
+                                }}% </p>
+                        </div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Com. <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font">{{ amount_array.rent_commission | number:'1.2-2'}}</h5>
+                            <p class="top-ticky badge bg-light" *ngIf="amount_array.rent_commission"> {{
+                                read.findPercentage(amount_array.rent_commission,amount_array.total_commission)
+                                |number:'1.2-2'
+                                }}% </p>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="show_more">
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> External Com. <small class="text-sm text-muted"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.external_share_rent?amount_array.external_share_rent:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.external_share_rent"> {{
+                                    read.findPercentage(amount_array.external_share_rent,amount_array.external_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Gross Com. </p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateGross(amount_array.external_share_rent,amount_array.rent_commission) |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Internal Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.internal_share_rent?amount_array.internal_share_rent:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.internal_share_rent"> {{
+                                    read.findPercentage(amount_array.internal_share_rent,amount_array.internal_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Net Indus <small class="text-sm text-muted"></small></p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateNetIndus(amount_array.internal_share_rent,amount_array.external_share_rent,amount_array.rent_commission)|
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                            <div class="ticky-icon"><i class="mdi mdi-check-circle-outline"></i></div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="col-2 px-1">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class=" text-muted mb-2"> Sale </h6>
+                            <div class="d-flex">
+                                <h3 class="number-font">{{count_array.sale?count_array.sale:0}}</h3>
+                                <span class="filler"></span>
+                                <p class="top-ticky badge bg-light" *ngIf="count_array.sale">
+                                    {{read.findPercentage(count_array.sale,count_array.total) |number:'1.2-2'
+                                    }}%
+                                </p>
+                            </div>
+                        </div>
+                        <div class="ticky-icon"><i class="mdi mdi-cash-multiple"></i></div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> <small class="text-sm text-muted"></small> Total Amt </p>
+                            <h5 class="mb-0 number-font">{{amount_array.sale_total?amount_array.sale_total:0 |
+                                number:'1.2-2'}}
+                            </h5>
+                            <p class="top-ticky badge bg-light" *ngIf="count_array.sale">
+                                {{read.findPercentage(amount_array.sale_total,amount_array.total_amount) |number:'1.2-2'
+                                }}%
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Com. <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font">{{
+                                amount_array.sale_commission?amount_array.sale_commission:0
+                                |
+                                number}}</h5>
+                            <p class="top-ticky badge bg-light" *ngIf="count_array.sale"> {{
+                                read.findPercentage(amount_array.sale_commission,amount_array.total_commission)
+                                |number:'1.2-2'
+                                }}% </p>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="show_more">
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> External Com. <small class="text-sm text-muted"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.external_share_sale?amount_array.external_share_sale:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.external_share_sale"> {{
+                                    read.findPercentage(amount_array.external_share_sale,amount_array.external_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Gross Com. </p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateGross(amount_array.external_share_sale,amount_array.sale_commission) |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Internal Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.internal_share_sale?amount_array.internal_share_sale:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.internal_share_sale"> {{
+                                    read.findPercentage(amount_array.internal_share_sale,amount_array.internal_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Net Indus <small class="text-sm text-muted"></small></p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateNetIndus(amount_array.internal_share_sale,amount_array.external_share_sale,amount_array.sale_commission)|
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                            <div class="ticky-icon"><i class="mdi mdi-check-circle-outline"></i></div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="col-2 px-1">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class=" text-muted mb-2"> Offplan </h6>
+                            <div class="d-flex">
+                                <h3 class="number-font">{{count_array.offplan?count_array.offplan:0}}</h3>
+                                <span class="filler"></span>
+                                <p class="top-ticky badge bg-light" *ngIf="count_array.offplan">
+                                    {{read.findPercentage(count_array.offplan,count_array.total) |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="ticky-icon"><i class="mdi mdi-calendar"></i></div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> <small class="text-sm text-muted"></small> Total Amt </p>
+                            <h5 class="mb-0 number-font">{{amount_array.offplan_total?amount_array.offplan_total:0 |
+                                number}}</h5>
+                            <p class="top-ticky badge bg-light" *ngIf="count_array.offplan">
+                                {{read.findPercentage(amount_array.offplan_total,amount_array.total_amount)
+                                |number:'1.2-2'
+                                }}%
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card  my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Com. <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font">{{
+                                amount_array.offplan_commission?amount_array.offplan_commission:0 | number:'1.2-2'}}
+                            </h5>
+                            <p class="top-ticky badge bg-light" *ngIf="count_array.offplan"> {{
+                                read.findPercentage(amount_array.offplan_commission,amount_array.total_commission)
+                                |number:'1.2-2'
+                                }}% </p>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="show_more">
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> External Com. <small class="text-sm text-muted"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.external_share_offplan?amount_array.external_share_offplan:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.external_share_offplan"> {{
+                                    read.findPercentage(amount_array.external_share_offplan,amount_array.external_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Gross Com. </p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateGross(amount_array.external_share_offplan,amount_array.offplan_commission)
+                                    |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Internal Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.internal_share_offplan?amount_array.internal_share_offplan:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.internal_share_offplan"> {{
+                                    read.findPercentage(amount_array.internal_share_offplan,amount_array.internal_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Net Indus <small class="text-sm text-muted"></small></p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateNetIndus(amount_array.internal_share_offplan,amount_array.external_share_offplan,amount_array.offplan_commission)|
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                            <div class="ticky-icon"><i class="mdi mdi-check-circle-outline"></i></div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="col-2 px-1">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class=" text-muted mb-2"> Direct Deal</h6>
+                            <div class="d-flex">
+                                <h3 class="number-font">{{count_array.direct?count_array.direct:0 | number:'1.2-2' }}
+                                </h3>
+                                <span class="filler"></span>
+                                <p class="top-ticky badge bg-light" *ngIf="count_array.direct">
+                                    {{read.findPercentage(count_array.direct,count_array.total) |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="ticky-icon"><i class="mdi mdi-call-made"></i></div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> <small class="text-sm text-muted"></small> Total Amt </p>
+                            <h5 class="mb-0 number-font">{{amount_array.direct_total?amount_array.direct_total:0 |
+                                number:'1.2-2'}}
+                            </h5>
+                            <p class="top-ticky badge bg-light" *ngIf="amount_array.direct_total">
+                                {{read.findPercentage(amount_array.direct_total,amount_array.total_amount)
+                                |number:'1.2-2'
+                                }}%
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Com. <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font">{{
+                                amount_array.direct_commission?amount_array.direct_commission:0
+                                | number:'1.2-2'}}</h5>
+                            <p class="top-ticky badge bg-light" *ngIf="count_array.direct"> {{
+                                read.findPercentage(amount_array.direct_commission,amount_array.total_commission)
+                                |number:'1.2-2'
+                                }}% </p>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="show_more">
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> External Com. <small class="text-sm text-muted"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.external_share_direct?amount_array.external_share_direct:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.external_share_direct"> {{
+                                    read.findPercentage(amount_array.external_share_direct,amount_array.external_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Gross Com. </p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateGross(amount_array.external_share_direct,amount_array.direct_commission) |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Internal Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.internal_share_direct?amount_array.internal_share_direct:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.internal_share_direct"> {{
+                                    read.findPercentage(amount_array.internal_share_direct,amount_array.internal_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Net Indus <small class="text-sm text-muted"></small></p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateNetIndus(amount_array.internal_share_direct,amount_array.external_share_direct,amount_array.direct_commission)|
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                            <div class="ticky-icon"><i class="mdi mdi-check-circle-outline"></i></div>
+                        </div>
+                    </ng-container>
+
+
+                </div>
+
+                <div class="col-2 ps-1">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class=" text-muted mb-2"> Shared Deals</h6>
+                            <div class="d-flex">
+                                <h3 class="number-font">{{count_array.shared?count_array.shared:0 | number:'1.2-2' }}
+                                </h3>
+                                <span class="filler"></span>
+                                <p class="top-ticky badge bg-light" *ngIf="count_array.shared">
+                                    {{read.findPercentage(count_array.shared,count_array.total) |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="ticky-icon"><i class="mdi mdi-call-missed"></i></div>
+                    </div>
+
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> <small class="text-sm text-muted"></small> Total Amt </p>
+                            <h5 class="mb-0 number-font">{{amount_array.shared_total?amount_array.shared_total:0 |
+                                number:'1.2-2'}}
+                            </h5>
+                            <p class="top-ticky badge bg-light" *ngIf="amount_array.shared_total">
+                                {{read.findPercentage(amount_array.shared_total,amount_array.total_amount)
+                                |number:'1.2-2'
+                                }}%
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card minhhom my-1">
+                        <div class="p-3">
+                            <p class="mb-1"> Total Com. <small class="text-sm"></small> </p>
+                            <h5 class="mb-0 number-font">{{
+                                amount_array.shared_commission?amount_array.shared_commission:0
+                                | number:'1.2-2'}}</h5>
+                            <p class="top-ticky badge bg-light" *ngIf="count_array.shared"> {{
+                                read.findPercentage(amount_array.shared_commission,amount_array.total_commission)
+                                |number:'1.2-2'
+                                }}% </p>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="show_more">
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> External Com. <small class="text-sm text-muted"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.external_share_shared?amount_array.external_share_shared:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.external_share_direct"> {{
+                                    read.findPercentage(amount_array.external_share_shared,amount_array.external_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Gross Com. </p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateGross(amount_array.external_share_shared,amount_array.shared_commission) |
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Internal Com. <small class="text-sm"></small> </p>
+                                <h5 class="mb-0 number-font">
+                                    {{amount_array.internal_share_shared?amount_array.internal_share_shared:0 |
+                                    number:'1.2-2'}}
+                                </h5>
+                                <p class="top-ticky badge bg-light" *ngIf="amount_array.internal_share_direct"> {{
+                                    read.findPercentage(amount_array.internal_share_direct,amount_array.internal_share_total)
+                                    |number:'1.2-2'
+                                    }}% </p>
+                            </div>
+                        </div>
+
+                        <div class="card minhhom my-1">
+                            <div class="p-3">
+                                <p class="mb-1"> Net Indus <small class="text-sm text-muted"></small></p>
+                                <h5 class="mb-0 number-font"> {{
+                                    calculateNetIndus(amount_array.internal_share_shared,amount_array.external_share_shared,amount_array.shared_commission)|
+                                    number:'1.2-2'}}
+                                </h5>
+                            </div>
+                            <div class="ticky-icon"><i class="mdi mdi-check-circle-outline"></i></div>
+                        </div>
+                    </ng-container>
+
+                </div>
+
+                <button class="btn btn-link" (click)="show_more=true" *ngIf="!show_more"> Show more <i
+                        class=" mdi mdi-chevron-double-down "></i> </button>
+                <button class="btn btn-link" (click)="show_more=false" *ngIf="show_more"> Show less <i
+                        class=" mdi mdi-chevron-double-up "></i> </button>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-4 text-left p-3">
+
+                    <!-- <table class="table table-small email-table table-borderless">
+                    <tr>
+                        <th>Total</th>
+                        <td class="text-right text-primary"> {{ 2250000000 | number }} </td>
+                    </tr>
+                    <tr>
+                        <th>NetCom.</th>
+                        <td class="text-right text-primary"> {{ 50000000 | number }} </td>
+                    </tr>
+                    <tr>
+                        <th> Net Indus </th>
+                        <td class="text-right text-primary"> {{ 24000000 | number }} </td>
+                    </tr>
+                </table> -->
+
+
+                    <!-- <button class="btn btn-primary btn-sm mt-3"> BDO Branch Report </button> -->
+                </div>
+
+                <div class="col-4 text-center p-3">
+                    <img width="130" src="assets/branch.png">
+                </div>
+
+                <div class="col-4 text- p-3">
+
+                    <!-- <table class="table table-small email-table table-borderless">
+                    <tr>
+                        <th>Total</th>
+                        <td class="text-right text-primary"> {{ 2250000000 | number }} </td>
+                    </tr>
+                    <tr>
+                        <th>NetCom.</th>
+                        <td class="text-right text-primary"> {{ 50000000 | number }} </td>
+                    </tr>
+                    <tr>
+                        <th> Net Indus </th>
+                        <td class="text-right text-primary"> {{ 24000000 | number }} </td>
+                    </tr>
+                </table> -->
+
+
+                    <!-- <button class="btn btn-primary mt-3 btn-sm"> DMCC Branch Report </button> -->
+                </div>
+
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex v-center">
+                                <div>
+                                    <h3 class="fw-normal">Bur Dubai Branch</h3>
+                                    <h4> {{ count_array.bdo }} <span class="text-muted text-sm">Deals
+                                        </span>
+                                    </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <h4>{{ count_array.agent_bdo }} Agents</h4>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="p-2 text-center" *ngIf="!count_array.bdo || count_array.bdo==0">
+                                <p class="text-muted"> No Deals </p>
+                            </div>
+                            <div class="d-flex" *ngIf="count_array.bdo && count_array.bdo>0">
+                                <ng-container *ngFor="let bdo_cat of count_array.bdo_category; let i = index">
+                                    <div class="text-center">
+                                        <h6 class=" text-muted mb-2 text-capitalize"> {{bdo_cat.category}} </h6>
+                                        <h4> {{ bdo_cat.count }} </h4>
+                                    </div>
+                                    <span class="filler " *ngIf="i+1<count_array.bdo_category.length"> </span>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="table report-table table-small mt-2">
+                        <thead>
+                            <tr>
+                                <th> </th>
+                                <th>Total Deals</th>
+                                <th>Property Value </th>
+                                <th class="text-right">Commission </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            <tr *ngFor="let qg_data of quar_data_BDO">
+                                <td class="fw-bolder"> Quarter {{ qg_data.quarter }} </td>
+                                <td> {{ qg_data.count }} {{ read.SorP(qg_data.count,'Deal') }} </td>
+                                <td> {{ qg_data.value | number:'1.0-0' }} </td>
+                                <td class="text-right fw-bolder"> {{ qg_data.commission | number:'1.0-0' }} </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-header bg-info">
+                            <div class="d-flex v-center">
+                                <div>
+                                    <h3 class="text-white fw-normal">DMCC Branch</h3>
+                                    <h4 class="text-white">{{ count_array.dmcc }} <span class="text-sm">Deals
+                                        </span> </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <h4 class="text-white">{{count_array.agent_dmcc}} Agents</h4>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="p-2 text-center" *ngIf="!count_array.dmcc || count_array.dmcc==0">
+                                <p class="text-muted"> No Deals </p>
+                            </div>
+                            <div class="d-flex">
+                                <ng-container *ngFor="let dmcc_cat of count_array.dmcc_category; let i = index">
+                                    <div class="text-center">
+                                        <h6 class=" text-muted mb-2 text-capitalize"> {{dmcc_cat.category}} </h6>
+                                        <h4> {{ dmcc_cat.count }} </h4>
+                                    </div>
+                                    <span class="filler" *ngIf="i+1<count_array.dmcc_category.length"></span>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="table report-table table-small mt-2">
+                        <thead>
+                            <tr>
+                                <th> </th>
+                                <th>Total Deals</th>
+                                <th>Property Value </th>
+                                <th class="text-right">Commission </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            <tr *ngFor="let qg_data_dmcc of quar_data_DMCC">
+                                <td class="fw-bolder"> Quarter {{ qg_data_dmcc.quarter }} </td>
+                                <td> {{ qg_data_dmcc.count }} {{ read.SorP(qg_data_dmcc.count,'Deal') }} </td>
+                                <td> {{ qg_data_dmcc.value | number:'1.2-2' }} </td>
+                                <td class="text-right fw-bolder"> {{ qg_data_dmcc.commission | number:'1.0-0' }} </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+
+            </div>
+
+            <div class="mt-4">
+                <table class="table table-banking report-table mt-3">
+                    <thead>
+                        <tr>
+                            <th> </th>
+                            <th>Invoices</th>
+                            <th class="text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="bg-light"> Total Invoices </td>
+                            <td> {{invoice_data.valid_invoices}} {{ read.SorP(invoice_data.valid_invoices,'Invoice') }}
+                            </td>
+                            <td class="text-right fw-bolder"> {{
+                                invoice_data.valid_invoices_amt?invoice_data.valid_invoices_amt:0 | number:'1.0-0' }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="bg-warning text-white"> <i class="mdi mdi-timelapse text-white"></i> Pending
+                            </td>
+                            <td> {{invoice_data.commission_pending}} {{
+                                read.SorP(invoice_data.commission_pending,'Invoice') }} </td>
+                            <td class="text-right fw-bolder"> {{
+                                invoice_data.commission_pending_amt?invoice_data.commission_pending_amt:0 |
+                                number:'1.0-0'
+                                }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="bg-primary"> <i class="mdi mdi-timelapse  "></i> Partially Received </td>
+                            <td> {{invoice_data.partially_received}} {{
+                                read.SorP(invoice_data.partially_received,'Invoice') }} </td>
+                            <td class="text-right fw-bolder"> {{
+                                invoice_data.partially_received_amt?invoice_data.partially_received_amt:0 |
+                                number:'1.0-0'
+                                }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="bg-success"> <i class="mdi mdi-timelapse "></i> Fully Received </td>
+                            <td> {{invoice_data.fully_received}} {{ read.SorP(invoice_data.fully_received,'Invoice') }}
+                            </td>
+                            <td class="text-right fw-bolder"> {{
+                                invoice_data.fully_received_amt?invoice_data.fully_received_amt:0 | number:'1.0-0' }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+
+            </div>
+
+
+
+
+        </div>
+
+
+
+        <div class="col-md-3">
+            <div class="card- rounded bg-white">
+                <div class="p-2 pb-0">
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="feather icon-search icon-md cursor-pointer"></i>
+                        </div>
+                        <input (keyup)="searchAgent($event)" type="text" class="form-control" id="searchForm"
+                            placeholder="Search here...">
+                    </div>
+                </div>
+                <div class="card-bod p-2 hi40">
+
+                    <div class="d-flex justify-content-between pointer bg-white mb-1 shadow-sm br-min p-2"
+                        *ngFor="let agent_item of agent_loop" (click)="openAgentReport(agent_item.id)">
+                        <div class="d-flex align-items-center hover-pointer">
+                            <div *ngIf="agent_item.dp">
+                                <img class="img-xs rounded-circle"
+                                    src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{agent_item.dp}}">
+                            </div>
+                            <ng-container *ngIf="!agent_item.dp">
+                                <img class="img-xs rounded-circle" src="assets/female.jpg"
+                                    *ngIf="agent_item.gender=='female'" >
+                                <img class="img-xs rounded-circle" src="assets/male.jpg"
+                                    *ngIf="agent_item.gender=='male'" >
+                                <img class="img-xs rounded-circle" src="assets/uni.png"
+                                    *ngIf="!agent_item.gender || agent_item.gender ==''" >
+                            </ng-container>
+                            <div class="ms-2">
+                                <p class="text-sm fw-bold">{{ agent_item.user_name }} </p>
+                                <p class=" tx-11 text-muted">{{ agent_item.deal_count }} {{
+                                    read.SorP(agent_item.deal_count,'Transaction') }} </p>
+                            </div>
+                        </div>
+                        <span class="filler"></span>
+                        <p class="text-sm text-muted text-right number-font" *ngIf="agent_item.amount"><br>{{
+                            agent_item.amount
+                            }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="card- rounded bg-white mt-1">
+                <div class="p-2 pb-0">
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="feather icon-search icon-md cursor-pointer"></i>
+                        </div>
+                        <input (keyup)="searchDev($event)" type="text" class="form-control" id="searchForm"
+                            placeholder="Search here...">
+                    </div>
+                </div>
+
+
+                <div class="card-bod hi40 p-2">
+
+                    <ng-container *ngFor="let dev_item of dev_loop">
+                        <div class="pl-2 v-center d-flex nowrap mb-2 border-bottom pb-2">
+                            <div>
+                                <div class="fakeDP-sm bg-primary">
+                                    <span class="fdp-inner">{{dev_item.title | slice:0:1 }}</span>
+                                </div>
+                            </div>
+                            <span class="mx-1"></span>
+                            <div>
+                                <p class="text-sm fw-bold mb-0">{{ dev_item.title | slice:0:20 }}</p>
+                                <p class="mb-0 text-sm"> {{ dev_item.count }} {{ read.SorP(dev_item.count,'Deal') }}
+                                </p>
+                            </div>
+                            <span class="filler"></span>
+                            <div class="text-right">
+                                <p class="mb-0 number-font text-sm"> Total Amt : {{ dev_item.purchase_price |
+                                    number:'1.2-2'
+                                    }}
+                                </p>
+                                <p class="mb-0 number-font text-sm">Com. : {{ dev_item.commission_amount |
+                                    number:'1.2-2'
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                </div>
+            </div>
+
+
+
+        </div>
+    </ng-container>
+
+
+</div>

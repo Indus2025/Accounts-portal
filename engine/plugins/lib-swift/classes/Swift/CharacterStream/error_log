@@ -1,0 +1,2 @@
+[21-Jun-2024 07:06:02 UTC] PHP Fatal error:  Interface 'Swift_CharacterStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/CharacterStream/ArrayCharacterStream.php on line 16
+[21-Jun-2024 07:06:04 UTC] PHP Fatal error:  Interface 'Swift_CharacterStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/CharacterStream/NgCharacterStream.php on line 16

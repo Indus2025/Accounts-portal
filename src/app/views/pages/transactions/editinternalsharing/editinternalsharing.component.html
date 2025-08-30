@@ -1,0 +1,138 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class=" px-2 py-2 bg-primary d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn btn-text p-0 text-white pointer">
+                Close <i class="mdi mdi-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+        <div class="py-4">
+           
+
+            <div class="row mb-2">
+                <div class="col-md-9 ">
+                    <ng-select [items]="internal_agent_list" bindLabel="first_name" [(ngModel)]="selected_agent"
+                        bindValue="userID" [searchable]="true">
+                    </ng-select>
+                </div>
+
+                <div class="col-md-3 ">
+                    <button (click)="addInternalAgent('add','','')" class="btn btn-light btn-block" type="button">
+                        <i class="mdi mdi-account-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12 mb-2" *ngIf="agent_array.length>0">
+
+                    <div class="sharing-agents mb-2">
+                        <ul>
+                            <li *ngFor="let agent_share_item of agent_array">
+                                <img src="agent_share_item.dp" *ngIf="agent_share_item.agent.dp">
+                                <img src="assets/male2.png" *ngIf="!agent_share_item.agent.dp">
+                                <p> {{ agent_share_item.agent.first_name }} </p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="p-2 bg-light text-danger">
+                        <i class="feather icon-info"></i> {{ agent_array.length }} {{
+                        read.SorP(agent_array.length,'agent') }} sharing this deal
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mx-auto mb-2">
+                    <label class="col-form-label text-center"> Percentage </label>
+                    <input class="text-center mb-1 input-elg form-control"
+                        (keyup)="setPercentage($any($event.target).value)" autocomplete="off"
+                        [value]="agent_percentage_A_A" type="text" matInput placeholder="Percentage of share">
+                    <p class="text-sm"> <strong class="text-primary">Note :</strong> Enter the percentage of sharing for
+                        {{ agent_name }}
+                        between other agents </p>
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <label class="col-form-label"> Amount </label>
+                    <input class="form-control input-elg" [value]="agent_amount_A_A" autocomplete="off" type="text"
+                        matInput placeholder="Amount ">
+                </div>
+            </div>
+
+
+
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <label class="col-form-label"> {{ agent_name }} Percentage </label>
+                    <input class="form-control" (keyup)="setAgentPercentage($any($event.target).value)"
+                        autocomplete="off" type="text" [value]="agent_percentage_A_I" matInput
+                        placeholder="Percentage of share">
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <label class="col-form-label"> {{ agent_name }} Amount </label>
+                    <input class="form-control" autocomplete="off" type="text" matInput [value]="agent_amount_A_I"
+                        placeholder="Indus Amount">
+
+                </div>
+
+
+
+                <div class="col-md-6 mb-2">
+                    <label class="col-form-label"> Indus Percentage </label>
+                    <input class="form-control" (keyup)="setIndusPercentage($any($event.target).value)"
+                        autocomplete="off" type="text" [value]="indus_percentage_A_I" matInput
+                        placeholder="Percentage of share">
+
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <label class="col-form-label"> Indus Amount </label>
+                    <input class="form-control" autocomplete="off" type="text" matInput [value]="indus_amount_A_I"
+                        placeholder="Indus Amount">
+
+                </div>
+
+
+
+                <div class="col-12 mt-3 " *ngIf="error_obj.status">
+                    <div class="text-white bounce alert alert-danger bg-danger d-flex">
+                        <p class="mb-0">Error : {{ error_obj.message }}</p>
+                        <span class="filler"></span>
+                        <button class="btn btn-text text-white btn-sm" (click)="error_obj={ status:false }">OK</button>
+                    </div>
+                </div>
+
+
+
+
+            </div>
+
+            <div class="py-2 d-flex mt-2" *ngIf="balance>0 || input_data.mode == 'edit' ">
+                <span class="filler"></span>
+                <button class="btn btn-light" type="button" mat-dialog-close> Cancel
+                </button>
+                <span class="px-1"></span>
+                <button class="btn btn-primary" type="button" (click)="saveTemp()">
+                    Done
+                </button>
+            </div>
+
+
+
+
+        </div>
+
+
+
+
+
+    </div>

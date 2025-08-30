@@ -1,0 +1,227 @@
+<div class="loader-class" *ngIf="loader ">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading...</span>
+    </div>
+</div>
+
+
+<div class="container user-select-none">
+    <div class="row">
+
+        <div class="col-4 mx-auto">
+            <div class="text-center mt-2 py-3">
+                <h2 class="fw-normal"> Settings </h2>
+                <div class="mt-4">
+                    <input type="text" id="searchInput" placeholder="Find a setting"
+                        class="border-blue no-radius text-left form-control" (keyup)="searchSettings()">
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-9 mt-5 mx-auto">
+            <div class="row searc">
+                <div class="col-4 mb-3" (click)="openAuto('table_column')">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="mdi setting-icon mdi-account-multiple"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Table Settings </h5>
+                            <p class="text-muted text-sm"> Portal table deal settings </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each" (click)="openBackup()">
+                        <div>
+                            <i class="mdi setting-icon mdi-database"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Data Backup </h5>
+                            <p class="text-muted text-sm">Backup , Transactions , Customers</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="mdi setting-icon mdi-monitor"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Version </h5>
+                            <p class="text-muted text-sm">Bugs & Feature request, Software version</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="mdi setting-icon mdi-clock-fast "></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Action Log </h5>
+                            <p class="text-muted text-sm">User activities, Devices </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="mdi setting-icon mdi-help-circle-outline "></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Help & Support </h5>
+                            <p class="text-muted text-sm">Support, Documentation </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="setting-icon mdi mdi-key-variant "></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> User Permission </h5>
+                            <p class="text-muted text-sm">User permissions, Roles </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="setting-icon mdi mdi-folder"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> File Manager </h5>
+                            <p class="text-muted text-sm">Secured files, Documents </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="setting-icon mdi mdi-chart-bar"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Budget Settings </h5>
+                            <p class="text-muted text-sm">Budget Frequency, Allocation </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each" [routerLink]="['/dashboard/packages']"
+                        [queryParams]="{ type:'fixed' }">
+                        <div>
+                            <i class="setting-icon mdi mdi-share-variant"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Commission Structure </h5>
+                            <p class="text-muted text-sm">Budget allocation, Sharing </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each">
+                        <div>
+                            <i class="setting-icon mdi mdi-archive"></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> Data Sets </h5>
+                            <p class="text-muted text-sm">Communities, AML Assets </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each" (click)="openSetting('system_variables')">
+                        <div>
+                            <i class="setting-icon mdi mdi-keyboard-close "></i>
+                        </div>
+                        <span class="gap "></span>
+                        <div>
+                            <h5 class="fw-bold"> System Variables </h5>
+                            <p class="text-muted text-sm">AML Variables, Deal Param, User Param </p>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each" (click)="openAuto('automations')">
+                        <div>
+                            <i class="setting-icon mdi mdi-timetable"></i>
+                        </div>
+                        <span class="gap"></span>
+                        <div>
+                            <h5 class="fw-bold"> Automations </h5>
+                            <p class="text-muted text-sm"> Routine Emails, Crone Tasks </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 mb-3">
+                    <div class="v-center d-flex setting-each" (click)="openAuto('automations')">
+                        <div>
+                            <i class="setting-icon text-danger feather icon-crosshair"></i>
+                        </div>
+                        <span class="gap"></span>
+                        <div>
+                            <h5 class="fw-bold">Risk Tool</h5>
+                            <p class="text-muted text-sm">Risk assesment tool paremters details </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<div class="sidebar-setting" *ngIf="setting_sidebar">
+    <div class="d-flex sidebar-head-setting v-center">
+        <button (click)="backMain()" class="btn btn-sm btn-dark"><i class="feather icon-chevron-left"></i></button>
+        <span class="mx-1"></span>
+        <h3> System Variables </h3>
+    </div>
+    <div class="sidebar-content-setting">
+        <ul>
+
+            <li (click)="openParameters('customer_profile')">Customer Profile Parameters</li>
+            <li (click)="openParameters('aml')">AML Parameters</li>
+            <li (click)="openParameters('deal')">Deal Parameters</li>
+
+        </ul>
+    </div>
+</div>

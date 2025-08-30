@@ -1,0 +1,12 @@
+tr.mat-row,
+tr.mat-footer-row {
+    height: 35px !important;
+}
+
+.table-fix-cust {
+    background-color: #fff;
+    overflow-y: auto;
+    min-height: 450px;
+    max-height: calc(100vh - 230px) !important;
+}
+.table-main th{ background-color: #fff !important; }

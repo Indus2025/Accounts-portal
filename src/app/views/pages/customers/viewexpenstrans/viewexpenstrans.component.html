@@ -1,0 +1,22 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white" mat-dialog-header>
+                Im in
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="px-3 mat-dialog-content">
+
+
+
+        <div class="p-4" *ngIf="!loader">
+        </div>
+    </div>
+</div>

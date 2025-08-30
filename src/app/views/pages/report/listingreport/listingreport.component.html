@@ -1,0 +1,573 @@
+<div class="loader-class" *ngIf="loader">
+  <div>
+    <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+    <span class="mx-1">Loading Report...</span>
+  </div>
+</div>
+
+<nav aria-label="breadcrumb">
+  <div class="d-flex justify-content-between align-items-start mb-2">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Home</a></li>
+      <li class="breadcrumb-item active">Report</li>
+      <li class="breadcrumb-item active" [routerLink]="['/report/overview/listing-report']" aria-current="page">Listing
+        Report</li>
+    </ol>
+
+    <div class="d-flex align-items-center gap-3">
+      <div ngbDropdown class="bg-gray-100">
+        <button id="dropdownBasicFin" ngbDropdownToggle type="button" class="fw-bolder btn btn-sm btn-text">
+          Financial Year / <span class="text-primary">{{ getFinancialYearDisplay() }}</span>
+        </button>
+        <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+          <div *ngFor="let year of availableFinancialYears">
+            <mat-checkbox [checked]="isYearSelected(year.toString())"
+              (change)="onFinancialYearCheckboxChange(year.toString())">
+              {{ year }}
+            </mat-checkbox>
+          </div>
+          <div class="d-flex gap-2 mt-2">
+            <button type="button" class="btn btn-primary btn-sm flex-fill" (click)="applyFinancialYearFilter()">
+              Filter
+            </button>
+            <button type="button" class="btn btn-danger btn-sm flex-fill" (click)="clearFinancialYearFilter()"
+              *ngIf="selectedFinancialYears.length > 0">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div ngbDropdown>
+        <button id="dropdownDateRange" ngbDropdownToggle type="button" class="fw-bolder btn btn-sm btn-dark no-radius">
+          Date Filter
+        </button>
+        <div ngbDropdownMenu aria-labelledby="dropdownDateRange">
+          <input type="date" class="form-control mb-1" #date1 [value]="filter.start_date">
+          <input type="date" class="form-control" #date2 [value]="filter.end_date">
+          <button class="mt-1 btn btn-block btn-sm btn-light" (click)="dateRange(date1.value,date2.value)" type="button">
+            Filter
+          </button>
+          <button *ngIf="filter.start_date && filter.end_date" class="mt-1 btn btn-block btn-sm btn-danger" (click)="dateRange(null,null)" type="button">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="btn-group" role="group" aria-label="Portal Filter">
+        <button type="button"
+          class="btn btn-sm"
+          [class.btn-primary]="selectedPortals.includes('pf')"
+          [class.btn-outline-primary]="!selectedPortals.includes('pf')"
+          (click)="togglePortal('pf')">
+          <i class="mdi mdi-home-city me-1"></i>
+          Property Finder
+        </button>
+        <button type="button"
+          class="btn btn-sm"
+          [class.btn-success]="selectedPortals.includes('by')"
+          [class.btn-outline-success]="!selectedPortals.includes('by')"
+          (click)="togglePortal('by')">
+          <i class="mdi mdi-home me-1"></i>
+          Bayut
+        </button>
+        <button type="button"
+          class="btn btn-sm"
+          [class.btn-secondary]="selectedPortals.length === 0"
+          [class.btn-outline-secondary]="selectedPortals.length > 0"
+          (click)="clearPortalFilter()">
+          <i class="mdi mdi-view-list me-1"></i>
+          All
+        </button>
+      </div>
+
+      <button class="btn btn-sm btn-primary" (click)="columns_settings=!columns_settings">Column Settings
+        <i class="feather icon-settings"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<ng-container>
+  <div class="row">
+    <div class="col-md-12 px-0 mb-2">
+
+      <div>
+        <div class="table-responsive table-fix-cust">
+          <table mat-table [dataSource]="combinedData" class="table-bordered table-main table" matSortDisableClear
+            [trackBy]="trackByFn">
+            <ng-container matColumnDef="agent" sticky>
+              <th mat-header-cell *matHeaderCellDef class="bg-my-white z-index-998">
+                <div class="d-flex pe-2 pointer">
+                  <div (click)="openSelect()" class="pointer user-select-none d-flex v-center ">
+                    <span> <i class="mdi mdi-arrow-down-drop-circle"></i> Agent Name</span>
+                    <span class="filler"></span>
+                    <i class="feather icon-x" *ngIf="agent_select"></i>
+                  </div>
+                  <div *ngIf="agent_select">
+                    <div class="bg-white p-1 text-left shadow-lg custom-selectbox">
+                      <div>
+                        <input type="text" (keyup)="searchAgent($event)" class="form-control" placeholder="Search here" #searchInput>
+                      </div>
+                      <div class="d-flex v-center py-1">
+                        <button *ngIf="selectedItems.length>0" class="me-1 btn-xs btn btn-outline-dark"
+                          (click)="selectedItems=[]">
+                          Unselect all
+                        </button>
+                        <button *ngIf="selectedItems.length<users_list.length" class="btn btn-xs btn-outline-dark"
+                          (click)="selectAllAgents()">
+                          Select
+                          all</button>
+                        <span class="filler"></span>
+                        <span class="text-muted text-sm me-2">{{ selectedItems.length }}
+                          Selected</span>
+                        <button class="btn btn-sm btn-light" (click)="agent()"> Filter</button>
+                      </div>
+                      <div class="custom-selectbox-result">
+                        <div *ngFor="let ag_item of users_list">
+                          <mat-checkbox [checked]="checkisSelected(ag_item.userID)"
+                            (change)="selectAgent(ag_item.userID)" class="text-ml text-dark">
+                            {{ag_item.name }}
+                          </mat-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="filler"></span>
+                  <i (click)="sortData('agent')" class="mdi mdi-sort"></i>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row" class="main-td bg-white z-index-998 regular-td">
+                <div *ngIf="!row.isPortalRow" class="v-center d-flex nowrap">
+                  <button class="btn btn-link p-0 me-2 expand-btn" (click)="toggleExpansion(row, $event)"
+                    [class.expanded]="isExpanded(row)">
+                    <i class="mdi mdi-chevron-right expand-icon" [class.rotated]="isExpanded(row)"></i>
+                  </button>
+
+                  <div *ngIf="row.dp">
+                    <img width="35" class="rounded-circle"
+                      src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                  </div>
+
+                  <div *ngIf="!row.dp">
+                    <img width="35" class="rounded-circle" src="assets/female2.png" *ngIf="row.gender=='female'">
+                    <img width="35" class="rounded-circle" src="assets/male2.png" *ngIf="row.gender=='male'">
+                    <img width="35" class="rounded-circle" src="assets/uni.png" *ngIf="!row.gender || row.gender ==''">
+                  </div>
+                  <span class="mx-1"></span>
+                  <div>
+                    <b> {{ row.name | slice:0:35 }} </b>
+                    <p>{{ row.email }}</p>
+                  </div>
+                </div>
+
+                <div *ngIf="row.isPortalRow" class="portal-name-cell">
+                  <div class="d-flex align-items-center">
+                    <span class="ms-4 me-2">└─</span>
+                    <i class="mdi {{ row.portalIcon }} me-2"
+                      [class.text-primary]="row.portalClass === 'property-finder'"
+                      [class.text-success]="row.portalClass === 'bayut'"
+                      [class.text-warning]="row.portalClass === 'dubai-portal'"
+                      [class.text-info]="row.portalClass === 'other-portal'"></i>
+                    <span class="fw-bold">{{ row.portalName }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="total_listings">
+              <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_listing_filter=!is_listing_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Listings
+                  <span class="filler"></span>
+                  <span (click)="sortData('listing')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('listing')" *ngIf="filter.start_listing"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_listing_filter" class="outer-ref-filter">
+                  <label>Listing from</label>
+                  <input type="number" #listing_start_id class="form-control mb-1" [value]="filter.start_listing">
+                  <label>Listing to</label>
+                  <input type="number" #listing_end_id class="form-control mb-2" [value]="filter.end_listing">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_listing_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterListing(listing_start_id.value,listing_end_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row" class="medium-td">
+                <div class="table-cell-mul text-capitalize">
+                  {{ row.total_listings | number }}
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total_credit_used">
+              <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="credit_filter=!credit_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  credit Used
+                  <span class="filler"></span>
+                  <span (click)="sortData('credit')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary"></i></span>
+                  <span (click)="clearParam('credit')" *ngIf="filter.start_credit_used"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="credit_filter" class="outer-ref-filter">
+                  <label>Credit from</label>
+                  <input type="number" #start_credit_used_end_id class="form-control mb-1"
+                    [value]="filter.start_listing">
+                  <label>Credit to</label>
+                  <input type="number" #end_credit_used_end_id class="form-control mb-2" [value]="filter.end_listing">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_cost_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterCreditUsed(start_credit_used_end_id.value,end_credit_used_end_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row" class="medium-td">
+                <div class="table-cell-mul text-capitalize">
+                  {{ row.total_credit_used | number }}
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total_expenses" sticky>
+              <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_cost_filter=!is_cost_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Cost
+                  <span class="filler"></span>
+                  <span (click)="sortData('cost')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('cost')" *ngIf="filter.start_cost"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_cost_filter" class="outer-ref-filter">
+                  <label>Amount from</label>
+                  <input type="number" #cost_start_id class="form-control mb-1" [value]="filter.start_cost">
+                  <label>Amount to</label>
+                  <input type="number" #cost_end_id class="form-control mb-2" [value]="filter.end_cost">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_cost_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterCost(cost_start_id.value,cost_end_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row" class="bg-white z-index-998">
+                <div class="table-cell-mul text-capitalize">
+                  AED {{ row.total_expenses | number:'1.0-0' }}
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="leads">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_lead_filter=!is_lead_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Leads
+                  <span class="filler"></span>
+                  <span (click)="sortData('lead')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('lead')" *ngIf="filter.start_lead"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_lead_filter" class="outer-ref-filter">
+                  <label>Lead from</label>
+                  <input type="number" #start_lead_id class="form-control mb-1" [value]="filter.start_lead">
+                  <label>Lead to</label>
+                  <input type="number" #end_lead_id class="form-control mb-2" [value]="filter.end_lead">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_lead_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterLead(start_lead_id.value,end_lead_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.total_leads | number }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="closure_deals">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_deal_filter=!is_deal_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Closure Deals
+                  <span class="filler"></span>
+                  <span (click)="sortData('deal')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('deal')" *ngIf="filter.start_deal"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_deal_filter" class="outer-ref-filter">
+                  <label>Deal from</label>
+                  <input type="number" #start_deal_id class="form-control mb-1" [value]="filter.start_deal">
+                  <label>Deal to</label>
+                  <input type="number" #end_deal_id class="form-control mb-2" [value]="filter.end_deal">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_deal_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterDeal(start_deal_id.value,end_deal_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <div *ngIf="!row.isPortalRow">
+                  {{ row.total_deals }} {{ read.SorP(row.total_deals,'Deal') }}
+                </div>
+                <div *ngIf="row.isPortalRow">
+                  {{ row.closure_deals }} {{ read.SorP(row.closure_deals,'Deal') }}
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="property_value">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_price_filter=!is_price_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Property Value
+                  <span class="filler"></span>
+                  <span (click)="sortData('price')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('price')" *ngIf="filter.start_price"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_price_filter" class="outer-ref-filter">
+                  <label>Property Value from</label>
+                  <input type="number" #start_price_id class="form-control mb-1" [value]="filter.start_price">
+                  <label>Property Price to</label>
+                  <input type="number" #end_price_id class="form-control mb-2" [value]="filter.end_price">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_price_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterPrice(start_price_id.value,end_price_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <div *ngIf="!row.isPortalRow">
+                  AED {{ row.property_value | number:'1.0-0' }}
+                </div>
+                <div *ngIf="row.isPortalRow">
+                  AED {{ row.property_value | number:'1.0-0' }}
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="gross_commission">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_gross_filter=!is_gross_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Gross Commission
+                  <span class="filler"></span>
+                  <span (click)="sortData('gross')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('gross')" *ngIf="filter.start_gross"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_gross_filter" class="outer-ref-filter">
+                  <label>Gross from</label>
+                  <input type="number" #start_gross_id class="form-control mb-1" [value]="filter.start_gross">
+                  <label>Gross to</label>
+                  <input type="number" #end_gross_id class="form-control mb-2" [value]="filter.end_gross">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_gross_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filterGross(start_gross_id.value,end_gross_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <div *ngIf="!row.isPortalRow">
+                  AED {{ row.gross_commission | number:'1.0-0' }}
+                </div>
+                <div *ngIf="row.isPortalRow">
+                  AED {{ row.gross_commission | number:'1.0-0' }}
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="net_indus">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="ps-0 th-inner pe-0 v-center  ">
+                  <span class="pointer me-1" (click)="is_net_filter=!is_net_filter"> <i
+                      class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                  </span>
+                  Net Commission
+                  <span class="filler"></span>
+                  <span (click)="sortData('net_indus')" class="btn btn-sm btn-text p-0"><i
+                      class="mdi mdi-sort font-closetable text-secondary "></i></span>
+                  <span (click)="clearParam('net_indus')" *ngIf="filter.start_net"
+                    class="btn btn-sm btn-text p-0 text-danger"><i class=" mdi mdi-close font-closetable "></i></span>
+                </div>
+                <div *ngIf="is_net_filter" class="outer-ref-filter">
+                  <label>net from</label>
+                  <input type="number" #start_net_id class="form-control mb-1" [value]="filter.start_net">
+                  <label>net to</label>
+                  <input type="number" #end_net_id class="form-control mb-2" [value]="filter.end_net">
+                  <div class="d-flex">
+                    <span class="filler"></span>
+                    <button (click)="is_net_filter=false" class="btn btn-sm btn-light me-1">Cancel</button>
+                    <button class="btn btn-sm btn-primary"
+                      (click)="filternet(start_net_id.value,end_net_id.value)">Filter</button>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <div *ngIf="!row.isPortalRow">
+                  AED {{ row.net_indus | number:'1.0-0' }}
+                </div>
+                <div *ngIf="row.isPortalRow">
+                  AED {{ row.net_indus | number:'1.0-0' }}
+                </div>
+              </td>
+            </ng-container>
+
+
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr class="pointer" [class.portal-breakdown-row]="row.isPortalRow"
+              [class.property-finder-row]="row.portalClass === 'property-finder'"
+              [class.bayut-row]="row.portalClass === 'bayut'"
+              [class.dubai-portal-row]="row.portalClass === 'dubai-portal'"
+              [class.other-portal-row]="row.portalClass === 'other-portal'" (click)="!row.isPortalRow && openAgent(row)"
+              mat-row *matRowDef="let row; columns: displayedColumns;">
+            </tr>
+
+
+
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</ng-container>
+
+<div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+  <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+    <div class="row no-gutters">
+      <div class="col-md-12">
+        <div class="py-2">
+          <h5 class="mb-0 mt-0 text-primary bold"> Re-arrange
+            Columns</h5>
+        </div>
+        <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+          (cdkDropListDropped)="droptoProgress($event)">
+          <ng-container *ngFor="let gs of displayedColumns">
+            <div class="p-2 mb-1 bg-my-white  shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+              {{ generalService.removeUnderscore(gs) }}
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div class="py-3">
+      <h5 class=" text-primary bold mb-1"> Select Columns</h5>
+      <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+    </div>
+
+    <div class=" my-1">
+
+
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'agent')" [checked]="columnExist('agent')" class="text-ml"> Agent
+          Name
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'total_listings')" [checked]="columnExist('total_listings')"
+          class="text-ml">
+          Total Listings
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'total_credit_used')" [checked]="columnExist('total_credit_used')"
+          class="text-ml"> Credit Used
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'total_expenses')" [checked]="columnExist('total_expenses')"
+          class="text-ml"> Total Expenses
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'leads')" [checked]="columnExist('leads')" class="text-ml"> Leads
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'closure_deals')" [checked]="columnExist('closure_deals')"
+          class="text-ml"> Closure Deals
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'property_value')" [checked]="columnExist('property_value')"
+          class="text-ml"> Property Value
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'gross_commission')" [checked]="columnExist('gross_commission')"
+          class="text-ml"> Gross Commission
+        </mat-checkbox>
+      </div>
+
+      <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+        <mat-checkbox (change)="customColumn($event,'net_indus')" [checked]="columnExist('net_indus')" class="text-ml">
+          Net Commission
+        </mat-checkbox>
+      </div>
+
+
+
+      <div class="p-3">
+        <div class="row no-gutters my-1 bg-light">
+          <button class="col mx-1 btn btn-danger btn-sm" (click)="columns_settings=!columns_settings">
+            Cancel
+          </button>
+          <button class="col mx-1 btn btn-primary btn-sm" (click)="save_preference()"
+            [disabled]="!askto_save || pref_loader "> Save </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

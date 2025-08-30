@@ -1,0 +1,8 @@
+[30-Nov-2023 17:14:33 Asia/Dubai] PHP Warning:  mysqli_connect(): (HY000/2002): Connection timed out in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/dBase.php on line 35
+[30-Nov-2023 17:14:33 Asia/Dubai] PHP Warning:  mysqli_real_escape_string() expects parameter 1 to be mysqli, boolean given in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/first_last_accounts.php on line 27
+[30-Nov-2023 17:14:50 Asia/Dubai] PHP Warning:  mysqli_connect(): (HY000/2002): Connection timed out in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/dBase.php on line 35
+[30-Nov-2023 17:14:50 Asia/Dubai] PHP Warning:  mysqli_real_escape_string() expects parameter 1 to be mysqli, boolean given in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/first_last_accounts.php on line 27
+[30-Nov-2023 17:15:20 Asia/Dubai] PHP Warning:  mysqli_connect(): (HY000/2002): Connection timed out in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/dBase.php on line 35
+[30-Nov-2023 17:15:20 Asia/Dubai] PHP Warning:  mysqli_real_escape_string() expects parameter 1 to be mysqli, boolean given in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/first_last_accounts.php on line 27
+[30-Nov-2023 17:33:57 Asia/Dubai] PHP Warning:  mysqli_connect(): (HY000/2002): Connection timed out in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/dBase.php on line 35
+[30-Nov-2023 17:33:57 Asia/Dubai] PHP Warning:  mysqli_real_escape_string() expects parameter 1 to be mysqli, boolean given in /home/indusinhouse/public_html/lab/accounts/engine/api/users/bio/first_last_accounts.php on line 27

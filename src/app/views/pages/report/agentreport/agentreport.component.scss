@@ -1,0 +1,70 @@
+  .portfolio-card {
+      h2 {
+          font-size: 40px;
+      }
+
+      background:linear-gradient(191deg, #00eacf, #030435);
+      border-radius: 1rem;
+      color: white;
+      padding: 2.0rem 2.0rem;
+  }
+
+  .typepay {
+      font-size: 23px;
+  }
+
+
+  .wallet-card {
+      h5 {
+          font-size: 13px;
+      }
+
+      background: #fff;
+      border-radius: 10px;
+      padding: 0px 0rem;
+      margin-bottom: 5px;
+  }
+
+  .table-borderless tbody tr {
+      border-bottom: 1px solid #dee2e6;
+  }
+
+  .table-borderless tbody tr:last-child {
+      border-bottom: none;
+  }
+
+  .btn-outline-decondary {
+      border-radius: 5px;
+      border: #7987a1 1px solid;
+  }
+
+  .eq-btn {
+      min-width: 120px;
+  }
+
+  .transaction-icon {
+      background-color: #e9f0f8;
+      border-radius: 30%;
+      padding: 0.2rem;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+  }
+
+  .highlight {
+      background-color: #f2fbff;
+      border-left: 4px solid #00bcd4;
+  }
+
+  .action-buttons .btn {
+      border-radius: 0.5rem;
+      min-width: 80px;
+  }
+
+  .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 1rem;
+  }

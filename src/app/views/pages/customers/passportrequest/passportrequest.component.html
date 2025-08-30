@@ -1,0 +1,375 @@
+<div class="d-flex rounded-bottom">
+    <ul class="d-flex align-items-center m-0 p-0">
+        <li (click)="changeTab('list')" class="tabs-cust-view d-flex align-items-center"
+            [class.atcive-tab]="current_tab=='list'">
+            <i class="feather icon-align-justify me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block ">
+                Requests </span>
+        </li>
+        <li (click)="changeTab('new')" class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+            [class.atcive-tab]="current_tab=='new'">
+            <i class="feather icon-plus me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block text-body">New Request </span>
+        </li>
+        <li (click)="changeTab('view')" class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+            *ngIf="selected_request.id" [class.atcive-tab]="current_tab=='view'">
+            <i class="feather icon-view me-1 icon-md"></i>
+            <span class="pt-1px d-none d-md-block text-body"> RE-PA-00{{ selected_request.id }} </span>
+        </li>
+
+    </ul>
+
+</div>
+
+<div class="p-3 border bg-white">
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='new' || current_tab=='edit' ">
+        <div class="col-5">
+
+            <form (ngSubmit)="passportSubmit()" [formGroup]="passportForm" class="p-4">
+
+                <div class="row mb-1">
+
+                    <div class="col-12 mb-4">
+                        <h5> Request for Passport </h5>
+                    </div>
+
+
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Reason
+                        </label>
+                        <input type="text" class="form-control" formControlName="reason">
+                    </div>
+
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Requested date </label>
+                        <div class="input-group">
+                            <input mask="d0/M0/0000" formControlName="request_date" class="form-control"
+                                placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Expected return </label>
+                        <div class="input-group">
+                            <input mask="d0/M0/0000" formControlName="exp_return" class="form-control"
+                                placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                        </div>
+                    </div>
+
+
+                    <div class="col-sm-6">
+                        <label for="current_resident" class="col-form-label">
+                            Residing Country</label>
+                        <ng-select formControlName="residing_country" [items]="country_list" bindLabel="name"
+                            bindValue="code" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+
+
+                    <div class="col-sm-6">
+                        <label class=" col-form-label">Local Phone
+                        </label>
+                        <div class="input-group">
+                            <input mask="000-000000000" prefix="+" [showMaskTyped]="true" type="text"
+                                class="form-control" id="phone" formControlName="local_phone">
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label class=" col-form-label">Comment
+                        </label>
+                        <textarea #commentRes class="form-control" placeholder="Comment" formControlName="comment"
+                            rows="6"></textarea>
+                        <div class="text-right mt-1">
+                            <span class="filler"></span>
+                            {{ commentRes.value.length }}/255
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-12 text-right">
+                        <div class="d-flex mt-2">
+                            <span class="filler"></span>
+                            <button class="btn px-3 btn-dark" type="submit">Submit Request</button>
+                        </div>
+                    </div>
+                </div>
+
+
+            </form>
+
+
+
+        </div>
+    </div>
+
+
+
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='list'">
+
+
+        <div class="col-12 mb-1">
+            <div class="d-flex v-center">
+                <p *ngIf="!loader" class="mb-0"> {{ resultsLength }} {{ read.SorP(resultsLength,'result') }}
+                    found
+                </p>
+
+                <span class="filler"></span>
+                <button class="btn btn-light btn-sm no-radius" (click)="loadData()"> Reload
+                    <i class="feather icon-refresh-cw"></i>
+                </button>
+                <span class="gap"></span>
+                <div>
+                    <div class="my-search bg-white">
+                        <i class="feather icon-search text-muted mr-2"></i>
+                        <input type="text" placeholder="Search " [value]="searchval" class="search-input"
+                            (change)="searchCustomer($event)">
+                        <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                            (click)="clearParam('search')"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 ">
+            <div class="tab-cont-this table-responsive width-100p min-h-500">
+                <table mat-table [dataSource]="data" class="table-bordered table-main table" matSortDisableClear>
+
+                    <ng-container matColumnDef="request_by">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner pointer"> Requested by
+                            </div>
+                        </th>
+                        <td mat-cell *matCellDef="let row" class="main-td regular-td" (click)="openDetails(row)">
+                            {{ row.requested_by_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="ref_number">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Ref No. </div>
+                        </th>
+                        <td (click)="openDetails(row)" width="60" mat-cell *matCellDef="let row"
+                            class="regular-td bg-white">
+                            <div class="table-cell-mul text-capitalize">
+                                RE-PA-00{{ row.id }}
+                            </div>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="request_date">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Requested date </div>
+                        </th>
+                        <td (click)="openDetails(row)" mat-cell *matCellDef="let row" class="regular-td bg-white">
+                            <div class="table-cell-mul text-capitalize">
+                                {{ read.getFormattedDateOnly(row.request_date) }}
+                            </div>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="exp_return">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner pointer"> Exp Return
+                            </div>
+                        </th>
+                        <td (click)="openDetails(row)" mat-cell class="regular-td" *matCellDef="let row" class="px-2">
+                            {{ read.getFormattedDateOnly(row.exp_return) }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> </div>
+                        </th>
+                        <td width="55" mat-cell (click)="openDetails(row)" class="text-center regular-td"
+                            *matCellDef="let row">
+                            <div class="d-block bg-{{ generalService.getLeaveStatus(row.status).color }} p-1">
+                                {{ generalService.getLeaveStatus(row.status).title }}
+                            </div>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="reason">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Reason </div>
+                        </th>
+                        <td mat-cell (click)="openDetails(row)" class="main-td regular-td" *matCellDef="let row">
+                            {{ row.reason }}
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                    <tr class="pointer" mat-row *matRowDef="let row; columns: displayedColumns;">
+                    </tr>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="row grid-margin stretch-card" *ngIf="current_tab=='view'">
+        <div class="col-7">
+
+
+            <div class="p-4">
+
+                <div class="mb-3" *ngIf="selected_request.status=='NEW' && CU.type=='HR' ">
+                    <div class="p-2 bg-light v-center d-flex">
+                        <p class="text-dark text-sm"> <i class="feather icon-user-plus"></i> Passport request
+                            application
+                            is not
+                            approved yet, Please take an action </p>
+                        <span class="filler"></span>
+
+                        <button (confirm)="decideReq('approve_passport_req')"
+                            class="btn btn-sm no-radius me-1 btn-success"
+                            [swal]="{ title: 'Approve Request', text: 'Are you Sure you want to approve passport request', confirmButtonText: 'Approve',showDenyButton: true,  denyButtonText:'Cancel' }">
+                            Approve </button>
+
+                    </div>
+                </div>
+
+                <div class="d-flex mb-1">
+                    <p class="text-dark fw-bold mb-1"> Employee Details </p>
+                    <span class="filler"></span>
+                    <button type="button"
+                        *ngIf="CU.userID==selected_request.userID || CU.userID==selected_request.created_by || CU.type=='HR' "
+                        (click)="editRequest()" class="btn btn-sm no-radius btn-danger">
+                        <i class="feather icon-export"></i> Export PDF
+                    </button>
+
+                    <button type="button" *ngIf="CU.userID==selected_request.created_by || CU.type=='HR' "
+                        (click)="editRequest()" class="btn btn-sm no-radius btn-primary ms-1">
+                        Edit Details
+                    </button>
+                </div>
+                <div class="border-monuse p-3">
+                    <div class="row">
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Full name</label>
+                            <p>{{ selected_request.requested_by_name }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Emp ID</label>
+                            <p>{{ selected_request.emp_id }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Designation</label>
+                            <p>{{ selected_request.job }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Branch</label>
+                            <p>{{ selected_request.branch }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Reporting Manager</label>
+                            <p>{{ selected_request.reporting_manager_name }} </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex mb-1 mt-4">
+                    <p class="text-dark fw-bold mb-0"> Request Details </p>
+                </div>
+                <div class="border-monuse p-3">
+                    <div class="row">
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Requested </label>
+                            <p> {{ read.getFormattedDateOnly(selected_request.request_date) }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Expected Return</label>
+                            <p> {{ read.getFormattedDateOnly(selected_request.exp_return) }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Residing country</label>
+                            <p> {{ selected_request.residing_country }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Local phone</label>
+                            <p> {{ selected_request.local_phone }} </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Reason</label>
+                            <p> {{ selected_request.reason }} </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-12 mt-4 mb-2">
+                    <p class="text-dark fw-bold mb-0"> Additional Note </p>
+                    <textarea [disabled]="true" rows="6"
+                        class="form-control pt-3 border-monuse">{{ selected_request.comment}}</textarea>
+                </div>
+
+
+                <div class="d-flex mb-1 mt-4">
+                    <p class="text-dark fw-bold mb-0"> Request Status </p>
+                </div>
+                <div class="border-monuse p-3">
+                    <div class="row">
+
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Current Status</label>
+                            <p>
+                                <i *ngIf="selected_request.status=='APPROVED'"
+                                    class="feather icon-check-circle text-success"></i>
+
+                                <i *ngIf="selected_request.status=='NEW'"
+                                    class="feather icon-help-circle text-warning"></i>
+
+                                {{ generalService.getLeaveStatus(selected_request.status).title }}
+                            </p>
+                        </div>
+
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Approved Date</label>
+                            <p *ngIf="selected_request.approved_date!=''">
+                                {{ read.getFormattedDateOnly(selected_request.approved_date) }}
+                            </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Approved by</label>
+                            <p>
+                                {{ selected_request.approved_by_name }}
+                            </p>
+                        </div>
+
+
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Submitted Date</label>
+                            <p>
+                                {{ read.getFormattedDateOnly(selected_request.created_date) }}
+                            </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Submitted by</label>
+                            <p>
+                                {{ selected_request.created_by_name }}
+                            </p>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="text-sm fw-bold text-muted">Last modified</label>
+                            <p>
+                                {{ read.getFormattedDateOnly(selected_request.modified_date) }}
+                            </p>
+                        </div>
+
+
+
+
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <div class="col-5">
+
+        </div>
+    </div>
+
+    <mat-paginator [class.d-none]="resultsLength<=20 || current_tab != 'list' " [length]="resultsLength"
+        [pageSize]="pageSize">
+    </mat-paginator>

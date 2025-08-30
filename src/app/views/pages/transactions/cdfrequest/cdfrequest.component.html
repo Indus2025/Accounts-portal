@@ -1,0 +1,457 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Accounts</a></li>
+        <li class="breadcrumb-item active" [routerLink]="['/transactions/cdf-request']" aria-current="page">
+            CDF Request
+        </li>
+    </ol>
+</nav>
+
+<div class="row grid-margina stretch-carda">
+    <div class="col-md-12 px-0">
+        <div class="loader-class" *ngIf="loader">
+            <div>
+                <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span class="mx-1">Loading CDF..</span>
+            </div>
+        </div>
+
+
+        <ng-container>
+
+            <div>
+                <div class="row" *ngIf="reportLoader ">
+                    <div class="col-2" *ngFor="let in of read.counterArr(6) ;let i = index">
+                        <div class="skeleton skeleton-block"></div>
+                    </div>
+                </div>
+                <!-- <div *ngIf="!reportLoader && !loader ">
+                    <div class="row mb-0">
+                        <div class="col  ">
+                            <div class="d-flex reporter-trans">
+                                <div>
+                                    <h3>{{total_deals.total_price | number:'1.0-0' }} </h3>
+                                    <h4> Property Price </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <i class="mdi mdi-cash-multiple "></i>
+                            </div>
+                        </div>
+                        <div class="col ">
+                            <div class="d-flex reporter-trans">
+                                <div>
+                                    <h3>{{ total_deals.commission_amount |number:'1.0-0' }} </h3>
+                                    <h4> Total Commission </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <i class=" mdi mdi-cards-outline"></i>
+                            </div>
+                        </div>
+                        <div class="col ">
+                            <div class="d-flex reporter-trans">
+                                <div>
+                                    <h3>{{ external_share_total.external_share | number:'1.0-0' }} </h3>
+                                    <h4> External Commission </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <i class=" mdi mdi-account-details"></i>
+                            </div>
+                        </div>
+                        <div class="col ">
+                            <div class="d-flex reporter-trans">
+                                <div>
+                                    <h3>{{
+                                        calculateGross(external_share_total.external_share,total_deals.commission_amount)
+                                        | number:'1.0-0' }} </h3>
+                                    <h4> Gross Commission </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <i class="mdi mdi-bookmark-check"></i>
+                            </div>
+                        </div>
+                        <div class="col ">
+                            <div class="d-flex reporter-trans">
+                                <div>
+                                    <h3>{{ internal_share_total.internal_share | number:'1.0-0' }} </h3>
+                                    <h4> Internal Share </h4>
+                                </div>
+                                <span class="filler"></span>
+                                <i class="mdi mdi-account-check"></i>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div> -->
+
+
+                <div class="d-flex bg-my-white ps-2 mt-2 py-2 pe-2 v-center ">
+                    <div class="my-search bg-white">
+                        <i class="feather icon-search text-muted mr-2"></i>
+                        <input type="text" placeholder="Search customer" [value]="searchval" class="search-input"
+                            (change)="navigate('search',$any($event.target).value)">
+                        <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                            (click)="navigate('search',null)"></i>
+                    </div>
+                    <span class="px-1"></span>
+                    <p *ngIf="!loader" class="text-sm text-primary mb-0"> {{ resultsLength }} {{
+                        read.SorP(resultsLength,'result') }} found
+                    </p>
+                    <span class="filler"></span>
+                    <button class="btn btn-light btn-sm no-radius" (click)="loadData()"> <i
+                            class="feather icon-refresh-ccw me-1"></i> Reload </button>
+
+                </div>
+
+
+                <div [class.d-opaq]="loader">
+                    <div class="table-responsive table-fix-cust">
+
+                        <table mat-table [dataSource]="data" class="mt-0 pt-0 table-bordered table-main table"
+                            matSortDisableClear>
+                            <ng-container matColumnDef="status">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner ps-0 d-flex v-center">
+                                        <div ngbDropdown>
+                                            <button class="btn btn-link text-secondary ps-0" id="dropdownBasic1"
+                                                ngbDropdownToggle>
+                                                <i class="feather text-secondary icon-filter "></i>
+                                                Status</button>
+                                            <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                                                <button (click)="navigate('status','NEW')" ngbDropdownItem> Pending
+                                                </button>
+                                                <button (click)="navigate('status','APP-INCOMPLETE')"
+                                                    ngbDropdownItem>Approved & Incomplete</button>
+                                                <button (click)="navigate('status','APP-COMPLETE')"
+                                                    ngbDropdownItem>Approved</button>
+                                                <button (click)="navigate('status','REJ')"
+                                                    ngbDropdownItem>Rejected</button>
+                                            </div>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <button (click)="navigate('status',null)" *ngIf="filter.status"
+                                            class="btn btn-text btn-sm text-danger"><i
+                                                class=" mdi mdi-close text-danger font-closetable "></i>
+                                        </button>
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row"
+                                    class="main-td bg-{{ geeralService.checkCDFStatus(row.status).color }}">
+                                    {{ geeralService.checkCDFStatus(row.status).title }}
+                                </td>
+                            </ng-container>
+
+
+
+
+
+                            <ng-container matColumnDef="name">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner bg-my-white search- v-center ">
+                                        Client name
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row" class="main-td">
+                                    <div class="d-flex pl-2 v-center nowrap">
+                                        <div>
+                                            <div class="fakeDP-xs bg-primary">
+                                                <span class="fdp-inner-xs">{{row.name | slice:0:1 }}</span>
+                                            </div>
+                                        </div>
+                                        <span class="mx-1"></span>
+                                        <div>
+                                            <b>{{ row.name | ellipsis:20 }} <br> </b>
+                                            {{ row.phone }}
+                                        </div>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+
+
+                            <ng-container matColumnDef="external_share">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner v-center  ">
+                                        Ext. share
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row">
+                                    <span *ngIf="row.external_share>0"> {{ row.external_share |
+                                        number:'1.0-0' }} </span>
+                                </td>
+                            </ng-container>
+
+
+                            <ng-container matColumnDef="price">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner ps-0 v-center">
+                                        <span class="pointer me-1" (click)="is_price_filter=!is_price_filter"> <i
+                                                class="text-md text-secondary  mdi mdi-play-box-outline  "></i>
+                                        </span>
+                                        <span class="pointer" (click)="is_price_filter=true">Purchase Price </span>
+                                        <span class="filler"></span>
+                                        <span (click)="clearParam('price_filter')" *ngIf="end_price && start_price"
+                                            class="btn btn-sm btn-text p-0 text-danger"><i
+                                                class=" mdi mdi-close font-closetable "></i></span>
+                                    </div>
+                                    <div *ngIf="is_price_filter" class="outer-ref-filter">
+                                        <label>Price from</label>
+                                        <input type="text" #price_start class="form-control mb-1" [value]="start_price">
+                                        <label>Price to</label>
+                                        <input type="text" #price_end class="form-control mb-2" [value]="end_price">
+                                        <div class="d-flex">
+                                            <span class="filler"></span>
+                                            <button (click)="is_price_filter=false"
+                                                class="btn btn-sm btn-light me-1">Cancel</button>
+                                            <button class="btn btn-sm btn-primary"
+                                                (click)="filterPrice(price_start.value,price_end.value)">Filter</button>
+                                        </div>
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row"> {{
+                                    row.purchase_price | number }} </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="category">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class=" th-inner ps-0 v-center d-flex">
+                                        <div ngbDropdown>
+                                            <button class="px-0 btn btn-link text-dark " id="dropdownBasic6"
+                                                ngbDropdownToggle>
+                                                <i class="feather text-secondary icon-filter "></i>
+                                                Category</button>
+                                            <div ngbDropdownMenu aria-labelledby="dropdownBasic6">
+                                                <button *ngFor="let category_item of category_array"
+                                                    (click)="navigate('category',category_item.slug)" ngbDropdownItem>
+                                                    {{ category_item.title }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <button (click)="navigate('category',null)" *ngIf="filter.category"
+                                            class="btn btn-text btn-sm text-danger"> <i
+                                                class=" mdi mdi-close font-closetable "></i>
+                                        </button>
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row" class="text-capitalize">
+                                    {{ row.category }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="location">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white descent-width">
+                                    <div class=" th-inner v-center">
+                                        <i class="feather icon-search text-dark me-1"></i>
+                                        <input type="text" class="bold-placeholder"
+                                            [value]="filter.location?filter.location:''" placeholder="Location"
+                                            (change)="navigate('location',$any($event.target).value)">
+                                        <span class="filler"></span>
+                                        <button (click)="navigate('location',null)" *ngIf="filter.location"
+                                            class="btn btn-text btn-sm p-0 "> <i
+                                                class=" mdi mdi-close text-danger font-closetable "></i>
+                                        </button>
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row"> {{ row.location | ellipsis:20 }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="phone">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class=" th-inner v-center  "> Phone </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row">
+                                    {{ row.phone }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="email">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class=" th-inner v-center  "> Email </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row">
+                                    {{ row.email | ellipsis:20 }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="type">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="ps-0 th-inner v-center  ">
+                                        <div ngbDropdown>
+                                            <button class="px-0 btn btn-link text-dark " id="dropdownBasic9"
+                                                ngbDropdownToggle>
+                                                <i class="feather text-secondary icon-filter "></i>
+                                                Property type</button>
+                                            <div ngbDropdownMenu aria-labelledby="dropdownBasic9">
+                                                <button *ngFor="let property_type_item of property_type_list "
+                                                    (click)="navigate('type',property_type_item.slug)" ngbDropdownItem>
+                                                    {{ property_type_item.name }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <button (click)="navigate('type',null)" *ngIf="filter.type"
+                                            class="btn btn-text p-0 btn-sm text-danger"> <i
+                                                class=" mdi mdi-close font-closetable "></i>
+                                        </button>
+
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row" class="text-capitalize">
+                                    {{
+                                    row.type }} </td>
+                            </ng-container>
+
+
+                            <ng-container matColumnDef="total_commission">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class=" th-inner v-center">
+                                        Total Comm.
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row">
+                                    <div *ngIf="row.commission_amount" class="d-flex">{{
+                                        row.commission_amount | number:'1.0-0' }} <span class="filler"></span> <span
+                                            class="badge bg-primary">{{ row.commission_percentage | number:'1.0-0'
+                                            }}%</span>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="gross_commission">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class=" th-inner v-center">
+                                        <span class="pointer">Gross Comm. </span>
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row">
+                                    {{row.gross_commission | number:'1.0-0' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="added_by">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class=" th-inner bg-my-white search- th-inner v-center">
+                                        <div>
+                                            <ng-select [placeholder]="'Agent'" [clearable]="false"
+                                                [(ngModel)]="added_by_filter" (change)="navigate('added_by',$event.id)"
+                                                class="auto-grow" bindLabel="full_name" bindValue="id"
+                                                [items]="agent_list" [searchable]="true">
+                                            </ng-select>
+                                        </div>
+                                        <button class="btn btn-sm btn-text" type="button"
+                                            (click)="navigate('added_by',null)" *ngIf="added_by_filter">
+                                            <i class=" mdi mdi-close text-danger font-closetable "></i>
+                                        </button>
+                                    </div>
+                                </th>
+                                <td class="text-capitalize" mat-cell *matCellDef="let row">
+                                    <div class="d-flex v-center nowrap ">
+                                        <div *ngIf="row.agent_dp">
+                                            <img width="30" class="rounded-circle"
+                                                src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.agent_dp}}">
+                                        </div>
+                                        <div *ngIf="!row.agent_dp">
+                                            <img width="27" class="rounded-circle" src="assets/uni.png">
+                                        </div>
+                                        <span class="ms-2"></span>
+                                        <span class="fw-bold">{{row.agent_name }}</span>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+
+                            <ng-container matColumnDef="date">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner table-head-date ps-0 widther-date v-center">
+                                        <app-picker (Daterange)="setLUDateRange($event)"
+                                            placeholder="Date"></app-picker>
+                                        <span class="btn btn-sm btn-text p-0 text-danger"
+                                            (click)="clearParam('update_filter')"
+                                            *ngIf="filter.update_start_date && filter.update_end_date "><i
+                                                class=" mdi mdi-close font-closetable "></i></span>
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row"> {{
+                                    read.getFormattedDateOnly(row.created_date) }} </td>
+                            </ng-container>
+                            <ng-container matColumnDef="branch">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner ps-0 d-flex v-center">
+
+                                        <div ngbDropdown>
+                                            <button class="btn ps-0 btn-link text-dark " id="dropdownBasicCom"
+                                                ngbDropdownToggle>
+                                                <i class="feather text-secondary icon-filter "></i>
+                                                Branch</button>
+                                            <div ngbDropdownMenu aria-labelledby="dropdownBasicCom">
+                                                <button (click)="navigate('branch','BDO')" ngbDropdownItem>BDO Branch
+                                                </button>
+                                                <button (click)="navigate('branch','DMCC')" ngbDropdownItem>DMCC
+                                                    Branch</button>
+                                            </div>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <button (click)="navigate('branch',null)" *ngIf="filter.branch"
+                                            class="btn btn-text btn-sm text-danger"><i
+                                                class=" mdi mdi-close text-danger font-closetable "></i>
+                                        </button>
+
+
+                                    </div>
+                                </th>
+                                <td mat-cell class="text-uppercase" *matCellDef="let row"> {{
+                                    row.branch }} </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="ref" sticky>
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white z-index-998 pointer">
+                                    <div class="th-inner v-center">
+                                        <span> # Ref Number</span>
+                                    </div>
+                                </th>
+                                <td class=" text-uppercase bg-light z-index-998 border-right-white " mat-cell
+                                    *matCellDef="let row">
+                                    <span class="fw-bold"> {{ 'CDFR-'+row.id }} </span>
+                                </td>
+                            </ng-container>
+
+
+
+                            <ng-container matColumnDef="internal_share">
+                                <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                    <div class="th-inner v-center">
+                                        Internal share
+                                    </div>
+                                </th>
+                                <td mat-cell *matCellDef="let row">
+                                    <span *ngIf="row.internal_share>0"> {{ row.internal_share
+                                        | number:'1.0-0' }}
+                                    </span>
+                                    <span *ngIf="row.internal_share==0 || !row.internal_share ">- - -</span>
+                                </td>
+                            </ng-container>
+
+
+
+                            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100">
+                            </tr>
+
+                            <tr class="pointer" (click)="openDetails(row)" triggerElement mat-row
+                                *matRowDef="let row; columns: displayedColumns;">
+                            </tr>
+                        </table>
+                    </div>
+
+
+                    <mat-paginator [showFirstLastButtons]="true" class="bg-light" [pageIndex]="0"
+                        [class.d-none]="resultsLength<=pageSize" [length]="resultsLength" [pageSize]="pageSize">
+                    </mat-paginator>
+                </div>
+            </div>
+
+
+        </ng-container>
+    </div>
+</div>

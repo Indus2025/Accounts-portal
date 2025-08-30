@@ -1,0 +1,26 @@
+[20-Jun-2024 07:27:00 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_Preferences' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/preferences.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/preferences.php on line 9
+[20-Jun-2024 07:27:09 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php:3
+Stack trace:
+#0 /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_init.php(22): require()
+#1 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php on line 3
+[20-Jun-2024 07:27:28 UTC] PHP Warning:  require(/home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/Swift.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_required_pear.php on line 20
+[20-Jun-2024 07:27:28 UTC] PHP Warning:  require(/home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/Swift.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_required_pear.php on line 20
+[20-Jun-2024 07:27:28 UTC] PHP Fatal error:  require(): Failed opening required '/home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/Swift.php' (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_required_pear.php on line 20
+[20-Jun-2024 07:27:38 UTC] PHP Warning:  Invalid argument supplied for foreach() in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swiftmailer_generate_mimes_config.php on line 138
+[22-Jun-2024 01:57:19 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_Preferences' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/preferences.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/preferences.php on line 9
+[22-Jun-2024 01:57:20 UTC] PHP Warning:  require(/home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/Swift.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_required_pear.php on line 20
+[22-Jun-2024 01:57:20 UTC] PHP Warning:  require(/home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/Swift.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_required_pear.php on line 20
+[22-Jun-2024 01:57:20 UTC] PHP Fatal error:  require(): Failed opening required '/home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/Swift.php' (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_required_pear.php on line 20
+[22-Jun-2024 01:57:21 UTC] PHP Warning:  Invalid argument supplied for foreach() in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swiftmailer_generate_mimes_config.php on line 138
+[22-Jun-2024 06:48:43 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php:3
+Stack trace:
+#0 /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/swift_init.php(22): require()
+#1 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php on line 3

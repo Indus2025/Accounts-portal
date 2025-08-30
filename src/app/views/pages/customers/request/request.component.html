@@ -1,0 +1,108 @@
+<div class="row grid-margin stretch-card">
+    <div class="col-md-12 px-0 ">
+        <div class="d-flex mb-1 v-center">
+            <div class="my-search bg-white">
+                <i class="feather icon-search text-muted mr-2"></i>
+                <input type="text" placeholder="Search " [value]="searchval" class="search-input"
+                    (change)="searchCustomer($event)">
+                <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                    (click)="clearParam('search')"></i>
+            </div>
+            <span class="gap"></span>
+            <p *ngIf="!loader" class="text-sm mb-0"> {{ resultsLength }} {{ read.SorP(resultsLength,'result') }} found
+            </p>
+            <span class="filler"></span>
+            <button class="btn btn-light btn-sm no-radius" (click)="loadData()"> Reload
+                <i class="feather icon-refresh-cw"></i>
+            </button>
+            <span class="p-1"></span>
+            <button (click)="newRequest('','add')" class="btn btn-sm btn-light no-radius" type="button">
+                New Request <i class="feather icon-plus-circle"></i>
+            </button>
+        </div>
+        <div class="tab-cont-this table-responsive width-100p min-h-500">
+            <table mat-table [dataSource]="data" class="table-borderless table-main table" matSortDisableClear>
+
+                <ng-container matColumnDef="request_by">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <div class="th-inner pointer"> Requested by
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td regular-td" (click)="openDetails(row.id,'view')">
+                        {{ row.request_by | slice:0:30 }}
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="ref_number">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <div class="th-inner"> Ref No. </div>
+                    </th>
+                    <td (click)="openDetails(row.id,'view')" width="60" mat-cell *matCellDef="let row"
+                        class="regular-td bg-white">
+                        <div class="table-cell-mul text-capitalize">
+                            IRE-L-00{{ row.id }}
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="request_date">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <div class="th-inner pointer"> Submitted Date
+                        </div>
+                    </th>
+                    <td (click)="openDetails(row.id,'view')" mat-cell class="regular-td" *matCellDef="let row"
+                        class="px-2">
+                        {{ read.getFromNow(row.created_date) }}
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="days">
+                    <th mat-header-cell *matHeaderCellDef width="80" class="text-center">
+                        <div class="text-center"> Days
+                        </div>
+                    </th>
+                    <td (click)="openDetails(row.id,'view')" mat-cell *matCellDef="let row" class="text-center">
+                        {{ row.days+1 }}
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="leave_date">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <div class="th-inner pointer"> Requested Date
+                        </div>
+                    </th>
+                    <td (click)="openDetails(row.id,'view')" mat-cell class="regular-td" *matCellDef="let row"
+                        class="px-2">
+                        <div class="d-flex v-center">
+                            <div>
+                                {{ read.getFormattedDateOnly(row.from_date) }}
+                            </div>
+                            <span class="filler"></span>
+                            {{read.getFormattedDateOnly(row.to_date) }}
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <div class="th-inner"> </div>
+                    </th>
+                    <td width="55" mat-cell (click)="openDetails(row.id,'view')" class="text-center regular-td"
+                        *matCellDef="let row">
+                        <div class="d-block bg-{{ generalService.getLeaveStatus(row.status).color }} p-1">
+                            {{ generalService.getLeaveStatus(row.status).title }}
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="type">
+                    <th mat-header-cell *matHeaderCellDef width="100">
+                        <div class="th-inner"> Leave type </div>
+                    </th>
+                    <td mat-cell (click)="openDetails(row.id,'view')" class="main-td regular-td" *matCellDef="let row">
+                        {{ row.title }}
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                <tr class="pointer" mat-row *matRowDef="let row; columns: displayedColumns;">
+                </tr>
+            </table>
+        </div>
+        <mat-paginator [class.d-none]="resultsLength<=20" [length]="resultsLength" [pageSize]="pageSize">
+        </mat-paginator>
+    </div>
+</div>

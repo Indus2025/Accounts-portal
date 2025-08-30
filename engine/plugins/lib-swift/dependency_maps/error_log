@@ -1,0 +1,32 @@
+[20-Jun-2024 14:24:25 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php on line 3
+[20-Jun-2024 14:24:27 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/message_deps.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/message_deps.php on line 3
+[20-Jun-2024 14:24:29 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/mime_deps.php:5
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/mime_deps.php on line 5
+[20-Jun-2024 14:24:31 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/transport_deps.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/transport_deps.php on line 3
+[22-Jun-2024 16:05:56 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/cache_deps.php on line 3
+[22-Jun-2024 16:08:39 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/message_deps.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/message_deps.php on line 3
+[22-Jun-2024 22:28:33 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/mime_deps.php:5
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/mime_deps.php on line 5
+[22-Jun-2024 22:35:42 UTC] PHP Fatal error:  Uncaught Error: Class 'Swift_DependencyContainer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/transport_deps.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/dependency_maps/transport_deps.php on line 3

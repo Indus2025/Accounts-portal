@@ -1,0 +1,411 @@
+<div mat-dialog-container>
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                K.Y.C Details
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div mat-dialog-content>
+        <div class="p-5 text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+        <div *ngIf="!loader">
+            <div>
+
+                <div class="card">
+                    <div class="d-flex justify-content-center rounded-bottom v-center pe-2">
+                        <ul class="d-flex align-items-center v-center m-0 p-0">
+                            <li (click)="changeTab('overview')" class="tabs-cust-view d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='overview'">
+                                <i class="feather icon-columns me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block ">
+                                    Overvirew </span>
+                            </li>
+                            <li (click)="changeTab('docs')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='docs'">
+                                <i class="feather icon-image me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='docs'">Documents <span
+                                        class="bg-primary p-1 br-min">{{docsize}}</span> </span>
+                            </li>
+                        </ul>
+                        <span class="filler"></span>
+                        <div>
+                            <div ngbDropdown>
+                                <button *ngIf="kyc_details.status=='NEW' || kyc_details.status=='APP'"
+                                    class="btn no-radius btn-sm btn-outline-dark" id="dropdownBasic6" ngbDropdownToggle>
+                                    K.Y.C OPTIONS <i class="feather icon-more-vertical btn-icon-prepend"></i></button>
+                                <div ngbDropdownMenu aria-labelledby="dropdownBasic6" class="p-1">
+                                    <button (confirm)="actKYC('APP')"
+                                        [swal]="{ title: 'Approve KYC', text: 'Are you Sure you want to approve transaction, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                        class="no-radius bg-success mb-1" type="button" ngbDropdownItem>Approve
+                                    </button>
+                                    <button (confirm)="actKYC('REJ')"
+                                        [swal]="{ title: 'Revise KYC', text: 'Are you Sure you want to send this KYC for revision, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true, input: 'textarea',  denyButtonText:'Cancel' }"
+                                        type="button" class="no-radius bg-danger" ngbDropdownItem>Revision
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div *ngIf="kyc_details.status">
+                <div class="p-3 mx-3 mt-3 mb-1 bg-light br-min">
+                    <div class="d-flex v-center ">
+                        <i *ngIf="kyc_details.status=='APP'"
+                            class="text-primary feather icon-check-circle label-icon"></i>
+                        <i *ngIf="kyc_details.status=='NEW'" class="text-muted feather icon-help-circle label-icon"></i>
+                        <i *ngIf="kyc_details.status=='REJ'"
+                            class="text-error feather icon-alert-octagon label-icon"></i>
+                        <span class="me-3"></span>
+                        <div>
+                            <h5 class="text-{{kyc_status.color}}"> {{kyc_status.title}}</h5>
+                            <p>{{ kyc_status.desc}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3" *ngIf="current_tab=='docs'">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="files" *ngFor="let attachment of docs" (click)="editDoc(attachment)">
+                            <button class="files-each" triggers="mouseenter:mouseleave" popoverTitle="Document details"
+                                [ngbPopover]="attachment.doc_number">
+                                <img src="{{readService.getURLs().kyc }}temp_files/{{attachment.file_1}}"
+                                    *ngIf="readService.checkFile(attachment.file_format)=='image'">
+                                <img src="assets/doc.png" *ngIf="readService.checkFile(attachment.file_format)=='doc'">
+                                <img src="assets/xls.png"
+                                    *ngIf="readService.checkFile(attachment.file_format)=='spreadsheet'">
+                                <img src="assets/eml.png"
+                                    *ngIf="readService.checkFile(attachment.file_format)=='email'">
+                                <img src="assets/pdf.png" *ngIf="readService.checkFile(attachment.file_format)=='pdf'">
+
+                                <div class="p-2">
+                                    <h4 class="text-muted text-capitalize mb-0 text-sm"> {{attachment.doc_name |
+                                        slice:0:20
+                                        }}
+                                    </h4>
+                                    <p class="text-muted text-sm"> {{readService.getFromNow(attachment.created_date)}}
+                                    </p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-1">
+                            <div class="clasab" *ngIf="single_attachment.file_1">
+                                <div class="bg-danger v-center p-2 d-flex">
+                                    View Document<span class="filler"></span>
+                                    <button type="button" (click)="single_attachment={}" class="btn btn-danger"><i
+                                            class="feather icon-x"></i> Close </button>
+                                </div>
+                                <div class="p-3 img-full text-center">
+                                    <img src="{{readService.getURLs().kyc}}temp_files/{{single_attachment.file_1}}"
+                                        *ngIf="readService.checkFile(single_attachment.file_format)=='image'">
+                                    <div *ngIf="load_iframe">
+                                        <iframe width="100%"
+                                            *ngIf="single_attachment.file_format=='pdf' || downloadnow "
+                                            [class.iframepdf]="single_attachment.file_format=='pdf'" frameBorder="0"
+                                            [src]="sanitized"></iframe>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+            <div *ngIf="current_tab=='overview'" class="p-3">
+                <div class="row no-gutters pt-2">
+                    <div class="col-4">
+
+                        <table class="table table-small table-striped mb-3">
+                            <tbody>
+                                <tr>
+                                    <th> Fullname </th>
+                                    <td> {{ kyc_details.fullname }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th> Phone </th>
+                                    <td> {{kyc_details.phone }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th> Alt. Phone </th>
+                                    <td> {{kyc_details.phone_2 }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th> Email </th>
+                                    <td> {{kyc_details.email }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th> Alt. Email </th>
+                                    <td> {{kyc_details.email_2 }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th> D.O.B </th>
+                                    <td> {{ readService.getFormattedDateOnly(kyc_details.dob) }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Nationality </th>
+                                    <td> {{ kyc_details.nationality }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Country of birth </th>
+                                    <td> {{ kyc_details.cob }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+
+
+                        <div class="mb-1">
+                            <p class="text-sm"><b>Current Address : </b>{{ kyc_details.current_address }} </p>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-sm"> <b>Address in National ID : </b> {{ kyc_details.id_address }} </p>
+                        </div>
+
+
+                        <table class="table table-small table-striped mb-3">
+                            <tbody>
+                                <tr>
+                                    <th> City </th>
+                                    <td> {{ kyc_details.city }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Emirates </th>
+                                    <td> {{ kyc_details.emirates }}</td>
+                                </tr>
+                                <tr>
+                                    <th> ZIP </th>
+                                    <td> {{ kyc_details.zip }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Country </th>
+                                    <td> {{ kyc_details.country }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Fund source </th>
+                                    <td> {{ kyc_details.fund_source }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th> Ultimate Beneficiary Owner </th>
+                                    <td> {{ kyc_details.ubo }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th> Ultimate Beneficiary Owner Name </th>
+                                    <td> {{kyc_details.ubo_name }}
+                                    </td>
+                                </tr>
+
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <fieldset class="mb-3">
+                            <legend> Passport Details </legend>
+
+                            <table class="table table-small table-striped mb-3">
+                                <tbody>
+                                    <tr>
+                                        <th> Passport number </th>
+                                        <td> {{ kyc_details.passport_number }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Passport type </th>
+                                        <td> {{kyc_details.passport_type }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Issued date </th>
+                                        <td> {{kyc_details.passport_issued_date }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Expiry date </th>
+                                        <td> {{kyc_details.passport_expiry_date }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Issued country </th>
+                                        <td> {{kyc_details.passport_issued_country }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Issued place </th>
+                                        <td> {{kyc_details.passport_issued_place }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
+
+                        <fieldset class="mb-3">
+                            <legend> ID Details </legend>
+
+                            <table class="table table-small table-striped mb-3">
+                                <tbody>
+                                    <tr>
+                                        <th> ID Number (National/Emirates ID) </th>
+                                        <td> {{ kyc_details.national_id_number }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Expiry date </th>
+                                        <td> {{kyc_details.id_expiry_date }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Issued authority </th>
+                                        <td> {{kyc_details.id_issued_authority }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> ID Country </th>
+                                        <td> {{kyc_details.national_id_country }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
+
+
+
+
+
+                    </div>
+
+
+                    <div class="col-4">
+                        <fieldset class="mt-3">
+                            <legend> Employer Details </legend>
+
+                            <table class="table table-small table-striped mb-3">
+                                <tbody>
+                                    <tr>
+                                        <th>Employer name</th>
+                                        <td> {{ kyc_details.employer_name }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Employer address </th>
+                                        <td> {{kyc_details.employer_address }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Employer designation </th>
+                                        <td> {{kyc_details.employer_designation }}
+                                        </td>
+                                    </tr>
+                                    <!-- <tr>
+                                        <th> Employer operating <br>countries </th>
+                                        <td> {{kyc_details.employer_operating_countries }}
+                                        </td>
+                                    </tr> -->
+                                </tbody>
+                            </table>
+                        </fieldset>
+
+                        <fieldset class="mt-3">
+                            <legend> Business Details </legend>
+
+                            <table class="table table-small table-striped mb-3">
+                                <tbody>
+                                    <tr>
+                                        <th>Business name</th>
+                                        <td> {{ kyc_details.business_name }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Years in business </th>
+                                        <td> {{kyc_details.years_in_business }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Business nature </th>
+                                        <td> {{kyc_details.business_nature }}
+                                        </td>
+                                    </tr>
+                                    <!-- <tr>
+                                        <th> Employer operating <br>countries </th>
+                                        <td> {{kyc_details.employer_operating_countries }}
+                                        </td>
+                                    </tr> -->
+                                    <tr>
+                                        <th> Business address </th>
+                                        <td> {{kyc_details.business_address }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
+
+
+
+
+
+                    </div>
+
+                    <div class="col-8  mt-3">
+                        <div>
+                            <p class="mb-2">
+                                <b> <i class="feather icon-clock"></i> Action Log</b>
+                            </p>
+                            <div class="mb-1 p-1 border bg-light">
+                                <p class="text-success">
+                                    <i class="mdi mdi-checkbox-marked-outline"></i> KYC details submitted on <span
+                                        class="text-muted"> {{
+                                        this.readService.getFormattedDate(kyc_details.created_date) }} </span> by {{
+                                    this.kyc_details.created_by_name | strictCapitalize}}
+
+                                </p>
+                            </div>
+                            <div class="mb-1 p-1 border bg-light" *ngIf="kyc_details.modified_date">
+                                <p class="text-success mb-0">
+                                    <i class="mdi mdi-checkbox-marked-outline"></i> KYC details last modified on
+                                    <span class="text-muted">{{
+                                        readService.getFormattedDate(kyc_details.modified_date) }} </span>
+                                </p>
+                            </div>
+                            <div class="border p-1 bg-light" *ngIf="!kyc_details.modified_date">
+                                <p class="text-success mb-0">
+                                    <i class="mdi mdi-checkbox-marked-outline"></i> KYC details were not modified
+                                    afterward
+                                </p>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>

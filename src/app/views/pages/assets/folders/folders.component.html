@@ -1,0 +1,160 @@
+<div class="">
+    <div class="container-fluid ">
+        <div class="row ">
+            <div class="px-0 col-12">
+
+
+
+                <div class="row mb-0">
+                    <div class="col-9">
+                        <div class="d-flex px-2 v-center address-bar">
+                            <button class="btn btn-text btn-sm p-0">
+                                <i class="feather icon-arrow-left"></i>
+                            </button>
+                            <span class="gap"></span>
+                            <div class=" d-flex ">
+                                <p class="mb-0 text-muted text-sm"> Secured Files <i
+                                        class="feather icon-chevron-right "></i> </p>
+                                <p class="mb-0 text-muted text-sm"> Admin Documents </p>
+                            </div>
+                            <span class="filler"></span>
+                            <button class="btn btn-sm btn-light no-radius" #newfolderbtn type="button"
+                                (click)="newFolder()">
+                                <i class="feather icon-folder-plus me-1"></i>
+                                New Folder
+                            </button>
+                            <span class="gap"></span>
+                            <button class="btn btn-text btn-sm p-0">
+                                <i class="feather icon-refresh-ccw"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                    <div class="col-3">
+                        <div class="d-flex v-center file-search">
+                            <i class="feather icon-search me-2 text-muted"></i>
+                            <input #searval (keyup)="searchFolder($any($event.target).value)" type="text"
+                                placeholder="search..">
+                            <span class="filler"></span>
+                            <i (click)="searval.value=''; folder_list=folder_list_bkp" *ngIf="searval.value!=''"
+                                class="feather icon-x me-0 text-muted pointer"></i>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="mt-1">
+                    <table class="table table-files mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Created by</th>
+                                <th>Created Date</th>
+                                <th>Total Size</th>
+                                <th>Files</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            <tr #newfolder *ngIf="new_folder_mode">
+                                <td colspan=" 5">
+                                    <div class="ps-0 v-center d-flex">
+                                        <div class="text-exlg">
+                                            <i class="mdi mdi-folder-plus text-primary"></i>
+                                        </div>
+                                        <span class="ps-2"></span>
+                                        <div>
+                                            <form (ngSubmit)="saveFolder()" [formGroup]="folderForm">
+                                                <input matInput formControlName="folder_name" class="input-folder"
+                                                    type="text" placeholder="type folder name and press enter">
+                                            </form>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tbody>
+                            <ng-container *ngFor="let folder_item of folder_list">
+                                <tr (contextmenu)="onRightClick($event,folder_item)" class="pointer">
+                                    <td *ngIf="rename_id.id==folder_item.id" class="ps-0">
+                                        <input (keyup.enter)="renameFolderSave($any($event.target).value)"
+                                            *ngIf="rename_id.id==folder_item.id" class="input-folder" type="text"
+                                            [value]="rename_id.name" placeholder="type folder name and press enter">
+                                    </td>
+
+                                    <td (click)="openFolder(folder_item)" *ngIf="rename_id.id!=folder_item.id ">
+                                        <div class="ps-0 v-center d-flex">
+                                            <div class="text-exlg" (click)="openFolder(folder_item)">
+                                                <i class="mdi mdi-folder text-primary"></i>
+                                            </div>
+                                            <span (click)="openFolder(folder_item)" class="ps-3"></span>
+                                            <div>
+                                                <p (click)="openFolder(folder_item)" class="fw-bold text-sg"> {{
+                                                    folder_item.name }} </p>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-muted" (click)="openFolder(folder_item)">
+                                        <div class="d-flex pl-2 v-center nowrap">
+                                            <div>
+                                                <img width="30" class="rounded-circle" *ngIf="folder_item.dp"
+                                                    src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{folder_item.dp}}">
+                                                <img width="30" class="rounded-circle" src="assets/uni.png"
+                                                    *ngIf="!folder_item.dp">
+                                            </div>
+                                            <span class="mx-1"></span>
+                                            <div>
+                                                {{folder_item.created_by_name}}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td (click)="openFolder(folder_item)" class="text-lock"> {{
+                                        read.getFormattedDate(folder_item.created_date)}}
+                                    </td>
+                                    <td (click)="openFolder(folder_item)" class="text-muted">
+                                        <span *ngIf="folder_item.total_size>0">{{ folder_item.total_size/100 |
+                                            number
+                                            }} Kb</span>
+                                        <span *ngIf="!folder_item.total_size || folder_item.total_size==0"> 0
+                                        </span>
+                                    </td>
+                                    <td (click)="openFolder(folder_item)" class="text-muted"> {{folder_item.file_count}}
+                                        {{
+                                        read.SorP(folder_item.file_count,'file') }} </td>
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                    </table>
+                    <ng-container *ngIf="folder_list.length==0">
+                        <div class="p-4 text-center">
+                            <p class="text-muted text-sm">This folder is empty </p>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu [style.left]="contextmenuX"
+    [style.top]="contextmenuY">
+
+    <button type="button" (click)="renameFolder(contexted)" class="context-menu-item">
+        <i class="mx-2 feather icon-edit"></i> Rename
+    </button>
+    <button (click)="openFolder(contexted)" class="context-menu-item">
+        <i class="mx-2 feather icon-eye"></i> Open Folder
+    </button>
+    <button class="context-menu-item" (click)="getFolderList()">
+        <i class="mx-2 feather icon-refresh-cw"></i> Reload
+    </button>
+    <button (confirm)="deleteFolder(contexted.id)" class="context-menu-item"
+        [swal]="{ title: 'Delete Folder', text: 'Are you Sure you want to delete folder,'+ contexted.file_count+' files found in this folder.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+        <i class="mx-2 feather icon-trash"></i> Delete
+    </button>
+
+</div>

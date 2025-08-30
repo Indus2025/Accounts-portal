@@ -1,0 +1,167 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button type="button" mat-dialog-close class="btn-sm btn btn-text text-white no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+    <div class="bg-white px-5" mat-dialog-content (contextmenu)="checkLock()">
+
+        <div class="p-5 text-center" *ngIf="loader">
+            <p> Loading... </p>
+        </div>
+
+        <div *ngIf="!open_this" class="row">
+
+            <div class="col-5 mx-auto p-5 mt-4">
+                <div class="text-center my-3">
+                    <h2 class="mb-5"> <i class="feather text-muted icon-lock huge-icon"></i> </h2>
+                    <h5 class="fw-bold mb-2"> This document is password protected </h5>
+                    <p> Please enter the password below </p>
+                </div>
+                <div class="mt-3 text-center">
+                    <input type="password" #passvalid class="no-radius text-left form-control"
+                        (keydown.enter)="unlock(passvalid.value)">
+                    <button class="btn mt-3 btn-dark" type="button" (click)="unlock(passvalid.value)"> Unlock File
+                    </button>
+                    <p class="text-muted mt-2" *ngIf="passloader"> <span
+                            class="mt-1 spinner-border text-primary spinner-border-sm" role="status"
+                            aria-hidden="true"></span> Validating... </p>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="!loader && open_this" class="row">
+
+
+
+            <div class="pt-4 col-5">
+                
+                <div class="border d-inline-block br-min p-2 text-center"
+                    *ngIf="file_data.privacy=='private' && file_data.created_by != CU.userID">
+                    <img src="assets/noaccess.png" width="200">
+                    <p class="mb-0 fw-bold text-sm mt-1 "> QR CODE LOCKED </p>
+                </div>
+
+                <div class="py-3">
+                    <h5 class="mb-1"> {{file_data.name }} </h5>
+                    <p> File Size :{{file_data.size/1000 }} KB </p>
+                    <p> File Uniqe ID : {{ file_data.url }} </p>
+                    <p> Uploaded date : {{ file_data.created_date }} </p>
+                    <p> Last modified date : {{ file_data.modified_date }} </p>
+                    <p> Privacy Status : <span *ngIf="file_data.privacy=='private'" class="fw-bold text-primary">
+                            <i class="feather icon-lock"></i> Protected
+                        </span>
+                        <span *ngIf="file_data.privacy!='private'" class="fw-bold text-primary">
+                            <i class="feather icon-unlock"></i> Public
+                        </span>
+                    </p>
+
+
+
+                </div>
+
+                <div class="d-flex pt-1">
+                    <!-- <span class="filler"></span> -->
+                    <button *ngIf="file_data.privacy=='private' && file_data.created_by==CU.userID "
+                        (click)="lockFile('make_public')" class="btn-outline-dark btn btn-sm no-radius">
+                        <i class="feather icon-unlock"></i> Show to Public </button>
+                    <button *ngIf="file_data.privacy!='private' && file_data.created_by==CU.userID " type="button"
+                        (click)="lockFile('make_private')" class="btn-dark btn btn-sm no-radius"> <i
+                            class="feather icon-lock"></i> Protect from Public </button>
+
+                    <button *ngIf="file_data.created_by==CU.userID && file_data.password==''" type="button"
+                        (click)="openBasicModal(smModal)" class="btn-info text-white btn btn-sm no-radius ms-2">
+                        Set
+                        Password </button>
+                    <button *ngIf="file_data.created_by==CU.userID && file_data.password!=''" type="button"
+                        (confirm)="removePassword()" class="context-menu-item"
+                        [swal]="{ title: 'Remove Password', text: 'Are you sure you want to remobe password for :'+ file_data.name+'.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                        class="btn-danger text-white btn btn-sm no-radius ms-2">
+                        Remove
+                        Password </button>
+
+
+                </div>
+
+
+
+            </div>
+            <div class="col-7 mt-3">
+
+
+                <div *ngIf="privacy!='private' || file_data.created_by == CU.userID ">
+                    <div class="img-full text-center">
+                        <img src="{{read.getURLs().base_url}}uploads/assets/{{file_data.url}}"
+                            *ngIf="read.checkFile(file_data.format)=='image'">
+                    </div>
+
+                    <div class="text-center"
+                        *ngIf="read.checkFile(file_data.format)!='pdf' && read.checkFile(file_data.format)!='image' ">
+                        <p class="text-muted mt-3"> You cannot access this type of file in browser <span
+                                class="p-0 text-primary bold pointer text-underline" (click)="downloadnow=true">
+                                <i class="feather icon-download "></i> Click
+                                here to download </span> </p>
+                    </div>
+
+                    <iframe width="100%" *ngIf="file_data.format=='pdf' || downloadnow "
+                        [class.iframepdf]="file_data.format=='pdf'" frameBorder="0" [src]="sanitized"></iframe>
+
+                </div>
+
+
+                <div *ngIf="privacy=='private' && file_data.created_by != CU.userID ">
+                    <div class="p-5 text-center">
+                        <h4 class="mb-2 text-muted" > Protected </h4>
+                        <p>This document protected from public by owner</p>
+                    </div>
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<ng-template #smModal let-modal>
+
+    <div class="modal-body p-4">
+        <div class="row">
+            <div class="col-md-8">
+
+                <label class="col-form-label mb-1"> Enter a Password
+                </label>
+
+                <div class="input-group">
+                    <input [type]="input_type" (keyup)="setPassword($any($event.target).value)" class="form-control">
+                    <div class="input-group-append bg-light">
+                        <div class="input-group-prepend v-center user-select-none pointer">
+                            <span class="input-group-text" *ngIf="input_type=='password'" (click)="input_type='text'">
+                                Show </span>
+                            <span class="input-group-text" *ngIf="input_type=='text'" (click)="input_type='password'">
+                                Hide </span>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="col-md-8 mt-1">
+                <ngb-progressbar [value]="pass_strength" class="no-radius task-progress">
+                    Password Strenth : {{ pass_strength }}</ngb-progressbar>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn-sm no-radius  btn btn-secondary"
+            (click)="modal.close('by: close button');pass_strength=0;new_password=''">Close</button>
+        <button type="button" class="btn-sm  no-radius btn btn-dark" (click)="modal.close('save')">Save
+            changes</button>
+    </div>
+</ng-template>

@@ -1,0 +1,1 @@
+[21-Jun-2024 07:07:22 UTC] PHP Fatal error:  Interface 'Swift_Mailer_RecipientIterator' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mailer/ArrayRecipientIterator.php on line 16

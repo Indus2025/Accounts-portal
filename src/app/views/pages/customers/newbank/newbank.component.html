@@ -1,0 +1,119 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag cdkDragLockAxis="x">
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white" *ngIf="mode=='add'"> Add Bank Details </p>
+            <p class="mb-0 px-2 mr-3 text-white" *ngIf="mode=='edit'"> Update Bank Details </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+
+        <form class="example-form" [formGroup]="addBank" (ngSubmit)="addSubmit()">
+
+
+            <div class="row">
+
+                <div class="col-md-12">
+                    <label class="col-form-label">Account Number <span class="text-danger text-xs"
+                            *ngIf="addBank.controls.account_number.errors"> Required </span></label>
+                    <div class="width-100">
+                        <input formControlName="account_number" class="form-control" type="text" matInput
+                            placeholder="Account number">
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="col-form-label">Beneficiary Name <span class="text-danger text-xs"
+                            *ngIf="addBank.controls.account_name.errors"> Required </span> </label>
+                    <div class="width-100">
+                        <input formControlName="account_name" class="text-uppercase form-control" type="text" matInput
+                            placeholder="Beneficiary Name">
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="col-form-label">Bank <span class="text-danger text-xs"
+                            *ngIf="addBank.controls.bank_name.errors"> Required </span></label>
+                    <ng-select class="pl-0 col-12" formControlName="bank_name" [items]="bank_list" bindLabel="name"
+                        bindValue="name" [searchable]="true">
+                    </ng-select>
+                </div>
+
+
+                <div class="col-md-6">
+                    <label class="col-form-label">Branch Name <span class="text-danger text-xs"
+                            *ngIf="addBank.controls.branch_name.errors"> Required </span></label>
+                    <div class="width-100">
+                        <input formControlName="branch_name" class="form-control" type="text" matInput
+                            placeholder="Branch Name">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="col-form-label">IBAN Number <span class="text-danger text-xs"
+                            *ngIf="addBank.controls.iban_number.errors"> Required </span></label>
+                    <div class="width-100">
+                        <input formControlName="iban_number" class="form-control" type="text" matInput
+                            placeholder="IBAN number">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="col-form-label">SWIFT </label>
+                    <div class="width-100">
+                        <input formControlName="swift" class="form-control" type="text" matInput placeholder="SWIFT">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="col-form-label">Type of currency account </label>
+                    <div class="width-100">
+                        <mat-select formControlName="type_currency_account" class="form-control"
+                            placeholder="Type of currency Account">
+                            <mat-option value="aed">AED</mat-option>
+                            <mat-option value="inr">INR</mat-option>
+                            <mat-option value="usd">USD</mat-option>
+                            <mat-option value="bhd">BHD</mat-option>
+                            <mat-option value="eur">EUR</mat-option>
+                            <mat-option value="gbp">GBP</mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="col-form-label">Type of account </label>
+                    <div class="width-100">
+                        <mat-select class="form-control" formControlName="account_type" placeholder="Type of Account">
+                            <mat-option value="fixed">Fixed Deposit Account</mat-option>
+                            <mat-option value="recurring">Recurring Deposit Account</mat-option>
+                            <mat-option value="savings">Savings Account</mat-option>
+                            <mat-option value="current">Current Account</mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+
+
+
+                <div class="d-flex bg-white mt-3">
+                    <span class="filler"></span>
+                    <button type="button" class="btn btn-light px-3 mx-1" mat-dialog-close>Cancel</button>
+                    <button type="submit" name="submit" class="btn btn-primary px-4" [disabled]="submitLoader"> <span
+                            *ngIf="submitLoader">Saving Data...</span> <span *ngIf="!submitLoader"> Submit </span>
+                    </button>
+                </div>
+
+
+
+            </div>
+
+
+        </form>
+    </div>
+</div>

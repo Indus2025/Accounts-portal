@@ -1,0 +1,127 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag cdkDragLockAxis="x">
+        <div cdkDragHandle class="bg-primary py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-send"></i> Send to Apparel
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div mat-dialog-content>
+        <div class="p-5  text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+
+
+
+        <div *ngIf="!loader">
+            <div class="px-3">
+
+                <div class="row mt-4">
+                    <div class="col-lg-12">
+                        <div class="v-center d-flex">
+                            <div class="mb-3 "> <img src="assets/indus.png" width="55"> </div>
+                            <span class="filler"></span>
+                            <div class="text-center">
+                                <h3 class="text-uppercase text-underline"> Cheque Request </h3>
+                            </div>
+                            <span class="filler"></span>
+                            <div>
+                                <p class="text-muted text-sm">Date : {{read.getFormattedDateOnly (fulldata.dated)}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-12">
+
+
+                        <table class="table table-small email-table table-borderless mb-0">
+                            <tbody>
+                                <tr>
+                                    <th> Dated </th>
+                                    <td class="text-capitalize"> {{ read.getFormattedDateOnly( fulldata.dated)}}</td>
+                                    <th> Requested By </th>
+                                    <td class="text-capitalize">
+                                        {{ verified_data.first_name }} {{
+                                        verified_data.last_name }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Total Amount </th>
+                                    <td class="text-capitalize"> AED {{fulldata.amount | number }}</td>
+                                    <th> Payable to </th>
+                                    <td class="text-capitalize"> {{user_data.name | strictCapitalize}} </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+
+                        <div class="mt-4">
+                            <label class="col-form-label text-underline"> Note (Cheque Details) </label>
+                            <p class="text-sm">{{ fulldata.request_note }}
+                            </p>
+                        </div>
+
+                        <div class="mt-5">
+                            <p class="mb-0">Approved By</p>
+                            <p class="mb-3 fw-bolder">Mr.Hamir Asher</p>
+                            <img src="assets/sign.png" width="150">
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+    <div class="letter-head-bottom pt-5 bg-white pb-0">
+        <img src="assets/footer.png" class="img-fluid">
+    </div>
+
+    <div class="p-1 bg-light">
+        <p> <i class="mdi mdi-paperclip"></i> Attachments </p>
+    </div>
+    <div class="px-3 pt-3">
+        <div class="row">
+            <div class="col-6">
+                <div class="d-flex v-center">
+                    <i class="mdi mdi-account  me-2 mt-0"></i>
+                    <input placeholder="Name" type="text" class="form-control email-input"
+                        (keyup)="setName($any($event.target).value)">
+                    <i class="mdi mdi-marker-check text-primary ms-0 mt-0" *ngIf="profile_name!=''"></i>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="d-flex v-center">
+                    <i class="mdi mdi-email me-2 mt-0"></i>
+                    <input type="email" placeholder="Email" class="form-control email-input"
+                        (keyup)="setEmail($any($event.target).value)">
+                    <i class="mdi mdi-marker-check text-primary ms-0 mt-0" *ngIf="profile_email!=''"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex p-3">
+        <span class="filler"></span>
+        <button class="btn btn-primary px-4" type="button" (click)="sendToApparel()"
+            [disabled]="profile_email==''||profile_name==''"> Send <i class="mdi mdi-send"></i> </button>
+    </div>
+
+
+</div>

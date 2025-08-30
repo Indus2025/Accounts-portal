@@ -1,0 +1,128 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-book-open"></i> Add Internal Additional Expenses
+            </p>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+        <div class="external-sharinga">
+
+            <div class="row no-gutters ">
+                <div class="col-12 mt-0">
+
+                    <div class="pb-2 d-flex">
+                        <h4 class="text-lg mb-0"> Net Commission = <span class="text-muted text-xs">AED</span> {{
+                            final_net_commission | number }} </h4>
+                        <span class="filler"></span>
+                        <div>
+                            <button class="btn btn-rimary btn-sm" *ngIf="!add_mode && !edit_mode "
+                                (click)="add_mode=true"> <i class="feather icon-plus"></i> Add </button>
+                        </div>
+                    </div>
+
+                    <table class="table table-borderless form-table ">
+                        <thead>
+                            <tr>
+                                <th>Purpose </th>
+                                <th colspan="2"> Amount </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let saved_other_item of other_array" class="text-left">
+                                <td>
+                                    <ng-select class="text-capitalize" *ngIf="saved_other_item==edit_item"
+                                        (change)="setPurpose($event)" [(ngModel)]="edit_item.purpose"
+                                        [items]="['incentive','other']" [searchable]="false">
+                                    </ng-select>
+                                    <span class="text-capitlaize"
+                                        *ngIf="saved_other_item.uniq != edit_item.uniq ">{{saved_other_item.purpose}}</span>
+
+
+                                </td>
+                                <td>
+                                    <span *ngIf="saved_other_item.uniq != edit_item.uniq "> {{ saved_other_item.amount |
+                                        number }} </span>
+                                    <input *ngIf="saved_other_item==edit_item" [value]="edit_item.amount"
+                                        placeholder="Amount" (keyup)="setAmount($any($event.target).value)">
+                                </td>
+                                <td class="btn-td2">
+                                    <span *ngIf="saved_other_item.uniq != edit_item.uniq ">
+                                        <button class="btn btn-light btn-sm" type="button"
+                                            (click)="editItem(saved_other_item)"> Edit </button>
+                                        <button class="btn btn-danger btn-sm" type="button"
+                                            (click)="removeItem(saved_other_item)"> Remove </button>
+                                    </span>
+                                    <button (click)="cancelEdit()" class="btn btn-light btn-sm" type="button"
+                                        *ngIf="edit_item==saved_other_item"> Cancel </button>
+                                    <button (click)="saveEdit(saved_other_item)" class="btn btn-primary btn-sm"
+                                        type="button" *ngIf="edit_item==saved_other_item"> Save </button>
+                                </td>
+                            </tr>
+                            <tr *ngIf="add_mode">
+                                <td>
+                                    <ng-select (change)="setPurpose($event)" [items]="['incentive','other']"
+                                        [searchable]="false">
+                                    </ng-select>
+                                </td>
+                                <td>
+                                    <input placeholder="Amount" (keyup)="setAmount($any($event.target).value)">
+                                </td>
+                                <td class="btn-td2">
+                                    <button (click)="add_mode=false" class="btn btn-light btn-sm" type="button"
+                                        *ngIf="add_mode"> Cancel </button>
+                                    <button class="btn btn-primary btn-sm" type="button" (click)="saveTemp()"> Done
+                                    </button>
+                                </td>
+                            </tr>
+
+
+                        </tbody>
+                        <tfoot *ngIf="other_array.length>0">
+                            <tr class="text-left">
+                                <td> Total Other Expenses </td>
+                                <td colspan="2"> AED {{ calculated_total_amount | number }} </td>
+                            </tr>
+                        </tfoot>
+
+                    </table>
+
+
+
+                </div>
+
+
+                <div class="col-9 mt-3 " *ngIf="error_obj.status">
+                    <div class="text-white bounce alert alert-danger bg-danger d-flex">
+                        <p class="mb-0"> Error : {{ error_obj.message }}</p>
+                        <span class="filler"></span>
+                        <button class="btn btn-text text-white btn-sm" (click)="error_obj={ status:false }">OK</button>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <div class="py-2 d-flex mt-2" *ngIf="other_array.length>0 && !add_mode && !edit_mode ">
+                <span class="filler"></span>
+                <button class="btn btn-light" type="button" mat-dialog-close> Cancel
+                </button>
+                <span class="gap"></span>
+                <button (click)="addSubmit()" class="btn btn-success" [disabled]="addLoader" type="submit">
+                    Save <i class="feather icon-save"></i> </button>
+            </div>
+
+
+
+
+        </div>
+
+    </div>

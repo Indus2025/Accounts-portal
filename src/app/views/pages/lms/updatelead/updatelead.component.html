@@ -1,0 +1,47 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-white py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn-sm text-danger btn btn-text no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+        <div class="px-2 pb-4">
+            <h4 class="mb-3"> Convert Lead </h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="col-form-label">Type</label>
+                    <ng-select [items]="['TAX INVOICE','PERFORMA INVOICE']" [searchable]="false">
+                    </ng-select>
+                </div>
+                <div class="col-md-6">
+                    <label class="col-form-label">Category</label>
+                    <ng-select [items]="['TAX INVOICE','PERFORMA INVOICE']" [searchable]="false">
+                    </ng-select>
+                </div>
+                <div class="col-md-6">
+                    <label class="col-form-label">Property Price</label>
+                    <input class="form-control" type="text" matInput>
+                </div>
+                <div class="col-md-6">
+                    <label class="col-form-label">Community</label>
+                    <ng-select [items]="['TAX INVOICE','PERFORMA INVOICE']" [searchable]="false">
+                    </ng-select>
+                </div>
+                <div class="col-12">
+                    <label class="col-form-label">Comment</label>
+                    <textarea class="form-control" rows="4"></textarea>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+
+</div>

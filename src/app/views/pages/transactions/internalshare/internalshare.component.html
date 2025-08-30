@@ -1,0 +1,149 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-book-open"></i> Internal share
+            </p>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+        <div class="d-flex pb-2 v-center ">
+            <div class="py-3 px-4 bg-light ">
+                <h3 class="text-elg bold mb-0"> <span class="text-muted text-xs"></span> {{
+                    property_value | number }} </h3>
+                <p class="text-muted mb-0"> Property Value </p>
+            </div>
+            <div class="py-3 px-4 bg-light ms-1">
+                <h3 class="text-elg bold mb-0"> <span class="text-muted text-xs"></span> {{
+                    total_commission | number }} </h3>
+                <p class="text-muted mb-0"> Total Commission </p>
+            </div>
+            <div class="py-3 px-4 bg-light ms-1">
+                <h3 class="text-elg bold mb-0"> <span class="text-muted text-xs"></span> {{
+                    gross_commission | number }} </h3>
+                <p class="text-muted mb-0"> Gross Commission </p>
+            </div>
+            <span class="filler"></span>
+        </div>
+
+
+        <div class="external-sharinga">
+
+            <div class="row no-gutters ">
+                <div class="col-12 mt-0">
+                    <table class="table table-small mb-0">
+                        <thead>
+                            <tr>
+                                <th>Agent </th>
+                                <th>Gross commission</th>
+                                <th>Agent Commission</th>
+                                <th>Incentive </th>
+                                <th>Agent Total</th>
+                                <th>Indus Percentage</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            <ng-container *ngIf="saved_agent_array.length>0">
+                                <tr class="text-left" (click)="addPercentage(saved_item.agent_details)"
+                                    *ngFor="let saved_item of saved_agent_array">
+                                    <td class="pointer">
+                                        {{ saved_item.agent_details.first_name }}
+                                        {{ saved_item.agent_details.last_name }}
+                                    </td>
+                                    <td> ({{ saved_item.percentage_AA }}%) {{ saved_item.amount_AA | number :
+                                        '1.3-3'}}</td>
+                                    <td> ({{ saved_item.agent_commission }}%) {{ saved_item.agent_commission_amount |
+                                        number : '1.3-3'
+                                        }}
+                                    </td>
+                                    <td> ({{ saved_item.incentive }}%) {{ saved_item.incentive_amount | number :
+                                        '1.3-3'}} </td>
+                                    <td> ({{ saved_item.percentage_AI }}%) {{ saved_item.amount_AI | number : '1.3-3' }}
+                                    </td>
+                                    <td>{{ saved_item.percentage_I }}%</td>
+                                    <td>{{ saved_item.amount_I | number : '1.3-3' }} </td>
+                                </tr>
+                            </ng-container>
+                            <ng-container *ngFor="let dummy_agent_item of dummy_agents">
+                                <tr class="pointer text-left" *ngIf=" dummy_agents.length>0 && mode=='add' "
+                                    (click)="addPercentage(dummy_agent_item)">
+                                    <td>
+                                        {{ dummy_agent_item.first_name }}
+                                        {{ dummy_agent_item.last_name }}
+                                    </td>
+                                    <td> {{ (dummy_agents_length==1)?100+'%':'' }} </td>
+                                    <td> {{ (dummy_agents_length==1)?gross_commission+'':'' }} </td>
+                                    <td> <span *ngIf="dummy_agents_length==1">{{
+                                            dummy_agent_item.commission_percentage?dummy_agent_item.commission_percentage+'%':''
+                                            }}</span>
+                                    </td>
+                                    <td><span *ngIf="dummy_agent_item.commission_percentage && dummy_agents_length==1 ">
+                                            {{
+                                            calculatePercentage(dummy_agent_item.commission_percentage) }} </span>
+                                    </td>
+                                    <td><span *ngIf="dummy_agent_item.commission_percentage && dummy_agents_length==1 ">
+                                            {{
+                                            100 - dummy_agent_item.commission_percentage }}% </span>
+                                    </td>
+                                    <td><span *ngIf="dummy_agent_item.commission_percentage && dummy_agents_length==1 ">
+                                            {{ gross_commission -
+                                            calculatePercentage(dummy_agent_item.commission_percentage) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </ng-container>
+
+                        </tbody>
+
+                        <tfoot>
+                            <tr [class.notally]="total_amount_AA!=gross_commission"
+                                [class.tally]="total_amount_AA==gross_commission" class="text-left">
+                                <td>
+                                    <i *ngIf="total_amount_AA==gross_commission"
+                                        class="feather icon-check-circle text-white"></i>
+                                </td>
+                                <td>({{ total_percentage_AA }}%) {{ total_amount_AA | number:'1.3-3' }} </td>
+                                <td> </td>
+                                <td></td>
+                                <td>{{ total_amount_AI | number:'1.3-3' }} </td>
+                                <td></td>
+                                <td> {{ total_amount_I | number:'1.3-3' }} </td>
+                            </tr>
+                        </tfoot>
+
+
+                    </table>
+                </div>
+            </div>
+            <!-- total_amount_AA==gross_commission &&  -->
+            <div *ngIf="total_percentage_AA==100" class="py-2 d-flex mt-2">
+                <span class="filler"></span>
+                <button class="btn btn-light px-4 me-1" type="button" mat-dialog-close> Cancel
+                </button>
+                <button class="btn btn-success px-4" (click)="addSubmit()" [disabled]="addLoader" type="button">
+                    <span *ngIf="addLoader">Saving...</span><span *ngIf="!addLoader">Done</span> </button>
+            </div>
+
+
+            <div class="col-12 mt-3 " *ngIf="error_obj.status">
+                <div class="text-white bounce alert alert-danger bg-danger d-flex">
+                    <p class="mb-0"><i class="feather icon-stop-circle"></i> Error : {{ error_obj.message }}</p>
+                    <span class="filler"></span>
+                    <button class="btn btn-text text-white btn-sm" (click)="error_obj={ status:false }">OK</button>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>

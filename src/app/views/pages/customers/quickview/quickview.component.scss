@@ -1,0 +1,20 @@
+.on-top-absolute {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    z-index: 99;
+}
+.bg-delete {
+    background-color: #d00 !important;
+    color: #fff;
+}
+.table-side-font {
+    font-size: 22px !important;
+    font-weight: bold;
+}
+.bank-card-style {
+    border-radius: 7px;
+    i {
+        font-size: 23px;
+    }
+}

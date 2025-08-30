@@ -1,0 +1,100 @@
+<div *ngIf="loader">
+    <div class="p-3 shadow rounded">
+        <p> Loading ... </p>
+    </div>
+</div>
+<div *ngIf="!loader">
+    <ng-container *ngIf="view!='list'">
+        <div class="card rounded">
+            <div class="p-2 card-body">
+
+                <button (confirm)="deleteIt()" class="btn btn-sm bg-delete on-top-absolute" *ngIf="is_deletable"
+                    [swal]="{ title: 'Delete', text: 'Are you Sure you want to remove this user from the transaction, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+                    <i class="mx-2 feather icon-trash"></i> Delete
+                </button>
+
+                <div class="d-flex mb-2">
+
+                    <div class="text-left">
+                        <img width="80" src="assets/female2.png" *ngIf="customer_qucikview.gender=='female'">
+                        <img width="80" src="assets/male2.png" *ngIf="customer_qucikview.gender=='male'">
+                        <img width="80" src="assets/user-images.png"
+                            *ngIf="!customer_qucikview.gender || customer_qucikview.gender ==''">
+                    </div>
+
+                    <div class="px-3">
+                        <div class="">
+                            <label class="tx-11 fw-bolder mb-0"><i class="feather icon-user"></i>
+                                Name : <span>{{
+                                    customer_qucikview.name | slice:0:30 }} </span></label>
+                        </div>
+                        <div class="mt-0">
+                            <label class="tx-11 fw-bolder mb-0"> <i class="feather icon-globe"></i>
+                                Passport : {{
+                                customer_passport?.doc_number }} </label>
+                        </div>
+                        <div class="mt-0">
+                            <label class="tx-11 fw-bolder mb-0"> <i class="feather icon-phone"></i>
+                                Phone:
+                                {{customer_qucikview.phone_1}} </label>
+                        </div>
+                        <div class="mt-0">
+                            <label class="tx-11 fw-bolder mb-0"><i class="feather icon-mail"></i>
+                                Email: {{
+                                customer_qucikview.email }} </label>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+                <div class="mt-3 d-flex social-links junk-btn">
+
+                    <button type="button" (click)="editCustomer(1)"
+                        class="btn btn-xs btn-light me-1 bg-{{ generalService.checkScore(customer_qucikview.profile_completion) }} ">
+                        <i class="feather icon-check-square"></i> {{ customer_qucikview.profile_completion }}%
+                    </button>
+                    <button type="button" [class.bg-success]="customer_passport?.doc_number" (click)="editCustomer(1)"
+                        class="btn btn-xs btn-light me-1">
+                        <i class="feather icon-check-square"></i> Passport
+                    </button>
+                    <button [class.bg-success]="customer_national_id?.doc_number" (click)="editCustomer(1)"
+                        class="btn btn-light btn-xs me-1">
+                        <i class="feather icon-check-square"></i> ID Proof
+                    </button>
+                    <button type="button" (click)="openCustomerView('aml')" class="btn btn-light btn-xs me-1">
+                        AML
+                    </button>
+                    <button type="button" (click)="openCustomerView('overview')" class="btn btn-light btn-xs me-1">
+                        View
+                    </button>
+                    <button type="button" (click)="editCustomer(1)" class="btn btn-light btn-light btn-xs me-1">
+                        Edit
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="p-2 bg-light text-sm mt-1" *ngIf="customer_passport_status=='EXPIRED'">
+            Passport expired on {{ read.getFormattedDateOnly(customer_passport?.expiry)
+            }}
+        </div>
+    </ng-container>
+
+    <ng-container *ngIf="view=='list'">
+        <div class="bank-card-style v-center shadow-sm px-4 py-3 d-flex">
+            <div class="bank-card-basic">
+                <p class="fw-bold mb-1">{{ customer_qucikview.name | slice:0:30 }}</p>
+                <p class="mb-0 text-{{ generalService.checkScore(customer_qucikview.profile_completion) }}">
+                    {{ customer_qucikview.profile_completion }}% Profile Completed</p>
+            </div>
+            <span class="filler"></span>
+            <button (confirm)="deleteIt()" *ngIf="is_deletable"
+                [swal]="{ title: 'Delete', text: 'Are you Sure you want to remove this user from the transaction, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                class="btn btn-text p-0"> <i class="text-error mdi mdi-delete "></i> </button>
+
+        </div>
+    </ng-container>
+</div>

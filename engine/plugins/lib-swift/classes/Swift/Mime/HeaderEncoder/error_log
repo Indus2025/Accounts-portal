@@ -1,0 +1,2 @@
+[21-Jun-2024 10:57:41 UTC] PHP Fatal error:  Class 'Swift_Encoder_Base64Encoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/HeaderEncoder/Base64HeaderEncoder.php on line 16
+[21-Jun-2024 10:57:52 UTC] PHP Fatal error:  Class 'Swift_Encoder_QpEncoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/HeaderEncoder/QpHeaderEncoder.php on line 16

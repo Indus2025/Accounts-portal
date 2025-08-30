@@ -1,0 +1,487 @@
+<div>
+
+    <div class="p-5  text-center" *ngIf="loader">
+        <p class="my-5"> Loading data.. </p>
+    </div>
+    <div *ngIf="!loader">
+
+        <div class="p-4" (contextmenu)="onRightClick($any($event))">
+
+
+            <div class=" row no-gutters pt-3">
+
+                <div class="col-md-4 mb-0">
+
+
+                    <div class="d-flex px-0 py-2">
+                        <div>
+                            <div (click)="setDp()" class="dp-sect pointer">
+                                <ng-container *ngIf="user_account_data.dp">
+                                    <img width="150" class="rounded"
+                                        src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{user_account_data.dp}}">
+                                </ng-container>
+                                <ng-container *ngIf="!user_account_data.dp">
+                                    <img width="150" class="rounded" src="assets/female.jpg"
+                                        *ngIf="user_account_data.gender=='female'">
+                                    <img width="150" class="rounded" src="assets/male.jpg"
+                                        *ngIf="user_account_data.gender=='male'">
+                                    <img width="150" class="rounded" src="assets/uni.png"
+                                        *ngIf="!user_account_data.gender || user_account_data.gender ==''">
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="px-4 py-3">
+                            <h5 class="br-min mb-0 text-dark">
+                                {{ user_account_data.first_name }} {{ user_account_data.last_name }}
+                            </h5>
+                            <p class="text-capitalize br-min text-primary">{{ user_account_data.job }} </p>
+                            <div class="border-barcode mt-2">
+                                <span *ngIf="user_account_data.emp_id">
+                                    <img
+                                        src="{{read.getURLs().base_url }}plugins/barcode/barcode.php?codetype=Code128B&size=50&text={{ user_account_data.emp_id }}">
+                                    <p class="text-muted mb-0 brc">{{ user_account_data.emp_id }} </p>
+                                </span>
+                                <p *ngIf="!user_account_data.emp_id"> Barcode not available </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div>
+
+                        <div class="d-flex mt-4">
+                            <span class="filler"></span>
+                            <button class="btn btn-xs btn-dark" (click)="editUser()" type="button"> <i
+                                    class="mdi mdi-pencil"></i> Update Profile </button>
+                        </div>
+
+                        <table class="table table-small mb-3 mt-2">
+                            <tbody>
+
+                                <tr>
+                                    <th> Name </th>
+                                    <td> {{ user_account_data.first_name }} {{ user_account_data.last_name }}
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <th> Nationality </th>
+                                    <td> {{ user_account_data?.nicename }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Date of Birth </th>
+                                    <td> {{ read.getFormattedDateOnly(user_account_data.date_of_birth) }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <th> Gender </th>
+                                    <td class="text-capitalize"> {{ user_account_data.gender }}</td>
+                                </tr>
+
+                                <ng-container>
+                                    <p class="font-weight-bold text-primary mb-2 mt-3">
+                                        Employee Details
+                                    </p>
+                                </ng-container>
+
+                                <tr>
+                                    <th> Branch </th>
+                                    <td> {{ user_account_data.branch }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Employee Code </th>
+                                    <td> {{ user_account_data.emp_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Biometric ID </th>
+                                    <td> {{ user_account_data.biometric_id }}</td>
+                                </tr>
+                                <tr *ngIf="user_account_data.rank==4">
+                                    <th> BRN </th>
+                                    <td> {{ user_account_data.brn }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Salary </th>
+                                    <td> {{ user_account_data.salary?'AED '+user_account_data.salary:'' }}</td>
+                                </tr>
+                                <tr *ngIf="user_account_data.rank=='4' && user_account_data.commission_percentage ">
+                                    <th> Commission percentage </th>
+                                    <td> {{ user_account_data.commission_percentage }}%</td>
+                                </tr>
+                                <tr>
+                                    <th> Join date </th>
+                                    <td> {{ read.getFormattedDateOnly(user_account_data.join_date) }}
+                                    </td>
+                                </tr>
+                                <ng-container>
+                                    <p class="font-weight-bold text-primary mb-2 mt-3">
+                                        Contact Details
+                                    </p>
+                                </ng-container>
+                                <tr>
+                                    <th> Phone </th>
+                                    <td> {{ user_account_data.phone?user_account_data.phone:'- - -' }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th> Email </th>
+                                    <td> {{ user_account_data.email?user_account_data.email:'- - -' }}</td>
+                                </tr>
+                                <tr>
+                                    <th> Address </th>
+                                    <td> {{ user_account_data.address }} </td>
+                                </tr>
+
+                                <ng-container>
+                                    <p class="font-weight-bold text-primary mb-2 mt-3">
+                                        Login Details
+                                    </p>
+                                </ng-container>
+                                <tr>
+                                    <th> Username </th>
+                                    <td> {{ user_account_data.username }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th> Password </th>
+                                    <td> ************ </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"> You are logged in {{ access_log.length }} {{
+                                        read.SorP(access_log.length,'device') }} </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="d-flex">
+                            <span class="filler"></span>
+                            <button class="btn btn-xs btn-dark" (click)="openBasicModal(smModal)" type="button"> <i
+                                    class="mdi mdi-lock"></i> Reset
+                                Password </button>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+
+
+
+                <div class="col-md-8 pl-1">
+
+
+
+                    <div class="ps-4">
+
+
+                        <!-- tab head start -->
+                        <div class="d-flex rounded-bottom">
+                            <ul class="d-flex align-items-center m-0 p-0">
+                                <li (click)="changeTab('attendance')" class="tabs-cust-view d-flex align-items-center"
+                                    [class.atcive-tab]="current_tab=='attendance'">
+                                    <i class="feather icon-columns me-1 icon-md"></i>
+                                    <span class="pt-1px d-none d-md-block ">
+                                        Attendance </span>
+                                </li>
+                                <li (click)="changeTab('docs')"
+                                    class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                    [class.atcive-tab]="current_tab=='docs'">
+                                    <i class="feather icon-image me-1 icon-md"></i>
+                                    <span class="pt-1px d-none d-md-block text-body"
+                                        [class.text-primary]="current_tab=='docs'">Dcouments <span
+                                            class="badge bg-info"></span> </span>
+                                </li>
+                                <li (click)="changeTab('bank')"
+                                    class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                    [class.atcive-tab]="current_tab=='bank'">
+                                    <i class="feather icon-dollar-sign me-1 icon-md"></i>
+                                    <span class="pt-1px d-none d-md-block text-body"
+                                        [class.text-primary]="current_tab=='bank'">Bank Accounts <span
+                                            class="badge bg-danger"></span> </span>
+                                </li>
+                                <li (click)="changeTab('alerts')"
+                                    class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                    [class.atcive-tab]="current_tab=='alerts'">
+                                    <i class="feather icon-alert-triangle me-1 icon-md"></i>
+                                    <span class="pt-1px d-none d-md-block text-body"
+                                        [class.text-primary]="current_tab=='alerts'">Alerts & Memos <span
+                                            class="badge bg-danger"></span> </span>
+                                </li>
+                                <li (click)="changeTab('leave')"
+                                    class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                    [class.atcive-tab]="current_tab=='leave'">
+                                    <i class="feather icon-list me-1 icon-md"></i>
+                                    <span class="pt-1px d-none d-md-block text-body"
+                                        [class.text-primary]="current_tab=='leave'">Leave<span
+                                            class="badge bg-danger"></span> </span>
+                                </li>
+
+
+
+                            </ul>
+                        </div>
+                        <!-- tab head end -->
+
+
+                        <div class="mb-4" *ngIf="current_tab=='leave'">
+
+                            <table class="mt-2 table table-small">
+                                <thead>
+                                    <th>Leave type</th>
+                                    <th>Available Leaves</th>
+                                    <th>Used</th>
+                                    <th>Remaining</th>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let leave_each of leave_array">
+                                        <td> {{leave_each.title}} </td>
+                                        <td>
+
+                                            <div *ngIf="leave_each.slug=='paternity'">
+                                                <span *ngIf=" gender!='male'"> Not Eligible
+                                                </span>
+                                                <span *ngIf=" gender=='male'">
+                                                    {{leave_each.max}} {{ read.SorP(leave_each.max,'leave') }}
+                                                </span>
+                                            </div>
+                                            <div *ngIf="leave_each.slug=='maternity'">
+                                                <span *ngIf=" gender!='female'"> Not Eligible
+                                                </span>
+                                                <span *ngIf=" gender=='female'">
+                                                    {{leave_each.max}} {{ read.SorP(leave_each.max,'leave') }}
+                                                </span>
+                                            </div>
+                                            <div *ngIf="leave_each.slug!='paternity' && leave_each.slug!='maternity' ">
+                                                {{leave_each.max}} {{ read.SorP(leave_each.max,'leave') }}
+                                            </div>
+
+
+
+                                        </td>
+                                        <td>
+                                            <div *ngIf="leave_each.slug=='paternity'">
+                                                <span *ngIf=" gender!='male'"> Not Eligible
+                                                </span>
+                                                <span *ngIf=" gender=='male'">
+                                                    {{leave_each.used}} {{ read.SorP(leave_each.used,'leave') }}
+                                                </span>
+                                            </div>
+                                            <div *ngIf="leave_each.slug=='maternity'">
+                                                <span *ngIf=" gender!='female'"> Not Eligible
+                                                </span>
+                                                <span *ngIf=" gender=='female'"> {{leave_each.used}} {{
+                                                    read.SorP(leave_each.used,'leave') }}
+                                                </span>
+                                            </div>
+                                            <div *ngIf="leave_each.slug!='paternity' && leave_each.slug!='maternity' ">
+                                                {{leave_each.used}}
+                                                {{ read.SorP(leave_each.used,'leave') }}
+                                            </div>
+                                        </td>
+                                        <td>
+
+                                            <div *ngIf="leave_each.slug=='paternity'">
+                                                <span *ngIf=" gender!='male'"> Not Eligible
+                                                </span>
+                                                <span *ngIf=" gender=='male'">
+                                                    {{leave_each.balance}} {{ read.SorP(leave_each.balance,'leave') }}
+                                                </span>
+                                            </div>
+                                            <div *ngIf="leave_each.slug=='maternity'">
+                                                <span *ngIf=" gender!='female'"> Not Eligible
+                                                </span>
+                                                <span *ngIf=" gender=='female'"> {{leave_each.balance}} {{
+                                                    read.SorP(leave_each.balance,'leave') }}
+                                                </span>
+                                            </div>
+                                            <div *ngIf="leave_each.slug!='paternity' && leave_each.slug!='maternity' ">
+                                                {{leave_each.balance}}
+                                                {{ read.SorP(leave_each.balance,'leave') }}
+                                            </div>
+
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+
+                        <div class="mb-4" *ngIf="current_tab=='attendance'">
+                            <h5 class="fw-bolder text-primary mb-2 mt-3">
+                                Attendance
+                            </h5>
+
+                            <table class="table table-small table-bordered">
+                                <thead>
+                                    <th>Date</th>
+                                    <th>In Time</th>
+                                    <th>Out Time</th>
+                                    <th >Branch</th>
+                                    <!-- <th>Work Hours</th> -->
+                                    <!-- <th>Work</th> -->
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let punch of attendance">
+                                        <td> {{ read.getFormattedDateOnly(punch.dated) }} </td>
+                                        <td> {{ read.getTime(punch.first_punch) }}</td>
+                                        <td> {{ read.getTime(punch.last_punch) }}</td>
+                                        <!-- <td *ngIf="punch.is_late=='late'" class="bg-error text-white"> Late </td> -->
+                                        <!-- <td *ngIf="punch.is_late=='ontime'" class="bg-success text-white"> On time </td> -->
+                                        
+                                        <td>{{punch.branch}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+
+
+                        <div *ngIf="current_tab=='bank'">
+                            <div class="mt-2 mb-1 d-flex">
+                                <h5 class="fw-bolder text-primary mb-2 mt-3">
+                                    Bank Details
+                                </h5>
+                                <span class="filler"></span>
+                                <button class="btn btn-sm btn-primary " (click)="newBank('add','',{})">
+                                    <i class="feather icon-plus"></i> Add
+                                    Account </button>
+                            </div>
+
+                            <table class="table border table-small mb-0 width-100p">
+                                <thead>
+                                    <tr>
+                                        <th> Beneficiary name </th>
+                                        <th> Account Number </th>
+                                        <th> Bank Name </th>
+                                        <th> Account Type </th>
+                                        <th> Branch </th>
+                                        <th> SWIFT </th>
+                                        <th> </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let bank_account of banks">
+                                        <td (click)="newBank('edit',bank_account.id,bank_account)"
+                                            class="text-uppercase">
+                                            {{bank_account.account_name }} </td>
+                                        <td (click)="newBank('edit',bank_account.id,bank_account)">{{
+                                            bank_account.account_number}}</td>
+                                        <td (click)="newBank('edit',bank_account.id,bank_account)">{{
+                                            bank_account.account_type }} </td>
+                                        <td (click)="newBank('edit',bank_account.id,bank_account)">
+                                            {{bank_account.bank_name }} </td>
+                                        <td (click)="newBank('edit',bank_account.id,bank_account)">
+                                            {{bank_account.branch_name }} </td>
+                                        <td (click)="newBank('edit',bank_account.id,bank_account)">
+                                            {{bank_account.iban_number }} </td>
+                                        <td class="text-right">
+                                            <button
+                                                [swal]="{ title: 'Delete Bank Account', text: 'Are you sure , you want to delete bank account', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                (confirm)="updateAny({id:bank_account.id,mode:'delete_bank_account'})"
+                                                class="btn btn-xs btn-danger"><i class="feather icon-trash"></i>
+                                                Delete </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div>
+                                <div *ngIf="banks.length==0" class="p-5 text-center bg-light">
+                                    <p>No bank account linked</p>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+
+                        <div *ngIf="current_tab=='docs'" class="py-3">
+                            <app-attachlist view_type="grid" [id]="user_account_data.id" doc_for="internal_user"
+                                (changer)="checkOutcoming($event)">
+                            </app-attachlist>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu [style.left]="contextmenuX"
+            [style.top]="contextmenuY">
+
+            <button class="context-menu-item">
+                <i class="feather icon-edit mx-2"></i> Edit Customer
+            </button>
+
+            <button class="context-menu-item">
+                <i class="feather icon-eye mx-2"></i> View More Details
+            </button>
+
+        </div>
+
+
+
+        <ng-template #smModal let-modal>
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel"> Reset Password </h5>
+                <button type="button" class="btn-close" (click)="modal.close('by: close icon')"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+                <div class="row" *ngIf="!if_verified">
+                    <div class="col-md-7">
+                        <label for="current_password" class="col-form-label mb-1"> Current password
+                        </label>
+                        <input type="password" class="form-control mb-2" #current_password
+                            placeholder="enter your current password.." id="current_password">
+                        <button class="btn btn-sm btn-danger" (click)="checkCurrentPassword(current_password.value)">
+                            Verify Password</button>
+                    </div>
+                </div>
+                <div class=" row" *ngIf="if_verified">
+                    <div class="col-7 pt-4 pb-3">
+                        <p class="text-success"> <i class="mdi mdi-check"></i> Password Verified </p>
+                    </div>
+                    <div class="col-md-7">
+                        <label for="new_password" class="col-form-label mb-1"> New password
+                        </label>
+                        <input type="password" #newpass (keyup)="setNewPass($event)" class="form-control"
+                            id="new_password">
+                    </div>
+                    <div class="col-md-7">
+                        <label for="confirm_password" class="col-form-label mb-1"> Confirm password
+                        </label>
+                        <input type="password" (keyup)="setConfirmPass($event)" class="form-control"
+                            id="confirm_password">
+                        <span class="mt-1 text-primary text-sm" *ngIf="good_to_go"> <i class="mdi mdi-check"></i>
+                            Password match </span>
+                        <span class="mt-1 text-danger text-sm" *ngIf="!good_to_go && newpass.value.length>3 ">
+                            Password
+                            does
+                            not match </span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer" *ngIf="if_verified">
+                <button type="button" class="btn btn-secondary" (click)="modal.close('by: close button')">Close</button>
+                <button type="button" class="btn btn-primary" [disabled]="!good_to_go"
+                    (click)="modal.close('save')">Save
+                    changes</button>
+            </div>
+        </ng-template>
+
+
+
+
+
+    </div>
+</div>

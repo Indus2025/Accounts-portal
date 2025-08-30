@@ -1,0 +1,82 @@
+<div class="sharing">
+
+    <div class="d-flex">
+        <h5 class="mb-2"> Internal Sharing </h5>
+        <span class="filler"></span>
+        <div class="d-none sharing-agentsa">
+            <ul>
+                <span *ngFor="let agent_share_item of internal_share_list">
+                    <!-- <img src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{agent_share_item.dp}}"
+                        *ngIf="agent_share_item.dp">
+                    <img src="assets/male2.png" *ngIf="!agent_share_item.dp"> -->
+                    <p> {{ agent_share_item.user_name | slice:0:20 }} </p>
+                </span>
+            </ul>
+        </div>
+    </div>
+
+    <table class="table table-small table-dark mb-0">
+        <thead>
+            <tr>
+                <th>Internal Agent</th>
+                <th *ngIf="internal_share_list.length>1">Agent Sharing </th>
+                <th>Agent Commission</th>
+                <th>Incentive</th>
+                <th>Agent Total</th>
+                <th>Indus Percentage</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container *ngFor="let internal_item of internal_share_list">
+                <tr>
+                    <td (click)="addInternalShare()">{{internal_item.user_name }} </td>
+                    <td *ngIf="internal_share_list.length>1" (click)="addInternalShare()">({{
+                        internal_item.percentage_A_A
+                        }}%)
+                        AED{{
+                        internal_item.amount_A | number }}</td>
+                    <td (click)="addInternalShare()">
+                        ({{ internal_item.agent_commission
+                        }}%)
+                        AED {{
+                        internal_item.agent_commission_amount | number }}
+                    </td>
+                    <td (click)="addInternalShare()">
+                        ({{ internal_item.incentive?internal_item.incentive:0 | number }}%)
+                        AED {{internal_item.incentive_amount}}
+                    </td>
+                    <td (click)="addInternalShare()">
+                        ({{ internal_item.percentage_A_I
+                        }}%)
+                        AED {{
+                        internal_item.final_agent_amount | number }}
+                    </td>
+                    <td (click)="addInternalShare()">
+
+                        ({{ 100 -
+                        internal_item.percentage_A_I
+                        }}%)
+                        AED {{
+                        internal_item.amount_I | number }} </td>
+                    <td class="text-right">
+                        <button class="btn btn-primary btn-icon btn-xs" (click)="openVoucher(internal_item)">
+                            <i class="mdi mdi-loupe"></i></button>
+                    </td>
+                </tr>
+                <tr *ngIf="internal_item.comment!=''">
+                    <td colspan="6">
+                        <b><i class="mdi mdi-comment"></i> Note : </b> {{ internal_item.comment }}
+                    </td>
+                </tr>
+            </ng-container>
+
+        </tbody>
+    </table>
+    <div class="p-3 text-center text-muted bg-white" *ngIf="internal_share_list.length==0">
+        <p>Internal sharing
+            is not updated</p>
+        <button class="mt-3 btn btn-sm btn-outline-dark" (click)="addInternalShare()" type="button">
+            Add Internal Sharing<i class="feather icon-plus"></i> </button>
+    </div>
+</div>

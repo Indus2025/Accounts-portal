@@ -1,0 +1,14 @@
+[21-Jun-2024 07:07:33 UTC] PHP Fatal error:  Class 'Swift_Mime_SimpleMimeEntity' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/Attachment.php on line 16
+[21-Jun-2024 07:07:39 UTC] PHP Fatal error:  Interface 'Swift_Encoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/ContentEncoder.php on line 16
+[21-Jun-2024 07:07:41 UTC] PHP Fatal error:  Class 'Swift_Mime_Attachment' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/EmbeddedFile.php on line 16
+[21-Jun-2024 07:07:51 UTC] PHP Fatal error:  Interface 'Swift_Encoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/HeaderEncoder.php on line 16
+[21-Jun-2024 07:07:53 UTC] PHP Fatal error:  Interface 'Swift_Mime_CharsetObserver' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/HeaderFactory.php on line 16
+[21-Jun-2024 07:07:55 UTC] PHP Fatal error:  Interface 'Swift_Mime_CharsetObserver' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/HeaderSet.php on line 16
+[21-Jun-2024 07:07:59 UTC] PHP Fatal error:  Interface 'Swift_Mime_MimeEntity' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/Message.php on line 16
+[21-Jun-2024 07:08:01 UTC] PHP Fatal error:  Interface 'Swift_Mime_CharsetObserver' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/MimeEntity.php on line 16
+[21-Jun-2024 07:08:03 UTC] PHP Fatal error:  Class 'Swift_Mime_SimpleMimeEntity' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/MimePart.php on line 16
+[21-Jun-2024 07:08:05 UTC] PHP Fatal error:  Interface 'Swift_Mime_Header' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/ParameterizedHeader.php on line 16
+[21-Jun-2024 07:08:07 UTC] PHP Fatal error:  Interface 'Swift_Mime_HeaderFactory' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/SimpleHeaderFactory.php on line 16
+[21-Jun-2024 07:08:09 UTC] PHP Fatal error:  Interface 'Swift_Mime_HeaderSet' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/SimpleHeaderSet.php on line 16
+[21-Jun-2024 07:08:11 UTC] PHP Fatal error:  Class 'Swift_Mime_MimePart' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/SimpleMessage.php on line 16
+[21-Jun-2024 07:08:13 UTC] PHP Fatal error:  Interface 'Swift_Mime_MimeEntity' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Mime/SimpleMimeEntity.php on line 16

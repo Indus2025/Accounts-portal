@@ -1,0 +1,3 @@
+[21-Jun-2024 07:06:14 UTC] PHP Fatal error:  Interface 'Swift_Encoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Encoder/Base64Encoder.php on line 16
+[21-Jun-2024 07:06:15 UTC] PHP Fatal error:  Interface 'Swift_Encoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Encoder/QpEncoder.php on line 18
+[21-Jun-2024 07:06:17 UTC] PHP Fatal error:  Interface 'Swift_Encoder' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Encoder/Rfc2231Encoder.php on line 16

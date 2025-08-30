@@ -1,0 +1,1166 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white" mat-dialog-header>
+                <i class="mdi mdi-user"></i> {{ agent_details.fullname }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="px-3 mat-dialog-content">
+
+
+
+        <div class="p-4" *ngIf="!loader">
+
+
+
+            <div class="mb-2 border p-2 d-flex br-min shadow-sm">
+                <div class="d-flex v-center">
+                    <ng-container *ngIf="agent_details.dp">
+                        <img width="110" class="br-min"
+                            src="{{readService.getURLs().base_url }}uploads_public/dp/thumb/{{agent_details.dp}}">
+                    </ng-container>
+                    <ng-container *ngIf="!agent_details.dp">
+                        <img width="110" src="assets/female.jpg" *ngIf="agent_details.gender=='female'">
+                        <img width="110" src="assets/male.jpg" *ngIf="agent_details.gender=='male'">
+                        <img width="110" src="assets/uni.png"
+                            *ngIf="!agent_details.gender || agent_details.gender ==''">
+                    </ng-container>
+                    <span class="gap me-4"></span>
+                    <div (click)="openAgent()">
+                        <h4 class="fw-semibold">{{ agent_details.fullname | strictCapitalize
+                            }}</h4>
+                        <p class="text-primary pointer d-block">{{agent_details.job | strictCapitalize
+                            }} - {{ agent_details.branch }} Branch</p>
+                        <p class="text-muted" *ngIf="agent_details.join_date">Joined: {{
+                            read.getFormattedDateOnly(agent_details.join_date) }}</p>
+                    </div>
+
+
+
+                    <span class="gap me-5"></span>
+                    <div>
+                        <button type="button" [class.btn-secondary]="current_tab=='report'"
+                            (click)="current_tab='report'" class="btn no-radius btn-outline-decondary me-1">
+                            Report</button>
+                        <button [class.btn-secondary]="current_tab=='wallet'" (click)="current_tab='wallet'"
+                            type="button" class="btn no-radius btn-outline-decondary me-1">
+                            Wallet</button>
+
+                        <button (click)="transactb()" [class.btn-secondary]="current_tab=='deals'" type="button"
+                            class="btn no-radius btn-outline-decondary">
+                            Transactions</button>
+                    </div>
+
+
+                </div>
+
+
+                <span class="filler"></span>
+                <div class="d-flex flex-wrap gap-1 justify-content-md-start justify-content-center">
+
+                    <div ngbDropdown>
+                        <button id="dropdownBasicFin2" ngbDropdownToggle type="button" class="btn btn-text"> Commission
+                            Status <i class="feather icon-chevron-down"></i>
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasicFin2">
+                            <button ngbDropdownItem (click)="changeCommRec('SR')"> Received </button>
+                            <button ngbDropdownItem (click)="changeCommRec('SNR')"> Submitted & Not
+                                Received
+                            </button>
+                            <button ngbDropdownItem (click)="changeCommRec('NS')"> Not Submitted
+                            </button>
+                            <button ngbDropdownItem (click)="changeCommRec(null)"> All </button>
+                        </div>
+                    </div>
+
+                    <div ngbDropdown>
+                        <button id="dropdownBasicFin" ngbDropdownToggle type="button" class=" btn btn-text">
+                            Financial
+                            Year / <span class="text-primary">{{ financial_year }}</span>
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+                            <button (click)="changeFY(fy_item)" ngbDropdownItem
+                                *ngFor="let fy_item of generalService.fyList()">{{fy_item}}</button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+
+
+
+            <div [class.d-none]="current_tab!='wallet'">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="portfolio-card mb-4 text-center">
+                            <div class="d-flex">
+                                {{ financial_year }} FINANCIAL YEAR
+                                <span class="filler"></span>
+                                <i class="mdi icon-mini-large mdi-qrcode"></i>
+                            </div>
+                            <h2 class="mb-0"> <img src="assets/dirham-w.png" width="50"> {{ report_data.main_agent_comm
+                                |
+                                number:'1.0-0'
+                                }}</h2>
+                            <div class="typepay">Sales Wallet</div>
+                            <div class="d-flex justify-content-between mt-4 small">
+                                <span> Overall Outstandings </span>
+                                <span class="text-end text-white fw-bold"> AED {{overall_outstanding | number:'1.0-0'
+                                    }}
+                                </span>
+                            </div>
+                        </div>
+
+
+
+
+
+                        <div class="wallet-card ">
+                            <div class="d-flex v-center">
+                                <i class="transaction-icon feather icon-arrow-right-circle"></i>
+                                <h5 class="ms-1">Number of Deals</h5>
+                                <span class="filler"></span>
+
+                                <div class="wallet-amount">
+                                    {{report_data.total_deals}}
+                                    {{read.SorP(report_data.total_deals,'Deal')}}
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="wallet-card ">
+                            <div class="d-flex v-center">
+                                <i class="transaction-icon feather icon-arrow-right-circle"></i>
+                                <h5 class="ms-1">Agent Gross Commission</h5>
+                                <span class="filler"></span>
+
+                                <div class="wallet-amount">
+                                    AED {{report_data.main_agent_gross |
+                                    number:'1.0-0'
+                                    }}
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="wallet-card ">
+                            <div class="d-flex v-center">
+                                <i class="transaction-icon feather icon-arrow-right-circle"></i>
+                                <h5 class="ms-1">Agent Share </h5>
+                                <span class="filler"></span>
+
+                                <div class="wallet-amount"> AED {{ report_data.main_agent_comm |
+                                    number:'1.0-0'
+                                    }}</div>
+
+                            </div>
+                        </div>
+                        <div class="wallet-card">
+                            <div class="d-flex v-center">
+                                <i class="transaction-icon feather icon-arrow-right-circle"></i>
+                                <h5 class="ms-1">Net to Indus</h5>
+                                <span class="filler"></span>
+                                <div class="wallet-amount">AED {{ report_data.net_indus | number:'1.0-0'
+                                    }}</div>
+
+                            </div>
+                        </div>
+
+
+                        <div>
+                            <div class="text-muted text-center my-3 small pointer" (click)="current_tab='centralized'">
+                                🔐 Commission Structure</div>
+
+                            <div class="d-flex justify-content-between mb-3">
+                                <button type="button" (click)="downloadPDF()"
+                                    class="btn blue-gradient text-white w-50 me-2"><i class="feather icon-download"></i>
+                                    Export</button>
+                                <button type="button" (confirm)="sendAgent()"
+                                    [swal]="{ title: 'Send to Agent', text: 'Are you Sure you want to send this report to agent', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                    class="btn btn-outline-dark w-50"><i class="feather icon-send"></i>
+                                    Send</button>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div>
+
+
+                            <div class="d-flex p-2 pointer br-min-top-right br-min-top-left bg-secondary"
+                                (click)="jv_breakdown=!jv_breakdown">
+                                <h5 class="user-select-none"> Journal vouchers </h5>
+                                <span class="filler"></span>
+                                <h5> AED {{ jv_total | number:'1.0-0' }}</h5>
+                            </div>
+
+                            <div *ngIf="jv_breakdown" class="py-4">
+                                <fieldset>
+                                    <legend>
+                                        <div class="text-right">
+                                            <button class="eq-btn btn mt-2 btn-sm btn-outline-secondary" type="button"
+                                                (click)="postIncome({})"> <i class="feather icon-plus"></i> Add J.V
+                                            </button>
+                                        </div>
+                                    </legend>
+                                    <div class="mt-4">
+                                        <p *ngIf="jv_list.length==0" class="text-muted">No J.V
+                                            Found</p>
+                                        <table class="mt-1 table table-small table-borderless align-middle mb-0">
+                                            <tbody>
+                                                <tr *ngFor="let jv of jv_list">
+                                                    <td class="text-capitalize">
+                                                        <b>{{
+                                                            jv.purpose }}</b> <small
+                                                            class="text-muted d-block">{{jv.comment}}</small>
+                                                    </td>
+                                                    <td width="200" class="text-muted">
+                                                        {{read.getFormattedDateOnly(jv.dated)
+                                                        }}</td>
+                                                    <td class="text-danger text-right fw-bolder" width="150"> AED {{
+                                                        jv.amount
+                                                        |
+                                                        number:'1.0-0' }} </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+
+                            <div class="d-flex p-2 pointer mt-min bg-secondary"
+                                (click)="income_breakdown=!income_breakdown">
+                                <h5 class="user-select-none"> Total Reciept & Adjustments </h5>
+                                <span class="filler"></span>
+                                <h5> AED {{ income_total | number:'1.0-0' }}</h5>
+                            </div>
+
+                            <div class="py-4" *ngIf="income_breakdown">
+
+                                <fieldset>
+                                    <legend>
+                                        <div class="text-right">
+                                            <button class="btn mt-2 btn-sm eq-btn btn-outline-secondary" type="button"
+                                                (click)="postIncome({})"> <i class="feather icon-plus"></i> Add Reciept
+                                            </button>
+                                        </div>
+                                    </legend>
+                                    <div class="pt-4">
+                                        <p *ngIf="income_list.length==0" class="text-muted">No Reciept & Adjustments
+                                            Found</p>
+                                        <table class="table table-small table-borderless align-middle mb-0">
+
+                                            <tbody>
+                                                <tr *ngFor="let income of income_list"
+                                                    (click)="openTrans(income,'reciept')">
+                                                    <td class="text-capitalize">
+                                                        <b>{{
+                                                            income.purpose }}</b> <small
+                                                            class="text-muted d-block">{{income.comment}}</small>
+                                                    </td>
+                                                    <td width="200" class="text-muted">{{
+                                                        read.getFormattedDateOnly(income.dated)
+                                                        }}</td>
+                                                    <td class="text-danger text-right fw-bolder" width="150"> AED {{
+                                                        income.amount
+                                                        |
+                                                        number:'1.0-0' }} </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+
+                            <div class="d-flex p-2 pointer bg-secondary mt-min"
+                                (click)="expense_breakdown=!expense_breakdown">
+                                <h5 class="user-select-none"> Total Payments & Adjustments </h5>
+                                <span class="filler"></span>
+                                <h5> AED {{ total_expense | number:'1.0-0' }}</h5>
+                            </div>
+                            <div *ngIf="expense_breakdown" class="py-4">
+                                <fieldset>
+                                    <legend>
+                                        <div class="text-right">
+                                            <button class="btn mt-2 eq-btn btn-sm btn-outline-secondary" type="button"
+                                                (click)="postExpense({})"> <i class="feather icon-plus"></i> Add Payment
+                                            </button>
+                                        </div>
+                                    </legend>
+                                    <div class="mt-4">
+                                        <p *ngIf="expenses.length==0" class="text-muted">No Payments & Adjustments Found
+                                        </p>
+                                        <table class=" table table-small table-borderless align-middle mb-0">
+
+                                            <tbody>
+                                                <tr *ngFor="let expense of expenses">
+                                                    <td class="text-capitalize">
+                                                        <b>{{
+                                                            expense.purpose }}</b> <small
+                                                            class="text-muted d-block">{{expense.comment}}</small>
+                                                    </td>
+                                                    <td width="200" class="text-muted">{{
+                                                        read.getFormattedDateOnly(expense.dated)
+                                                        }}</td>
+                                                    <td class="text-danger text-right fw-bolder" width="150"> AED {{
+                                                        expense.amount
+                                                        |
+                                                        number:'1.0-0' }} </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+
+
+                            <div>
+                                <table class="table table-overview table-borderless">
+                                    <tbody>
+                                        <!-- <tr>
+                                            <th colspan="2">Outstanding </th>
+                                            <td> AED {{ outstanding | number:'1.0-0' }} </td>
+                                        </tr> -->
+                                        <tr>
+                                            <th colspan="2"> Outstanding </th>
+                                            <td> AED {{ outstanding_latest | number:'1.0-0' }} </td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="2">Opening Balance </th>
+                                            <td> AED {{ opening_balance | number:'1.0-0' }} </td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <th colspan="2"> Overall Outstanding </th>
+                                            <td class="text-secondary">
+                                                <h4> AED {{ overall_outstanding | number:'1.0-0'
+                                                    }}</h4>
+                                            </td>
+                                        </tr> -->
+                                        <tr>
+                                            <th colspan="2"> Overall Outstanding
+                                            </th>
+                                            <td>
+                                                <h4 class="text-secondary"> AED {{ overall_balance |
+                                                    number:'1.0-0'
+                                                    }}</h4>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+
+
+
+                        </div>
+                    </div>
+
+
+
+                </div>
+
+
+            </div>
+
+            <div [class.d-none]="current_tab != 'deals'" *ngIf="show_deals">
+                <div class="px-3 py-2">
+                    <app-transactions [agentId]="userID"></app-transactions>
+                </div>
+            </div>
+
+            <div [class.d-none]="current_tab!='centralized'">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="py-3">
+                            <div *ngIf="financial_year>2023">
+                                <div class="pt-1">
+                                    <h4 class="mb-3 text-cvv"> Centralized Commission </h4>
+                                </div>
+                                <div class="bg-white">
+                                    <table class="table table-borderless table-overview">
+                                        <tbody>
+                                            <tr>
+                                                <th>Agent Gross Commission</th>
+                                                <td> AED {{ report_data.main_agent_gross | number : '1.0-0' }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Months Worked</th>
+                                                <td> {{ report_data.months }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Avg Gross Commission </th>
+                                                <td class="text-right">
+                                                    AED {{average_gross | number : '1.0-0' }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th class="lh-1">
+                                                    Incentive Eligibility in Avg
+                                                    <span class="text-muted text-xs d-block">Quarterly Basis
+                                                    </span>
+                                                </th>
+                                                <td class="text-right">
+                                                    <span *ngIf="report_data.main_agent_gross>0"> AED
+                                                        {{report_data.main_agent_gross/quarterly_fraction
+                                                        | number :
+                                                        '1.0-0' }}</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Category of Agent Benefit </th>
+                                                <td class="text-capitalize">
+                                                    <span *ngIf="agent_details.pay_type!=''">
+                                                        {{ agent_details.pay_type }} Allowance
+                                                    </span>
+                                                    <span class="text-muted" *ngIf="agent_details.pay_type==''">
+                                                        NO DATA
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            <ng-container *ngIf="agent_details.pay_type=='fixed'">
+                                                <tr>
+                                                    <th> Fixed Monthly Allowance </th>
+                                                    <td class="text-capitalize"> AED {{ agent_details.salary }}
+                                                    </td>
+                                                </tr>
+                                                <ng-container *ngIf="agent_details.salary>0">
+                                                    <tr>
+                                                        <th> Monthly Fixed Allowance Target </th>
+                                                        <td class="text-capitalize"> AED
+                                                            {{agent_details.salary*multiply_factor | number }}
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <th> Accumulated Fixed Allowance Target
+                                                        </th>
+                                                        <td class="text-capitalize ">
+                                                            AED {{ accumulated_target | number }}
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <th> Achieved Target ({{
+                                                            read.findPercentage2(report_data.main_agent_gross,accumulated_target)
+                                                            | number
+                                                            }}%)
+                                                        </th>
+                                                        <td class="text-capitalize ">
+                                                            AED {{achieved_target | number }}
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <th class="lh-1"> Eligible Amount
+                                                            <br>
+                                                            <span class="text-xs text-muted">
+                                                                of Commission & Incentive
+                                                            </span>
+                                                        </th>
+                                                        <td class="text-capitalize text-primary ">
+                                                            AED {{remaining_amount | number }}
+                                                        </td>
+                                                    </tr>
+                                                </ng-container>
+                                            </ng-container>
+                                        </tbody>
+                                    </table>
+
+                                    <ng-container *ngIf="budget_category?.commission">
+
+                                        <table class="table table-overview">
+                                            <tbody>
+                                                <tr>
+                                                    <th> Avg Gross Commission </th>
+                                                    <td colspan="3" class="text-right">
+                                                        AED {{average_gross | number : '1.0-0' }}
+                                                    </td>
+                                                </tr>
+                                                <tr class="pointer blue-gradient1 text-white"
+                                                    (click)="show_package=!show_package">
+                                                    <th>Commission Structure
+                                                        Name <i class="feather icon-chevron-down "></i>
+                                                    <th>
+                                                    <td colspan="2" class="text-right">{{budget_category.title}}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <table *ngIf="show_package"
+                                            class="table table-dark table-small table-borderless">
+                                            <thead>
+                                                <tr>
+                                                    <th>From </th>
+                                                    <th>To </th>
+                                                    <th>Commission</th>
+                                                    <th>Incentive</th>
+                                                    <th>Profit</th>
+                                                    <th>Expense</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>{{ budget_category.com_from
+                                                        |number}}
+                                                    </td>
+                                                    <td>{{ budget_category.com_to |number}}
+                                                    </td>
+                                                    <td>{{ budget_category.commission }}%
+                                                    </td>
+                                                    <td>{{ budget_category.incentive }}%
+                                                    </td>
+                                                    <td>{{ budget_category.profit_margin }}%
+                                                    </td>
+                                                    <td>{{ budget_category.expense_margin
+                                                        }}%
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </ng-container>
+                                </div>
+                                <ng-container *ngIf="budget_category?.commission">
+                                    <div class="py-2 mt-2">
+                                        <h5> Commission Structure Calculation ({{
+                                            budget_category.title }})
+                                        </h5>
+                                    </div>
+                                    <div class="bg-white">
+                                        <table class="table table-borderless table-overview">
+                                            <tbody>
+                                                <tr>
+                                                    <th>Commission</th>
+                                                    <td class="text-right">{{ budget_category.commission }}%
+                                                    </td>
+                                                    <td class="text-right"> AED {{
+                                                        read.decodePercentage(budget_category.commission,remaining_amount)
+                                                        |
+                                                        number
+                                                        }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Incentive</th>
+                                                    <td class="text-right">{{ budget_category.incentive }}%</td>
+                                                    <td class="text-right"> AED {{
+                                                        read.decodePercentage(budget_category.incentive,remaining_amount)
+                                                        | number
+                                                        }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="lh-1">Total <br> <span
+                                                            class="text-xs text-muted">Commission
+                                                            & Incentive
+                                                        </span> </th>
+                                                    <td class="text-right"> {{ total_benefit}}% </td>
+                                                    <td class="text-right"> AED {{
+                                                        read.decodePercentage(total_benefit,remaining_amount) |
+                                                        number
+                                                        }}
+                                                    </td>
+                                                </tr>
+
+                                                <tr>
+                                                    <th colspan="2">Total Fixed Allowance </th>
+                                                    <td class="text-right"> AED {{
+                                                        total_fixed_allowance |
+                                                        number
+                                                        }}
+                                                    </td>
+                                                </tr>
+
+                                                <tr>
+                                                    <th class="lh-1">Total Agent Benefit <br> <span
+                                                            class="text-xs text-muted">Fixed Allowance +
+                                                            Commission
+                                                            + Incentive
+                                                        </span> </th>
+                                                    <td class="text-right"> {{
+                                                        read.findPercentage(total_agent_benefit,report_data.main_agent_gross)
+                                                        | number:'1.0-0' }}% </td>
+                                                    <td class="text-right"> AED {{
+                                                        total_agent_benefit | number
+                                                        }}
+                                                    </td>
+                                                </tr>
+
+                                                <tr>
+                                                    <th>Total Indus Benefit</th>
+                                                    <td class="text-right"> {{
+                                                        read.findPercentage(total_indus_benefit,report_data.main_agent_gross)
+                                                        | number :
+                                                        '1.0-0' }}% </td>
+                                                    <td class="text-right"> AED {{
+                                                        total_indus_benefit | number
+                                                        }}
+                                                    </td>
+                                                </tr>
+
+                                                <tr>
+                                                    <th>Profit Margin </th>
+                                                    <td class="text-right">
+                                                        {{
+                                                        read.findPercentage(profit_margin,report_data.main_agent_gross)
+                                                        | number : '1.0-0' }}%
+                                                    </td>
+                                                    <td class="text-right"> AED
+                                                        {{profit_margin | number }}
+
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Expense Margin </th>
+                                                    <td class="text-right">
+                                                        {{read.findPercentage(expense_margin,report_data.main_agent_gross)
+                                                        | number : '1.0-0' }}%
+                                                    </td>
+                                                    <td class="text-right"> AED {{
+                                                        expense_margin
+                                                        | number
+                                                        }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Individual Operational Budget </th>
+                                                    <td class="text-right">
+                                                        {{read.findPercentage(individual_operational_budget,report_data.main_agent_gross)
+                                                        | number : '1.0-0' }}%
+                                                    </td>
+                                                    <td class="text-right"> AED {{
+                                                        individual_operational_budget
+                                                        | number
+                                                        }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Total Agent Benefit </th>
+                                                    <td class="text-right">
+                                                        {{read.findPercentage(total_agent_benefit,individual_operational_budget)
+                                                        | number : '1.0-0' }}%
+                                                    </td>
+                                                    <td class="text-right">
+                                                        AED {{
+                                                        total_agent_benefit
+                                                        | number : '1.0-0'
+                                                        }}
+                                                    </td>
+                                                </tr>
+                                                <tr class="blue-gradient1 text-white">
+                                                    <th class="lh-1" colspan="2"> Amount to Budget <br>
+                                                        <span class="text-muted text-xs">
+                                                            Individual operational budget - Total agent benefit
+                                                        </span>
+                                                    </th>
+                                                    <td class="text-right">
+                                                        AED {{
+                                                        budget_spply
+                                                        | number : '1.0-0'
+                                                        }}
+                                                    </td>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </ng-container>
+
+                            </div>
+
+
+
+                            <div class="" *ngIf="financial_year>2023">
+                                <ng-container *ngIf="agent_details.pay_type!='' && budget_spply>0 ">
+                                    <div class=" mb-3 pt-1 d-flex">
+                                        <h4 class="text-cvv"> Budget Allocation </h4>
+                                        <span class="filler"></span>
+                                        <h5> AED {{ budget_spply | number : '1.0-0' }}</h5>
+                                    </div>
+
+                                    <ng-container *ngIf="budget_spply>0">
+                                        <div class="bg-white">
+                                            <table class="table table-overview table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <th> <i class="mdi mdi-bullhorn"></i> Marketing Budget
+                                                        </th>
+                                                        <th width="150">
+                                                            <p class="mb-0">
+                                                                <ngb-progressbar [type]="generalService.checkScore(20)"
+                                                                    [value]="20" [showValue]="true"></ngb-progressbar>
+                                                            </p>
+                                                        </th>
+                                                        <td class="text-right"> AED {{ budget_spply*(20/100) |
+                                                            number :
+                                                            '1.0-0'
+                                                            }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th> <i class="mdi mdi-book-open "></i> Operational
+                                                            Budget
+                                                        </th>
+                                                        <th width="150">
+                                                            <p class="mb-0">
+                                                                <ngb-progressbar [type]="generalService.checkScore(35)"
+                                                                    [value]="35" [showValue]="true"></ngb-progressbar>
+                                                            </p>
+                                                        </th>
+                                                        <td class="text-right"> AED {{ budget_spply*(35/100) |
+                                                            number :
+                                                            '1.0-0'
+                                                            }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th> <i class="mdi mdi-briefcase-check"></i> Other
+                                                            Provision
+                                                        </th>
+                                                        <th width="150">
+                                                            <p class="mb-0">
+                                                                <ngb-progressbar [type]="generalService.checkScore(15)"
+                                                                    [value]="15" [showValue]="true"></ngb-progressbar>
+                                                            </p>
+                                                        </th>
+                                                        <td class="text-right"> AED {{ budget_spply*(15/100) |
+                                                            number :
+                                                            '1.0-0'
+                                                            }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th> <i class="mdi mdi-account-switch"></i> Team Head
+                                                            Benefit
+                                                        </th>
+                                                        <th width="150">
+                                                            <p class="mb-0">
+                                                                <ngb-progressbar [type]="generalService.checkScore(30)"
+                                                                    [value]="30" [showValue]="true"></ngb-progressbar>
+                                                            </p>
+                                                        </th>
+                                                        <td class="text-right"> AED {{ budget_spply*(30/100) |
+                                                            number :
+                                                            '1.0-0'
+                                                            }} </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </ng-container>
+                                </ng-container>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div [class.d-none]="current_tab!='report'">
+                <div class="p-2 shadow br-min">
+                    <div class="row">
+
+                        <div class="col-7">
+                            <div class="bg-white p-0 overall-transaction">
+                                <table class="table table-borderless table-banking table-small">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Sharing % of <span class="text-xs d-block">Total
+                                                    Commission</span>
+                                            </th>
+                                            <th>Sharing % of <span class="text-xs d-block"> Gross
+                                                    Commission</span>
+                                            </th>
+                                            <th>% of Commission <span class="text-xs d-block">Based
+                                                    on
+                                                    Deal
+                                                    Value</span> </th>
+                                            <th>Amount <span class="text-xs d-block">( In
+                                                    AED)</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th> Number of Deals ({{report_data.total_deals | number
+                                                }}
+                                                {{read.SorP(report_data.total_deals,'Deal')}} )
+                                            </th>
+                                            <td class="fw-bolder" colspan="2"> </td>
+                                            <td> </td>
+                                            <td class="fw-bolder"> {{report_data.total_value |
+                                                number :
+                                                '1.0-0'
+                                                }} </td>
+                                        </tr>
+                                        <tr>
+                                            <th> Total Commission </th>
+                                            <td> 100% </td>
+                                            <td> </td>
+                                            <td> {{
+                                                read.findPercentage(report_data.total_commission,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder"> {{report_data.total_commission |
+                                                number:'1.0-0' }} </td>
+                                        </tr>
+                                        <tr>
+                                            <th> External Share </th>
+                                            <td> {{
+                                                read.findPercentage(report_data.total_external,report_data.total_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td></td>
+                                            <td> {{
+                                                read.findPercentage(report_data.total_external,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder"> {{ report_data.total_external |
+                                                number:'1.0-0' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th> Gross Commission </th>
+                                            <td> {{
+                                                read.findPercentage(report_data.gross_commission,report_data.total_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td>100%</td>
+                                            <td> {{
+                                                read.findPercentage(report_data.gross_commission,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder"> {{ report_data.gross_commission |
+                                                number:'1.0-0'
+                                                }} </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Other Internal Agent Share </th>
+                                            <td> {{
+                                                read.findPercentage(report_data.other_agent_gross,report_data.total_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td>{{
+                                                read.findPercentage(report_data.other_agent_gross,report_data.gross_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td>
+                                                {{
+                                                read.findPercentage(report_data.other_agent_gross,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder"> {{ report_data.other_agent_gross
+                                                |
+                                                number:'1.0-0'
+                                                }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th> {{ agent_details.first_name }}'s Gross </th>
+                                            <td> {{
+                                                read.findPercentage(report_data.main_agent_gross,report_data.total_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td>{{
+                                                read.findPercentage(report_data.main_agent_gross,report_data.gross_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td> {{
+                                                read.findPercentage(report_data.main_agent_gross,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder"> {{ report_data.main_agent_gross |
+                                                number:'1.0-0'
+                                                }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th> {{ agent_details.first_name }}'s Commission </th>
+
+                                            <td> {{
+                                                read.findPercentage(report_data.main_agent_comm,report_data.total_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td>{{
+                                                read.findPercentage(report_data.main_agent_comm,report_data.gross_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td> {{
+                                                read.findPercentage(report_data.main_agent_comm,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder"> {{ report_data.main_agent_comm |
+                                                number:'1.0-0'
+                                                }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Net Indus</th>
+                                            <td> {{
+                                                read.findPercentage(report_data.net_indus,report_data.total_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td> {{
+                                                read.findPercentage(report_data.net_indus,report_data.gross_commission)
+                                                |
+                                                number:'1.0-0' }}% </td>
+                                            <td> {{
+                                                read.findPercentage(report_data.net_indus,report_data.total_value)
+                                                |
+                                                number:'1.2-2' }}% </td>
+                                            <td class="fw-bolder">
+                                                {{report_data.net_indus | number:'1.0-0' }}
+                                            </td>
+                                        </tr>
+
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+                        </div>
+
+                        <div class="col-5">
+                            <div class="bg-white">
+
+
+                                <table class="table table-banking table-small">
+                                    <tbody>
+                                        <tr>
+                                            <th colspan="2" class="text-uppercase"> Individual P&L
+                                                Report
+                                                <span class="d-block text-xs"> Calculated After
+                                                    Expenses
+                                                    &
+                                                    Service Cost </span>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td> Net Indus</td>
+                                            <td class="fw-bolder text-right">
+                                                AED {{report_data.net_indus | number:'1.0-0' }}
+                                            </td>
+                                        </tr>
+                                        <ng-container>
+                                            <tr (click)="pandl_expand=!pandl_expand" class="pointer">
+                                                <td class="fw-bolder"><i class="feather icon-plus-square"></i>
+                                                    Expenses & Services </td>
+                                                <td class="fw-bolder text-right">
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                        <ng-container *ngIf="pandl_expand">
+                                            <tr *ngFor="let pndl_exp of pandl_expenses">
+                                                <td> {{pndl_exp.purpose }} </td>
+                                                <td class="fw-bolder text-right">AED
+                                                    {{pndl_exp.amount |
+                                                    number}}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> Listing Cost</td>
+                                                <td class="fw-bolder text-right">AED {{ listing_cost
+                                                    |number:'1.0-0' }}
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                        <tr>
+                                            <th>Net Individual Profit </th>
+                                            <th class="fw-bolder text-right"> AED {{
+                                                report_data.net_indus -
+                                                listing_cost |
+                                                number:'1.0-0'
+                                                }}
+                                            </th>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="row">
+
+                        <div class="col-12 mt-2">
+                            <table class="table table-banking table-small table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th> </th>
+                                        <th>Deals</th>
+                                        <th>Deal Value</th>
+                                        <th>Total Comm. </th>
+                                        <th>Ext. Share </th>
+                                        <th> Deal Gross Comm. </th>
+                                        <th>Other Agent Gross </th>
+                                        <th> {{agent_details.first_name}}'s Gross Comm. </th>
+                                        <th>{{agent_details.first_name}}'s Share </th>
+                                        <th>To Indus </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ng-container *ngFor="let category_item of category_loop ">
+                                        <tr>
+                                            <td class="pointer"
+                                                [class.bg-secondary]="indiv_cat && category_item.slug=='offplan'"
+                                                (click)="toggleDev()">
+                                                <span *ngIf="category_item.slug=='offplan'">
+                                                    <i class="mdi mdi-menu-down"></i>
+                                                </span>
+                                                {{ category_item.name }}
+                                            </td>
+                                            <td> {{ category_item.count | number:'1.0-0' }} </td>
+                                            <td> {{ category_item.purchase_price| number:'1.0-0' }}
+                                            </td>
+                                            <td> {{ category_item.commission_amount | number:'1.0-0'
+                                                }}
+                                            </td>
+                                            <td> {{ category_item.external_share | number:'1.0-0' }}
+                                            </td>
+                                            <td> {{ category_item.gross_commission | number:'1.0-0'
+                                                }}
+                                            </td>
+                                            <td>{{category_item.other_agent_gross | number:'1.0-0'
+                                                }}
+                                            </td>
+                                            <td> {{ category_item.agent_gross | number:'1.0-0' }}
+                                            </td>
+                                            <td> {{ category_item.agent_commission | number:'1.0-0'
+                                                }}
+                                            </td>
+                                            <td> {{ category_item.indus_amount | number:'1.0-0' }}
+                                            </td>
+                                        </tr>
+
+                                        <ng-container *ngIf="category_item.slug=='offplan' && indiv_cat ">
+                                            <tr *ngFor="let offplan_item of offplan_loop"
+                                                class="bg-secondary text-white">
+                                                <td><span class="ps-3"></span> {{
+                                                    offplan_item.name?offplan_item.name:' Other ' }}
+                                                </td>
+                                                <td> {{ offplan_item.count | number:'1.0-0' }} </td>
+                                                <td> {{ offplan_item.deal_value| number:'1.0-0' }}
+                                                </td>
+                                                <td> {{ offplan_item.total_commission |
+                                                    number:'1.0-0'
+                                                    }}
+                                                </td>
+                                                <td> {{ offplan_item.external_share | number:'1.0-0'
+                                                    }}
+                                                </td>
+                                                <td> {{ offplan_item.gross_commission |
+                                                    number:'1.0-0'
+                                                    }}
+                                                </td>
+                                                <td>{{
+                                                    offplan_item.gross_commission-offplan_item.agent_gross
+                                                    |
+                                                    number:'1.0-0' }} </td>
+                                                <td> {{ offplan_item.agent_gross | number:'1.0-0' }}
+                                                </td>
+                                                <td> {{ offplan_item.main_agent_commission |
+                                                    number:'1.0-0'
+                                                    }}
+                                                </td>
+                                                <td> {{ offplan_item.indus_amount | number:'1.0-0'
+                                                    }}
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                    </ng-container>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="bg-light ">
+                                        <td> Total </td>
+                                        <td> {{ report_data.total_deals | number:'1.0-0' }} </td>
+                                        <td> {{ report_data.total_value| number:'1.0-0' }} </td>
+                                        <td> {{ report_data.total_commission | number:'1.0-0' }}
+                                        </td>
+                                        <td> {{ report_data.total_external | number:'1.0-0' }} </td>
+                                        <td> {{ report_data.gross_commission | number:'1.0-0' }}
+                                        </td>
+                                        <td> {{ report_data.other_agent_gross | number:'1.0-0' }}
+                                        </td>
+                                        <td> {{ report_data.main_agent_gross | number:'1.0-0' }}
+                                        </td>
+                                        <td> {{ report_data.main_agent_comm | number:'1.0-0' }}
+                                        </td>
+                                        <td> {{ report_data.net_indus | number:'1.0-0' }} </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+
+                        <div class="col-6">
+                            <div class="bg-white">
+                                <table class="table table-banking table-small table-bordered mt-1">
+                                    <thead>
+                                        <tr>
+                                            <th> Quarter </th>
+                                            <th>Total Deals</th>
+                                            <th class="text-right">Gross Comm.</th>
+                                            <th class="text-right">Monthly Avg Gross</th>
+                                            <!-- <th class="text-right"> Quarterly Target </th> -->
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let qg_data of quar_data">
+                                            <td class="fw-bold text-lg"> Quarter.{{
+                                                qg_data.quarter
+                                                }}
+                                            </td>
+                                            <td> {{ qg_data.count }} {{ read.SorP(qg_data.count,'Deal')
+                                                }}
+                                            </td>
+                                            <td class="text-right fw-bolder"> AED {{ qg_data.value |
+                                                number:'1.0-0'
+                                                }} </td>
+                                            <td class="text-right fw-bolder"> AED {{qg_data.value/3 |
+                                                number:'1.0-0'
+                                                }}
+                                            </td>
+                                            <!-- <td class="text-right fw-bolder"> AED {{quarter_gross_commission |
+                                                        number:'1.0-0'
+                                                        }}
+                                                    </td> -->
+                                        </tr>
+                                    </tbody>
+                                    <!-- <tfoot>
+                                            <tr>
+                                                <td> {{report_data.total_deals | number }}
+                                                    {{read.SorP(report_data.total_deals,'Deal')}} </td>
+                                                <td></td>
+                                                <td class="text-right"> {{report_data.gross_commission | number :
+                                                    '1.0-0'
+                                                    }} </td>
+                                                <td class="text-right">{{report_data.total_value | number : '1.0-0' }}
+                                                </td>
+                                            </tr>
+                                        </tfoot> -->
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>

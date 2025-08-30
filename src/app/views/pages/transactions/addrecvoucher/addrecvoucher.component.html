@@ -1,0 +1,250 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white">
+                Receipt Voucher
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-light" mat-dialog-content>
+
+        <div class="bg-light p-3">
+
+            <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+
+
+                <div class="loader-class" *ngIf="loader">
+                    <div>
+                        <span class="spinner-border text-primary spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <span class="mx-1">Loading...</span>
+                    </div>
+                </div>
+
+
+                <div class="row mb-3" [class.d-none]="loader">
+
+                    <div class="col-6">
+                        <div class="row">
+
+                            <div class="col-6">
+                                <label class="col-form-label">Recieved From</label>
+                                <mat-select (selectionChange)="setCtype($event.value)" formControlName="user_type"
+                                    class="form-control" placeholder="User Type">
+                                    <mat-option value="agent">External Agent</mat-option>
+                                    <mat-option value="customer">Customer</mat-option>
+                                    <mat-option value="referral">Referral Person</mat-option>
+                                    <mat-option value="other">Other User</mat-option>
+                                </mat-select>
+                            </div>
+
+                            <div class="col-6" *ngIf="other_user">
+                                <label class="col-form-label"> Name </label>
+                                <input type="text" class="form-control" formControlName="user_id"
+                                    placeholder="Enter Name">
+                            </div>
+
+                            <div class="col-6" *ngIf="!other_user">
+                                <label class="col-form-label">Recieved From</label>
+                                <ng-select [items]="defualt_user_list" bindLabel="name" formControlName="user_id"
+                                    bindValue="id" [searchable]="true">
+                                    <ng-template ng-option-tmp let-item="item">
+                                        <p class="mb-0 text-primary"> {{item.name}}</p>
+                                        <p class="mb-0"> Phone : {{ item.phone_1 }} </p>
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+
+                            <div class="col-6">
+                                <label for="date" class="col-form-label">Date </label>
+                                <div class="input-group">
+                                    <input (change)="setDate($event)" mask="d0/M0/0000" placeholder="dd/mm/yyyy"
+                                        [showMaskTyped]="true" class="form-control" formControlName="rcv_date">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <label class="col-form-label">Mode of Payment</label>
+                                <ng-select (change)="setPmode($event.id)" formControlName="payment_mode"
+                                    [items]="pay_mode_list" bindLabel="title" bindValue="id" [searchable]="true">
+                                </ng-select>
+                            </div>
+
+
+                            <ng-container *ngIf="pmode_id=='cheque'">
+                                <div class="col-6">
+                                    <label class="col-form-label"> Cheque Number
+                                    </label>
+                                    <input type="text" class="form-control" placeholder="Cheque number"
+                                        formControlName="cheque_number">
+                                </div>
+                                <div class="col-6">
+                                    <label for="date" class="col-form-label">Cheque Dated </label>
+                                    <div class="input-group">
+                                        <input (change)="setDate($event)" mask="d0/M0/0000"
+                                            formControlName="cheque_date" placeholder="dd/mm/yyyy"
+                                            [showMaskTyped]="true" class="form-control">
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <ng-container>
+                                <div class="col-6" *ngIf="pmode_id=='bank_transfer' ">
+                                    <label class="col-form-label"> T.T Number
+                                    </label>
+                                    <input type="text" class="form-control" placeholder="T.T number"
+                                        formControlName="TT_number">
+                                </div>
+                                <div class="col-6" *ngIf="pmode_id=='cheque' || pmode_id=='bank_transfer' ">
+                                    <label class="col-form-label">Bank</label>
+                                    <ng-select formControlName="bank" [items]="bank_list" bindLabel="name"
+                                        bindValue="id" [searchable]="true">
+                                    </ng-select>
+                                </div>
+                            </ng-container>
+
+                            <div class="col-6">
+                                <label class="col-form-label"> Total Recievable Amount </label>
+                                <input type="text" placeholder="Amount" formControlName="total_amount"
+                                    (keyup)="setRecAmount($any($event.target).value)" class="form-control">
+
+
+                                <div class="form-check mt-2">
+                                    <input (change)="setVAT($event)" type="checkbox" formControlName="vat"
+                                        class="form-check-input ">
+                                    <label class="form-check-label" for="authCheck">
+                                        VAT Included
+                                    </label>
+                                </div>
+
+                                
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" [class.d-none]="loader">
+
+
+                    <div class="col-sm-12 mb-1">
+                        <div class="d-flex py-1" *ngIf="action=='edit'">
+                            <span class="filler"></span>
+                            <button *ngIf="edit_mode=='NO' " class="btn btn-sm no-radius btn-danger" (click)="edit()"><i
+                                    class="feather icon-edit"></i> Edit Entries</button>
+                            <button *ngIf="edit_mode=='YES' " class="btn btn-sm no-radius btn-primary"
+                                (click)="backMode()"> <i class="feather icon-chevrons-left "></i> Back to
+                                Default</button>
+                        </div>
+                        <table class="table bg-white table-small table-bordered table-input">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th> Invoice Number </th>
+                                    <th> Deal Ref </th>
+                                    <th> Total Invoiced Amount </th>
+                                    <th> Remaining Amount </th>
+                                    <th width="60"> Percentage </th>
+                                    <th class="bg-dark text-white"> Recieving Amount </th>
+                                </tr>
+                            </thead>
+                            <tbody *ngIf="action=='add' || edit_mode=='YES'  ">
+                                <tr *ngFor="let inv_list_item of inv_list">
+                                    <td class="bg-red pointer text-center" width="50"
+                                        (click)="delete(inv_list_item.invoiceID)">
+                                        <i class="feather icon-delete"></i>
+                                    </td>
+                                    <td> {{ inv_list_item.invoice_number }} </td>
+                                    <td> {{ inv_list_item.ref_number }} </td>
+                                    <td>{{ inv_list_item.invoice_amount | number:'1.2-2' }}
+                                        <!-- <b>{{ inv_list_item.voucher_percentage }}</b> -->
+                                    </td>
+                                    <td> AED {{ inv_list_item.remaining_to_claim | number:'1.2-2'
+                                        }} </td>
+                                    <td>
+                                        <input (keyup)="calculateAmount($any($event.target).value,inv_list_item)"
+                                            value="{{ inv_list_item.claiming_now_percentage }}">
+                                    </td>
+                                    <td><input (keyup)="calculatePercentage($any($event.target).value,inv_list_item)"
+                                            value="{{ inv_list_item.claiming_now }}"></td>
+                                </tr>
+                            </tbody>
+
+                            <tbody *ngIf="action=='edit' && edit_mode=='NO'  ">
+                                <tr *ngFor="let inv_list_item of edit_inv_list ; let i = index ">
+                                    <td>{{ i+1 }}</td>
+                                    <td> {{ inv_list_item.invoice_number }} </td>
+                                    <td> {{ inv_list_item.ref_number }} </td>
+                                    <td>{{ inv_list_item.invoice_amount | number:'1.2-2' }}</td>
+                                    <td> AED {{ inv_list_item.remaining_to_claim | number:'1.2-2'
+                                        }} </td>
+                                    <td>
+                                        {{ inv_list_item.claiming_now_percentage }}
+                                    </td>
+                                    <td>{{ inv_list_item.claiming_now }}</td>
+                                </tr>
+                            </tbody>
+
+                            <tfoot *ngIf=" errorval && (action=='add' || edit_mode=='YES')">
+                                <tr *ngIf="errorval" class="text-white bg-red">
+                                    <td colspan="7">{{errorval}}</td>
+                                </tr>
+                            </tfoot>
+
+                            <tfoot *ngIf="final_percentage>0 && ( action=='add' || edit_mode=='YES' ) ">
+
+                                <tr>
+                                    <td colspan="5" class="text-center" [class.tally]="is_tally">
+                                        <span *ngIf="is_tally"> <i class="feather icon-check"></i> Tally </span>
+                                    </td>
+                                    <td class="bg-dark text-white " [class.tally]="is_tally">
+                                        <h4 class="ps-1"> {{ final_percentage | number :'1.1-2' }} </h4>
+                                    </td>
+                                    <td class="bg-dark text-white " [class.tally]="is_tally">
+                                        <h4 class="ps-1"> {{ final_amount | number :'1.1-2' }} </h4>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-sm-6" [class.d-none]="loader">
+                        <label for="comment" class="col-form-label">Comment</label>
+                        <textarea rows="6" placeholder="enter your comment here..." formControlName="comment"
+                            class="form-control"></textarea>
+                    </div>
+
+
+                    <div class="col-12 mt-2" *ngIf="VATChecked" >
+                        <p><b>Note : </b> VAT Included (5%)</p>
+                    </div>
+
+                    <div class="col-sm-12 mt-0">
+                        <div class="d-flex">
+                            <span class="filler"></span>
+                            <button type="button" class="btn bg-red" (click)="clearAll()">
+                                Reset </button>
+                            <span class="ps-1"></span>
+                            <button type="submit" class="btn btn-primary" [disabled]="addLoader || !is_tally || loader">
+                                Save Reciept Voucher </button>
+                        </div>
+                    </div>
+                </div>
+
+
+            </form>
+
+
+        </div>
+    </div>
+</div>

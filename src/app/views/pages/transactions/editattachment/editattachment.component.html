@@ -1,0 +1,226 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag cdkDragLockAxis="x">
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeClean()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bg-white px-3 py-2" mat-dialog-content>
+
+        <div *ngIf="single_mode">
+            <div class="row no-gutters">
+
+                <div class="col-9">
+                    <div class="text-center filecenter bg-light p-4"
+                        *ngIf="single_attachment.file_format!='pdf' && read.checkFile(single_attachment.file_format)!='image'">
+                        <div>
+                            <img width="80" src="assets/doc.png"
+                                *ngIf="read.checkFile(single_attachment.file_format)=='doc'">
+                            <img src="assets/xls.png"
+                                *ngIf="read.checkFile(single_attachment.file_format)=='spreadsheet'">
+                            <img src="assets/eml.png" *ngIf="read.checkFile(single_attachment.file_format)=='email'">
+                        </div>
+                        <p class="text-muted"> You cannot access this type of file in browser <span
+                                class="p-0 text-primary bold pointer text-underline" (click)="downloadnow=true"> Click
+                                here to download </span> </p>
+                    </div>
+                    <div class="img-full">
+                        <img src="{{read.getURLs().base_url}}uploads/{{single_attachment.file_1}}"
+                            *ngIf="read.checkFile(single_attachment.file_format)=='image'">
+                        <div *ngIf="load_iframe">
+                            <iframe width="100%" *ngIf="single_attachment.file_format=='pdf' || downloadnow "
+                                [class.iframepdf]="single_attachment.file_format=='pdf'" frameBorder="0"
+                                [src]="sanitized"></iframe>
+                        </div>
+
+                    </div>
+
+
+
+                </div>
+
+                <div class="col-3">
+                    <div *ngIf="!edit_mode.id" class="pt-0 ">
+
+                        <div class="border-p-3 mt-5">
+                            <table class="table table-small mb-3">
+                                <tbody>
+                                    <tr>
+                                        <th>Document title</th>
+                                        <td> {{ single_attachment.doc_name }} </td>
+                                    </tr>
+                                    <tr *ngIf="single_attachment.doc_type =='passport'">
+                                        <th>Issued date</th>
+                                        <td> {{ read.getFormattedDateOnly(single_attachment.doc_issued_date) }} </td>
+                                    </tr>
+                                    <tr *ngIf="single_attachment.doc_type =='passport'">
+                                        <th>Issued Place</th>
+                                        <td> {{ single_attachment.issued_place }} </td>
+                                    </tr>
+                                    <tr
+                                        *ngIf="single_attachment.doc_type =='passport' || single_attachment.doc_type =='nationalid'">
+                                        <th>Issued Country</th>
+                                        <td> {{ single_attachment.doc_issued_country }} </td>
+                                    </tr>
+                                    <tr *ngIf="single_attachment.doc_type =='nationalid'">
+                                        <th>Issued Authority</th>
+                                        <td> {{ single_attachment.issued_authority }} </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date of expiry</th>
+                                        <td> {{ read.getFormattedDateOnly(single_attachment.doc_expiry_date) }} </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Document type</th>
+                                        <td class="text-capitalize"> {{ single_attachment.doc_type }} </td>
+                                    </tr>
+                                    <tr *ngIf="single_attachment.doc_type =='screening_report'">
+                                        <th> Screening </th>
+                                        <td>{{single_attachment.screening}}</td>
+                                    </tr>
+                                    <tr *ngIf="single_attachment.doc_type =='passport'">
+                                        <th> Passport type </th>
+                                        <td class="text-capitalize">{{single_attachment.passport_type}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>ID ref number</th>
+                                        <td class="text-uppercase"> {{ single_attachment.doc_number }} </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Uploaded date</th>
+                                        <td> {{ read.getFormattedDateOnly(single_attachment.created_date) }} </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex my-3">
+                            <span class="filler"></span>
+                            <button class="btn btn-sm btn-danger" (confirm)="deleteDoc()"
+                                [swal]="{ title: 'Delete Transaction', text: 'Are you Sure you want to delete this document, please note that this action will not be reversibe', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+                                <i class="feather icon-edit"></i> Delete
+                            </button>
+                            <span class="gap"></span>
+                            <button class="btn btn-sm btn-light" (click)="setEdit(single_attachment)"> <i
+                                    class="feather icon-edit"></i> Edit document
+                                details
+                            </button>
+                        </div>
+                    </div>
+                    <div *ngIf="edit_mode.id">
+                        <form (ngSubmit)="docSubmit()" [formGroup]="docForm">
+                            <div class="row">
+                                <div class="col-12">
+                                    <label class="col-form-label"> Type of document </label>
+                                    <ng-select formControlName="doc_type" class="width-100p " (change)="setType($event)"
+                                        [items]="type_list" bindLabel="title" bindValue="slug" [searchable]="true">
+                                    </ng-select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="col-form-label"> Doc Title </label>
+                                    <input type="text" formControlName="title" class="form-control"
+                                        placeholder="Doc title">
+                                </div>
+                                <div class="col-12"
+                                    *ngIf="single_attachment.doc_type =='screening_report' || doc_type.slug=='screening_report' ">
+                                    <label class="col-form-label"> Screening </label>
+                                    <ng-select formControlName="screening" class="width-100p " [items]="screen_array"
+                                        bindLabel="name" bindValue="slug" [searchable]="true">
+                                    </ng-select>
+                                </div>
+                                <div class="col-12"
+                                    *ngIf="single_attachment.doc_type =='passport' || doc_type.slug=='passport' ">
+                                    <label class="col-form-label"> Passport type </label>
+                                    <ng-select formControlName="passport_type" class="width-100p "
+                                        [items]="passport_array">
+                                    </ng-select>
+                                </div>
+                                <div class="col-12"
+                                    *ngIf="single_attachment.doc_type =='passport' || single_attachment.doc_type =='nationalid' || doc_type.slug=='nationalid' || doc_type.slug=='passport' ">
+                                    <label class="col-form-label"> Issued Country </label>
+                                    <ng-select formControlName="doc_issued_country" class="width-100p "
+                                        [items]="country_array" bindLabel="name" bindValue="code" [searchable]="true">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-12"
+                                    *ngIf=" single_attachment.doc_type =='nationalid' || doc_type.slug=='nationalid' ">
+                                    <label class="col-form-label"> Issued Authority </label>
+                                    <input type="text" formControlName="issued_authority" class="form-control"
+                                        placeholder="Authority">
+                                </div>
+
+                                <div class="col-12"
+                                    *ngIf="single_attachment.doc_type =='passport' || doc_type.slug=='passport' ">
+                                    <label class="col-form-label"> Issued Place </label>
+                                    <input type="text" formControlName="issued_place" class="form-control">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="col-form-label"> Ref number </label>
+                                    <input type="text" class="form-control" formControlName="doc_number"
+                                        placeholder="ID Number">
+                                </div>
+
+                                <div class="col-sm-12"
+                                    *ngIf="single_attachment.doc_type =='passport' || single_attachment.doc_type =='screening_report' || doc_type.slug=='passport' || doc_type.slug=='screening_report' ">
+                                    <label for="bedroom" class="col-sm-12 col-form-label">
+                                        <span
+                                            *ngIf="single_attachment.doc_type =='screening_report' || doc_type.slug=='screening_report' ">
+                                            Screened
+                                            date</span> <span
+                                            *ngIf="single_attachment.doc_type =='passport' || doc_type.slug=='passport' ">
+                                            Issued
+                                            date</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input formControlName="doc_issued_date" class="form-control" mask="d0/M0/0000"
+                                            placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                                    </div>
+                                </div>
+                                <div class="col-sm-12">
+                                    <label for="bedroom" class="col-sm-12 col-form-label">
+                                        Date of expiry</label>
+                                    <div class="input-group">
+                                        <input formControlName="expiry" class="form-control" mask="d0/M0/0000"
+                                            placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                                    </div>
+                                </div>
+                                <div class="col-12" [class.d-none]="type!='screening_report'">
+                                    <label class="col-form-label"> Note </label>
+                                    <textarea rows="6" class="form-control" formControlName="comment"
+                                        placeholder="Note"></textarea>
+                                </div>
+
+                            </div>
+                            <div class="d-flex mt-3">
+                                <span class="filler"></span>
+                                <button class=" btn btn-light btn-sm" type="button" (click)="cancel()">
+                                    Cancel
+                                </button>
+                                <span class="gap"></span>
+                                <button class="btn btn-danger btn-sm" type="submit"> <i class="feather icon-edit"></i>
+                                    Submit
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+
+
+    </div>
+</div>

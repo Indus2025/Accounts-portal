@@ -1,0 +1,1495 @@
+<div class="row grid-margina stretch-carda">
+    <div class="col-md-12 px-0">
+        <div class="loader-class" *ngIf="loader">
+            <div>
+                <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span class="mx-1">Loading Data...</span>
+            </div>
+        </div>
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Home</a></li>
+                <li class="breadcrumb-item active">Report</li>
+                <li class="breadcrumb-item active" [routerLink]="['/transactions/aml-report']" aria-current="page">Aml
+                    Report
+                </li>
+            </ol>
+        </nav>
+
+
+        <ng-container>
+            <div class="d-flex bg-my-white ps-2 mt-2 py-2 pe-2 v-center ">
+                <p *ngIf="!loader" class="text-sm text-primary mb-0"> {{ resultsLength }} {{
+                    read.SorP(resultsLength,'result') }} found
+                </p>
+                <span class="px-1"></span>
+                <button class="btn btn-light btn-sm no-radius" (click)="loadDeals()"> <i
+                        class="feather icon-refresh-ccw me-1"></i> Reload </button>
+                <span class="gap"></span>
+                <div ngbDropdown>
+                    <button id="dropdownBasicFin" ngbDropdownToggle type="button" class="fw-bolder btn btn-sm btn-text">
+                        Financial
+                        Year / <span class="text-primary">{{ financial_year }}</span>
+                    </button>
+                    <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+                        <button *ngFor="let fy_item of geeralService.fyList()" (click)="navigate('fy',fy_item)"
+                            ngbDropdownItem>{{fy_item}}</button>
+                    </div>
+                </div>
+
+                <span class="filler"></span>
+                <span class="text-muted text-sm">Current Page : {{ current_page+1 }}</span>
+                <span class="gap"></span>
+                <input placeholder="Page" class="pagin form-control" max="100" type="text"
+                    (change)="setPage($any($event.target).value)">
+                <span class="pe-1"></span>
+                <button triggers="mouseenter:mouseleave" popoverTitle="Customise Table"
+                    ngbPopover="You can customize transaction table columns and re-arrange as per your requirment"
+                    class="btn btn-sm btn-primary no-radius" (click)="columns_settings=!columns_settings">
+                    Column Settings <i class="feather icon-table"></i>
+                </button>
+                <button class="btn btn-outline-info btn-sm mx-1" (click)="exportAllFilteredData('excel')">
+                    <i class="feather icon-download"></i> Export All (Excel)
+                </button>
+            </div>
+
+
+            <div [class.d-opaq]="loader">
+                <div class="table-responsive table-fixo">
+
+                    <table mat-table [dataSource]="data" class="mt-0 pt-0 table-main table" matSortDisableClear>
+                        <ng-container matColumnDef="completion">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner ps-0 d-flex v-center">
+                                    <div ngbDropdown>
+                                        <button class="btn btn-link text-secondary ps-0" id="dropdownBasic1"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            Completion</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                                            <button (click)="navigate('completion','l30')" ngbDropdownItem>Less than
+                                                30</button>
+                                            <button (click)="navigate('completion','b3050')" ngbDropdownItem>30 -
+                                                50</button>
+                                            <button (click)="navigate('completion','b5075')" ngbDropdownItem>50 -
+                                                75</button>
+                                            <button (click)="navigate('completion','a75')" ngbDropdownItem> Greater
+                                                than
+                                                75</button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('completion',null)" *ngIf="filter.completion"
+                                        class="btn btn-text btn-sm text-danger"><i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td ">
+                                <p class="mb-0">
+                                    <ngb-progressbar [type]="geeralService.checkScore(row.completion)"
+                                        [value]="row.completion" [showValue]="true"></ngb-progressbar>
+                                </p>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="first_party">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    <div>
+                                        <app-userpicker input_class="auto-grow" [add_option]="false"
+                                            (userOutput)="navigate('first_party',$event.id)" user_type="customer"
+                                            placeholder="1st Party"></app-userpicker>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <span (click)="navigate('first_party',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.first_party"> <i
+                                            class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp main-td z-index-998">
+                                <div class="d-flex v-center nowrap">
+                                    <b>{{ row.first_party.name | strictCapitalize | ellipsis:30 }}</b>
+                                    <span class="filler"></span>
+                                    <p *ngIf="row.jfp>0" class="bg-white p-1 text-dark"> <i
+                                            class="mdi mdi-account-multiple-plus text-primary"></i> {{ row.jfp }} Joint
+                                        {{
+                                        read.SorP(row.jfp,'Party') }}</p>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_passport">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    1st Passport
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-fp z-index-998">
+                                <div *ngIf="row.first_party.passport?.doc_number"
+                                    (click)="openDoc(row.first_party.passport,'passport')">
+                                    {{ row.first_party.passport?.doc_number }}
+                                </div>
+                                <div *ngIf="!row.first_party.passport?.doc_number">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_passport">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    2nd Passport
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-sp z-index-998">
+                                <div *ngIf="row.second_party.passport?.doc_number"
+                                    (click)="openDoc(row.second_party.passport,'passport')">
+                                    {{ row.second_party.passport?.doc_number }}
+                                </div>
+                                <div *ngIf="!row.second_party.passport?.doc_number">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="fp_eid">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    1st Emirates ID
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-fp z-index-998">
+                                <div *ngIf="row.first_party.national_id?.doc_number"
+                                    (click)="openDoc(row.first_party.national_id,'eid')">
+                                    {{ row.first_party.national_id?.doc_number }}
+                                </div>
+                                <div *ngIf="!row.first_party.national_id?.doc_number">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_eid">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    2nd Emirates ID
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-sp z-index-998">
+                                <div *ngIf="row.second_party.national_id?.doc_number"
+                                    (click)="openDoc(row.second_party.national_id,'national_id')">
+                                    {{ row.second_party.national_id?.doc_number }}
+                                </div>
+                                <div *ngIf="!row.second_party.national_id?.doc_number">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_joint_party">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    Joint Parties (1st)
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-fp z-index-998">
+                                <p *ngIf="row.jfp>0" (click)="openJoint(row,'first_party')" class="text-white"> {{
+                                    row.jfp }} Joint
+                                    {{
+                                    read.SorP(row.jfp,'Party') }}</p>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_joint_party">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    Joint Parties (2nd)
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-sp z-index-998">
+                                <div *ngIf="row.jsp>0" class="text-white" (click)="openJoint(row,'second_party')"> {{
+                                    row.jsp
+                                    }}
+                                    Joint {{
+                                    read.SorP(row.jsp,'Party') }}</div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_visa">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white bg-fp">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    1st VISA
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp main-td z-index-998">
+                                <div *ngIf="row.first_party.visa?.doc_number"
+                                    (click)="openDoc(row.first_party.visa,'visa')">
+                                    {{ row.first_party.visa?.doc_number }}
+                                </div>
+                                <div *ngIf="!row.first_party.visa?.doc_number">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_visa">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner bg-my-white search- v-center ">
+                                    2nd VISA
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-sp z-index-998">
+                                <div *ngIf="row.second_party.visa?.doc_number"
+                                    (click)="openDoc(row.second_party.visa,'visa')">
+                                    {{ row.second_party.visa?.doc_number }}
+                                </div>
+                                <div *ngIf="!row.second_party.visa?.doc_number">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="sp_resident">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner v-center ps-0">
+                                    <ng-select [(ngModel)]="filter.sp_resident"
+                                        (change)="navigate('sp_resident',$event.code)" placeholder="2nd Residency"
+                                        [clearable]="false" [items]="country_list" bindLabel="name" bindValue="code"
+                                        class="ng-select-200" [searchable]="true">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigate('sp_resident',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.sp_resident">
+                                        <i class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-sp z-index-998">
+                                {{ geeralService.getCountryByCode(row.second_party.current_resident) }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_customer_type">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="ps-0 th-inner v-center  ">
+                                    <div ngbDropdown>
+                                        <button class="ps-0 btn btn-link text-dark " id="dropdownBasic5c"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            Customer type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic5c">
+                                            <button (click)="navigate('sp_type','corporate')" ngbDropdownItem>
+                                                Corporate
+                                            </button>
+                                            <button (click)="navigate('sp_type','individual')" ngbDropdownItem>
+                                                Individual
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('sp_type',null)" *ngIf="filter.sp_type"
+                                        class="btn btn-text btn-sm text-danger"> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="text-capitalize main-td bg-sp z-index-998">
+                                {{ row.second_party.type }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_is_resident">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="ps-0 th-inner v-center  ">
+                                    <div ngbDropdown>
+                                        <button class="ps-0 btn btn-link text-dark " id="dropdownBasic5a"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            2nd Is Resident</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic5a">
+                                            <button (click)="navigate('sp_is_resident','resident')" ngbDropdownItem>
+                                                Resident
+                                            </button>
+                                            <button (click)="navigate('sp_is_resident','non-resident')" ngbDropdownItem>
+                                                Non-Resident
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('sp_is_resident',null)" *ngIf="filter.sp_is_resident"
+                                        class="btn btn-text btn-sm text-danger"> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="text-capitalize main-td bg-sp z-index-998">
+                                {{ row.second_party.sp_is_resident }}
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="second_party">
+                            <th mat-header-cell *matHeaderCellDef #fpsearch class="bg-my-white">
+                                <div class="bg-my-white search- th-inner v-center">
+                                    <div>
+                                        <app-userpicker input_class="auto-grow" [add_option]="false"
+                                            (userOutput)="navigate('second_party',$event.id)" user_type="customer"
+                                            placeholder="2nd Party"></app-userpicker>
+                                    </div>
+                                    <span (click)="navigate('second_party',null)"
+                                        class="btn btn-text btn-sm text-danger p-0" *ngIf="filter.second_party"> <i
+                                            class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+
+                            <td class="main-td bg-sp z-index-998" mat-cell *matCellDef="let row">
+                                <div class="d-flex v-center nowrap">
+                                    <b> {{ row.second_party.name | strictCapitalize | ellipsis:25 }} </b>
+                                    <span class="filler"></span>
+                                    <p *ngIf="row.jsp>0" class="bg-white p-1 text-dark"> <i
+                                            class="mdi mdi-account-multiple-plus text-primary"></i> {{ row.jsp }} Joint
+                                        {{
+                                        read.SorP(row.jsp,'Party') }}</p>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="commission_type">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="ps-0 th-inner v-center  ">
+                                    <div ngbDropdown>
+                                        <button class="ps-0 btn btn-link text-dark " id="dropdownBasic5"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            Comm.type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic5">
+                                            <button (click)="navigate('commission_type','direct')" ngbDropdownItem>
+                                                Direct Deals
+                                            </button>
+                                            <button (click)="navigate('commission_type','shared')" ngbDropdownItem>
+                                                Shared Deals
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('commission_type',null)" *ngIf="filter.commission_type"
+                                        class="btn btn-text btn-sm text-danger"> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ row.commission_type }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="size">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner v-center  "> Size </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row">
+                                <span *ngIf="row.size>0"> {{ row.size | number }} {{ row.size_unit }}</span>
+                            </td>
+                        </ng-container>
+
+
+
+                        <ng-container matColumnDef="price">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner ps-0 v-center">
+                                    <span class="pointer me-1" (click)="is_price_filter=!is_price_filter"> <i
+                                            class="text-md text-secondary  mdi mdi-play-box-outline  "></i>
+                                    </span>
+                                    <span class="pointer" (click)="is_price_filter=!is_price_filter">Purchase Price
+                                    </span>
+                                    <span class="filler"></span>
+                                    <span (click)="clearParam('price_filter')" *ngIf="end_price && start_price"
+                                        class="btn btn-sm btn-text p-0 text-danger"><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                                <div *ngIf="is_price_filter" class="outer-ref-filter">
+                                    <label>Price from</label>
+                                    <input type="text" #price_start class="form-control mb-1" [value]="start_price">
+                                    <label>Price to</label>
+                                    <input type="text" #price_end class="form-control mb-2" [value]="end_price">
+                                    <div class="d-flex">
+                                        <span class="filler"></span>
+                                        <button (click)="is_price_filter=false"
+                                            class="btn btn-sm btn-light me-1">Cancel</button>
+                                        <button class="btn btn-sm btn-primary"
+                                            (click)="filterPrice(price_start.value,price_end.value)">Filter</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row"> AED {{
+                                row.purchase_price | number }} </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="category">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner ps-0 v-center d-flex">
+                                    <div ngbDropdown>
+                                        <button class="px-0 btn btn-link text-dark " id="dropdownBasic6"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            Category</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic6">
+                                            <button *ngFor="let category_item of category_array"
+                                                (click)="navigate('category',category_item.slug)" ngbDropdownItem>
+                                                {{ category_item.name }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('category',null)" *ngIf="filter.category"
+                                        class="btn btn-text btn-sm"> <i
+                                            class="text-danger mdi mdi-close font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="text-capitalize">
+                                {{ row.category }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="location">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white descent-width">
+                                <div class=" th-inner  v-center">
+                                    <i class="feather icon-search text-dark me-1"></i>
+                                    <input type="text" class="bold-placeholder"
+                                        [value]="filter.location?filter.location:''" placeholder="Location"
+                                        (change)="navigate('location',$any($event.target).value)">
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('location',null)" *ngIf="filter.location"
+                                        class="btn btn-text btn-sm p-0 "> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row"> {{ row.location | strictCapitalize| ellipsis:30 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="unit_number">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner   v-center">
+                                    <i class="feather icon-search text-dark me-1"></i>
+                                    <input class="" type="text" placeholder="Unit Number"
+                                        (change)="navigate('unit',$any($event.target).value)">
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('unit',null)" *ngIf="filter.unit"
+                                        class="btn btn-text btn-sm "> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row"> {{ row.unit_number }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="first_party_email">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner v-center  "> 1st Party Email </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp">
+                                <a href="mailto:{{row.first_party_email}}">
+                                    {{ row.first_party_email }}</a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="second_party_email">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner v-center  ">2nd Party Email </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-sp"> <a
+                                    href="mailto:{{row.second_party_email}}">{{
+                                    row.second_party_email }}</a>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="project">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner v-center descent-width">
+                                    <i class="feather icon-search text-dark me-1"></i>
+                                    <input type="text" class="bold-placeholder" placeholder="Project"
+                                        [value]="filter.project?filter.project:''"
+                                        (change)="navigate('project',$any($event.target).value)">
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('project',null)" *ngIf="filter.project"
+                                        class="btn btn-text btn-sm"> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row"> {{ row.project_name | strictCapitalize | ellipsis:30 }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="property_type">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner v-center ps-0">
+                                    <div ngbDropdown>
+                                        <button class="btn px-0 btn-link text-dark " id="dropdownBasic4"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            Type</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic4">
+                                            <button *ngFor="let ptype_item of property_type_list"
+                                                (click)="navigate('type',ptype_item.slug)" ngbDropdownItem>
+                                                {{ ptype_item.name }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('type',null)" *ngIf="filter.type"
+                                        class="btn btn-text btn-sm"> <i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="text-capitalize z-index-998">
+                                {{
+                                row.type }} </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="total_commission">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner ps-0 v-center">
+                                    <span class="pointer me-1" (click)="is_comm_filter=!is_comm_filter"> <i
+                                            class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                                    </span>
+                                    <span class="pointer" (click)="is_comm_filter=!is_comm_filter">Commission </span>
+                                    <span class="filler"></span>
+                                    <span (click)="clearParam('commission_filter')" *ngIf="end_com && start_com"
+                                        class="btn btn-sm btn-text p-0 text-danger"><i
+                                            class=" mdi mdi-close font-closetable "></i> </span>
+                                </div>
+                                <div *ngIf="is_comm_filter" class="outer-ref-filter">
+                                    <label>From</label>
+                                    <input type="text" #comm_start class="form-control mb-1" [value]="start_com">
+                                    <label>To</label>
+                                    <input type="text" #comm_end class="form-control mb-2" [value]="end_com">
+                                    <div class="d-flex">
+                                        <span class="filler"></span>
+                                        <button (click)="is_comm_filter=false"
+                                            class="btn me-1 btn-sm btn-light ">Cancel</button>
+                                        <button class="btn btn-sm btn-primary"
+                                            (click)="filterComm(comm_start.value,comm_end.value)">Filter</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row">
+                                <div *ngIf="row.commission_amount" class="d-flex z-index-998"> AED {{
+                                    row.commission_amount | number:'1.0-0' }} <span class="filler"></span> <span
+                                        class="badge bg-primary">{{ row.commission_percentage | number:'1.0-0'
+                                        }}%</span>
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="agent">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="v-center th-inner">
+                                    <div>
+                                        <app-userpicker input_class="auto-grow" [add_option]="false"
+                                            (userOutput)="navigate('agent',$event.userID)" user_type="internal_agent"
+                                            placeholder="Search Agent"></app-userpicker>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <span (click)="navigate('agent',null)" class="btn btn-text btn-sm p-0 text-danger"
+                                        *ngIf="filter.agent"> <i class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="text-capitalize">
+                                <div *ngIf="row.internal_sharing.length>0">
+                                    <span *ngFor="let internal_sharing_item of row.internal_sharing"> {{
+                                        internal_sharing_item.name | strictCapitalize }} </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_nationality">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner v-center ps-0">
+                                    <ng-select [(ngModel)]="filter.fp_nationality"
+                                        (change)="navigate('fp_nationality',$event.code)" placeholder="1st Nationality"
+                                        [clearable]="false" [items]="country_list" bindLabel="name" bindValue="code"
+                                        class="ng-select-200" [searchable]="true">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigate('fp_nationality',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.fp_nationality">
+                                        <i class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="regular-td bg-fp z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ geeralService.getCountryByCode(row.first_party.nationality) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_nationality">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner v-center ps-0">
+                                    <ng-select [(ngModel)]="filter.sp_nationality"
+                                        (change)="navigate('sp_nationality',$event.code)" id="nationality"
+                                        [clearable]="false" placeholder="2nd Nationality" [items]="country_list"
+                                        bindLabel="name" bindValue="code" class="ng-select-200" [searchable]="true">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigate('sp_nationality',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.sp_nationality"> <i
+                                            class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="regular-td bg-sp z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ geeralService.getCountryByCode(row.second_party.nationality) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_resident">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="lengthy-td th-inner v-center"> 1st Resident </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="regular-td bg-fp z-index-998">
+                                <div class="table-cell-mul text-capitalize">
+                                    {{ geeralService.getCountryByCode(row.first_party.current_resident) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="deal_date">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white th-inner v-center">
+                                <div class="table-head-date ps-0">
+                                    <app-picker placeholder="Deal date" (Daterange)="setDateRange($event)"></app-picker>
+                                    <span class="btn btn-sm btn-text p-0 text-danger"
+                                        (click)="clearParam('date_filter')"
+                                        *ngIf="filter.start_date && filter.end_date "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row">
+                                <div class="z-index-999">
+                                    {{
+                                    read.getFormattedDateOnly(row.deal_date) }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="fp_doc">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    1St Doc
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="regular-td bg-fp z-index-998">
+                                <div (click)="openCustomer(row.first_party.id,'docs')"
+                                    class="table-cell-mul text-capitalize">
+                                    <span *ngIf="row.first_party.doc_count>0">{{ row.first_party.doc_count }} Documents
+                                    </span>
+                                    <span *ngIf="row.first_party.doc_count==0">- - -
+                                    </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="sp_doc">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    2nd Doc
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-sp regular-td z-index-998 ">
+                                <div (click)="openCustomer(row.second_party.id,'docs')"
+                                    class="table-cell-mul text-capitalize">
+                                    <span *ngIf="row.second_party.doc_count>0">{{ row.second_party.doc_count }}
+                                        Documents
+                                    </span>
+                                    <span *ngIf="row.second_party.doc_count==0">- - -
+                                    </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_screening">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    1St Screening
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class=" bg-fp z-index-998">
+                                <div (click)="openDoc(row.first_party.screening_report,'screeting_report')"
+                                    class="text-white" *ngIf="row.first_party.screening_report">
+                                    <i class="feather icon-award"></i> YES
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_screening">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    2nd Screening
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-sp z-index-998">
+                                <div (click)="openDoc(row.second_party.screening_report,'screeting_report')"
+                                    class="text-white" *ngIf="row.second_party.screening_report"> <i
+                                        class="feather icon-check-square"></i> YES </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_fund_source">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center ps-0">
+                                    <ng-select [(ngModel)]="filter.sp_fund_source"
+                                        (change)="navigate('sp_fund_source',$event.slug)" placeholder="2nd Fund source"
+                                        [clearable]="false" [items]="fund_source_list" bindLabel="name" bindValue="slug"
+                                        class="ng-select-200" [searchable]="true">
+                                    </ng-select>
+                                    <span class="filler"></span>
+                                    <span (click)="navigate('sp_fund_source',null)"
+                                        class="btn btn-text btn-sm p-0 text-danger" *ngIf="filter.sp_fund_source">
+                                        <i class=" mdi mdi-close font-closetable "></i>
+                                    </span>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-sp z-index-998">
+                                <span class="text-capitalize text-white" *ngIf="row.second_party.fund_source">
+                                    {{ read.slugtoTitleC(row.second_party.fund_source) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_KYC">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    1St KYC
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp z-index-998">
+                                <div (click)="openDoc(row.first_party.kyc,'kyc')" class="text-white"
+                                    *ngIf="row.first_party.kyc">
+                                    <i class="feather icon-award"></i> YES
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_KYC">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    2nd KYC
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-sp z-index-998">
+                                <div (click)="openDoc(row.second_party.kyc,'kyc')" class="text-white"
+                                    *ngIf="row.second_party.kyc">
+                                    <i class="feather icon-award"></i> YES
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="payment_proof">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    Payment Proof
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="z-index-998">
+                                <div class="text-primary" (click)="openDoc(row.deal_payment_proof,'payment_proof')"
+                                    *ngIf="row.deal_payment_proof && row.deal_payment_proof.file_1">
+                                    <i class="feather icon-award"></i> YES
+                                </div>
+                                <div
+                                    *ngIf="!row.deal_payment_proof || !row.deal_payment_proof.file_1 || row.deal_payment_proof.file_1==''">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="sp_risk_tool">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    2nd Risk Tool
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="z-index-998 bg-sp">
+                                <div (click)="openDoc(row.second_party.risk_tool,'sp_risk_tool')" class="text-white"
+                                    *ngIf="row.second_party.risk_tool && row.second_party.risk_tool">
+                                    YES </div>
+                                <div
+                                    *ngIf="!row.second_party.risk_tool || !row.second_party.risk_tool.file_1 || row.second_party.risk_tool.file_1==''">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fp_risk_tool">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    1st Risk Tool
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp z-index-998">
+                                <div (click)="openDoc(row.first_party.risk_tool,'fp_risk_tool')" class="text-white"
+                                    *ngIf="row.first_party.risk_tool && row.first_party.risk_tool">
+                                    YES </div>
+                                <div
+                                    *ngIf="!row.first_party.risk_tool || !row.first_party.risk_tool.file_1 || row.first_party.risk_tool.file_1==''">
+                                    <span class="data-notavailable"> N/A </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="fp_risk_rating">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class="th-inner widther-date ps-0 d-flex v-center">
+                                    <div ngbDropdown>
+                                        <button class="btn btn-link text-secondary ps-0" id="dropdownBasic2"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            1St Risk Rating</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic2">
+                                            <button (click)="navigate('fp_risk_rating','high')" ngbDropdownItem>High
+                                                Risk</button>
+                                            <button (click)="navigate('fp_risk_rating','medium')" ngbDropdownItem>Medium
+                                                Risk</button>
+                                            <button (click)="navigate('fp_risk_rating','low')"
+                                                ngbDropdownItem>Low</button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('fp_risk_rating',null)" *ngIf="filter.fp_risk_rating"
+                                        class="btn btn-text btn-sm text-danger"><i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp z-index-998 ">
+                                <div class="d-flex v-center">
+                                    <div *ngIf="row.first_party.aml"
+                                        class="risk-{{ row.first_party.aml.risk }} risk-score me-1">
+                                        {{ row.first_party.aml.risk }}
+                                    </div>
+                                    ({{ row.first_party.aml.score }})
+                                    <span class="filler"></span>
+                                    <span class="bg-white fw-bold text-dark p-1">
+                                        {{ row.first_party.aml.completion }}/8
+                                    </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="fp_fund_source">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+                                <div class="th-inner v-center">
+                                    1St Fund Source
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-fp z-index-998">
+                                <span class="text-capitalize text-white" *ngIf="row.first_party.fund_source">
+                                    {{ read.slugtoTitleC(row.first_party.fund_source) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+
+
+                        <ng-container matColumnDef="sp_risk_rating">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white ">
+
+                                <div class="th-inner ps-0 d-flex v-center">
+                                    <div ngbDropdown>
+                                        <button class="btn btn-link text-secondary ps-0" id="dropdownBasic3"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            2nd Risk Rating</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic3">
+                                            <button (click)="navigate('sp_risk_rating','high')" ngbDropdownItem>High
+                                                Risk</button>
+                                            <button (click)="navigate('sp_risk_rating','medium')" ngbDropdownItem>Medium
+                                                Risk</button>
+                                            <button (click)="navigate('sp_risk_rating','low')"
+                                                ngbDropdownItem>Low</button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('sp_risk_rating',null)" *ngIf="filter.sp_risk_rating"
+                                        class="btn btn-text btn-sm text-danger"><i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="bg-sp z-index-998">
+                                <div class="d-flex v-center widther-date">
+                                    <span class="risk-{{ row.second_party.aml.risk }} risk-score me-1"
+                                        *ngIf="row.second_party.aml"> {{
+                                        row.second_party.aml.risk }} </span>
+                                    ({{
+                                    row.second_party.aml.score }})
+                                    <span class="filler"></span>
+                                    <span class="bg-white p-1 text-center text-dark">
+                                        {{ row.second_party.aml.completion }}/8
+                                    </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+
+                        <ng-container matColumnDef="added_by">
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white">
+                                <div class=" th-inner bg-my-white search- v-center">
+                                    <div>
+                                        <ng-select [placeholder]="'Added by'" [clearable]="false"
+                                            [(ngModel)]="added_by_filter" (change)="navigate('added_by',$event.userID)"
+                                            class="auto-grow" bindLabel="full_name" bindValue="userID"
+                                            [items]="admin_list" [searchable]="true">
+                                        </ng-select>
+                                    </div>
+                                    <button class="btn btn-sm btn-text" type="button"
+                                        (click)="navigate('added_by',null)" *ngIf="added_by_filter">
+                                        <i class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td class="text-capitalize" mat-cell *matCellDef="let row">
+                                <div class="d-flex v-center nowrap ">
+                                    <div *ngIf="row.dp">
+                                        <img width="30" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                                    </div>
+                                    <div *ngIf="!row.dp">
+                                        <img width="27" class="rounded-circle" src="assets/uni.png">
+                                    </div>
+                                    <span class="ms-2"></span>
+                                    <span class="fw-bold">{{row.created_by_name }}</span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="ref" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="bg-my-white z-index-998 pointer">
+                                <div class="th-inner v-center ps-0">
+                                    <span class="pointer me-1" (click)="is_ref_filter=!is_ref_filter"> <i
+                                            class="text-md text-secondary mdi mdi-play-box-outline  "></i>
+                                    </span>
+                                    <span (click)="is_ref_filter=true"> # Ref Number</span>
+                                    <span class="filler"></span>
+                                    <span class="text-danger btn p-0 btn-sm" (click)="clearParam('ref_filter')"
+                                        *ngIf="start_ref!='IRE-2024-TRN-' || end_ref!= 'IRE-2024-TRN-' "><i
+                                            class=" mdi mdi-close font-closetable "></i></span>
+                                </div>
+                                <div *ngIf="is_ref_filter" class="outer-ref-filter">
+                                    <label>Ref. Number from</label>
+                                    <input type="text" #fer_start class="form-control mb-1" [value]="start_ref">
+                                    <label>Ref. Number to</label>
+                                    <input type="text" #fer_end class="form-control mb-2" [value]="end_ref">
+                                    <div class="d-flex">
+                                        <span class="filler"></span>
+                                        <button (click)="is_ref_filter=false"
+                                            class="btn btn-sm btn-light me-1">Cancel</button>
+                                        <button class="btn btn-sm btn-primary"
+                                            (click)="filterRef(fer_start.value,fer_end.value)">Filter</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <td class=" text-uppercase bg-light z-index-998 " [class.jointrow]="row.jfp>0 || row.jsp>0"
+                                mat-cell *matCellDef="let row">
+                                <span class="fw-bold"> {{ row.ref_number }} </span>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="branch">
+                            <th mat-header-cell *matHeaderCellDef class="bg-white z-index-998">
+                                <div class="th-inner ps-0 d-flex v-center">
+
+                                    <div ngbDropdown>
+                                        <button class="btn ps-0 btn-link text-dark " id="dropdownBasicCom"
+                                            ngbDropdownToggle>
+                                            <i class="feather text-secondary icon-filter "></i>
+                                            Branch</button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasicCom">
+                                            <button (click)="navigate('branch','BDO')" ngbDropdownItem>BDO Branch
+                                            </button>
+                                            <button (click)="navigate('branch','DMCC')" ngbDropdownItem>DMCC
+                                                Branch</button>
+                                        </div>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <button (click)="navigate('branch',null)" *ngIf="filter.branch"
+                                        class="btn btn-text btn-sm text-danger"><i
+                                            class=" mdi mdi-close text-danger font-closetable "></i>
+                                    </button>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="regular-td z-index-998">
+                                <div class="table-cell-mul text-uppercase">
+                                    {{ row.branch }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100">
+                        </tr>
+
+                        <tr class="pointer" (contextmenu)="onRightClick($any($event), row)" (click)="hiliteRow(row.id)"
+                            triggerElement (dblclick)="openDealDetails(row,'')"
+                            [class.selected_row]="row.id==selected_row" mat-row
+                            *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="row">
+                    <div class="col-4 pt-2">
+                        <span class="table-legend bg-fp">1st Party</span>
+                        <span class="table-legend bg-sp">2nd Party</span>
+                    </div>
+                    <div class="col-8">
+                        <mat-paginator [showFirstLastButtons]="true" class="bg-light" [pageIndex]="0"
+                            [class.d-none]="resultsLength<=pageSize" [length]="resultsLength" [pageSize]="pageSize">
+                        </mat-paginator>
+                    </div>
+                </div>
+            </div>
+
+
+        </ng-container>
+    </div>
+</div>
+
+
+
+<div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu [style.left]="contextmenuX"
+    [style.top]="contextmenuY">
+    <button class="context-menu-item">
+        <i class="mx-2 feather icon-file"></i> Open Deal
+    </button>
+    <button class="context-menu-item" type="button" (click)="openCustomer(contexted.first_party.id,'overview')">
+        <i class="ms-2 feather icon-user"></i>1 Open First Party
+    </button>
+    <button class="context-menu-item" type="button" (click)="openCustomer(contexted.second_party.id,'overview')">
+        <i class="ms-2 feather icon-user"></i>2 Open Second Party
+    </button>
+    <button class="context-menu-item" type="button" (click)="openEditCustomer(contexted.first_party.id,'1')">
+        <i class="ms-2 feather icon-upload"></i>1 Upload First Party Document
+    </button>
+    <button class="context-menu-item" type="button" (click)="openEditCustomer(contexted.second_party.id,'1')">
+        <i class="ms-2 feather icon-upload"></i>2 Upload Second Party Document
+    </button>
+    <button class="context-menu-item" (click)="loadDeals()">
+        <i class="mx-2 feather icon-refresh-cw"></i> Reload
+    </button>
+</div>
+
+
+
+<div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+    <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+        <div class="row no-gutters">
+            <div class="col-md-12">
+                <div class="py-2">
+                    <h5 class="mb-0 mt-0 text-primary bold"> Re-arrange
+                        Columns</h5>
+                </div>
+                <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                    (cdkDropListDropped)="droptoProgress($event)">
+                    <ng-container *ngFor="let gs of displayedColumns">
+                        <div class="p-2 mb-1 bg-my-white  shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                            {{ geeralService.removeUnderscore(gs) }}
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-3">
+            <h5 class=" text-primary bold mb-1"> Select Columns</h5>
+            <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+        </div>
+
+
+        <div class=" my-1">
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'deal_date')" [checked]="columnExist('deal_date')"
+                    class="text-ml"> Deal Date
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'agent')" [checked]="columnExist('agent')" class="text-ml">
+                    Agent
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'commission_type')"
+                    [checked]="columnExist('commission_type')" class="text-ml"> Comm. Type
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'size')" [checked]="columnExist('size')" class="text-ml">
+                    Size
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'location')" [checked]="columnExist('location')"
+                    class="text-ml"> Location
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'project')" [checked]="columnExist('project')"
+                    class="text-ml"> Project
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'category')" [checked]="columnExist('category')"
+                    class="text-ml"> Category
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'completion')" [checked]="columnExist('completion')"
+                    class="text-ml"> Completion
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'property_type')" [checked]="columnExist('property_type')"
+                    class="text-ml"> Property Type
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'added_by')" [checked]="columnExist('added_by')"
+                    class="text-ml"> Deal Added By
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'unit_number')" [checked]="columnExist('unit_number')"
+                    class="text-ml"> Unit number
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'first_party_email')"
+                    [checked]="columnExist('first_party_email')" class="text-ml"> 1st Party email
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_passport')" [checked]="columnExist('fp_passport')"
+                    class="text-ml">
+                    1st Passport
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_visa')" [checked]="columnExist('fp_visa')"
+                    class="text-ml">
+                    1st Visa
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_fund_source')" [checked]="columnExist('fp_fund_source')"
+                    class="text-ml">
+                    1st Fund Source
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_KYC')" [checked]="columnExist('fp_KYC')"
+                    class="text-ml">
+                    1st KYC
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_eid')" [checked]="columnExist('fp_eid')"
+                    class="text-ml">
+                    1st Emirates ID
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_doc')" [checked]="columnExist('fp_doc')"
+                    class="text-ml">
+                    1st Dcouments
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_risk_rating')" [checked]="columnExist('fp_risk_rating')"
+                    class="text-ml">
+                    1st Risk
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_risk_tool')" [checked]="columnExist('fp_risk_tool')"
+                    class="text-ml">
+                    1st Risk Tool
+                </mat-checkbox>
+            </div>
+
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_nationality')" [checked]="columnExist('fp_nationality')"
+                    class="text-ml"> 1st Nationality
+                </mat-checkbox>
+            </div>
+
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_resident')" [checked]="columnExist('fp_resident')"
+                    class="text-ml"> 1st Resident
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_screening')" [checked]="columnExist('fp_screening')"
+                    class="text-ml">
+                    1st Screening
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_risk_rating')" [checked]="columnExist('sp_risk_rating')"
+                    class="text-ml">
+                    2nd Risk
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_nationality')" [checked]="columnExist('sp_nationality')"
+                    class="text-ml"> 2nd Nationality
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_doc')" [checked]="columnExist('sp_doc')"
+                    class="text-ml">
+                    2nd Dcouments
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_screening')" [checked]="columnExist('sp_screening')"
+                    class="text-ml">
+                    2nd Screening
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_risk_tool')" [checked]="columnExist('sp_risk_tool')"
+                    class="text-ml">
+                    2nd Risk Tool
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_fund_source')" [checked]="columnExist('sp_fund_source')"
+                    class="text-ml">
+                    2nd Fund source
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_is_resident')" [checked]="columnExist('sp_is_resident')"
+                    class="text-ml">
+                    2nd Is Resident
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'second_party_email')"
+                    [checked]="columnExist('second_party_email')" class="text-ml"> 2nd Party email
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_passport')" [checked]="columnExist('sp_passport')"
+                    class="text-ml">
+                    2nd Passport
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_KYC')" [checked]="columnExist('sp_KYC')"
+                    class="text-ml">
+                    2nd KYC
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_eid')" [checked]="columnExist('sp_eid')"
+                    class="text-ml">
+                    2nd EmiratesID
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_visa')" [checked]="columnExist('sp_visa')"
+                    class="text-ml">
+                    2nd Visa
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'fp_joint_party')" [checked]="columnExist('fp_joint_party')"
+                    class="text-ml">
+                    1st Joint party
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_joint_party')" [checked]="columnExist('sp_joint_party')"
+                    class="text-ml">
+                    2nd Joint party
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_resident')" [checked]="columnExist('sp_resident')"
+                    class="text-ml"> 2nd Resident
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'sp_customer_type')"
+                    [checked]="columnExist('sp_customer_type')" class="text-ml"> 2nd Customer type
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'branch')" [checked]="columnExist('branch')"
+                    class="text-ml"> Branch
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'price')" [checked]="columnExist('price')" class="text-ml">
+                    Price
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'payment_proof')" [checked]="columnExist('payment_proof')"
+                    class="text-ml">
+                    Payment Proof
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'total_commission')"
+                    [checked]="columnExist('total_commission')" class="text-ml"> Comm. (AED)
+                </mat-checkbox>
+            </div>
+
+
+
+
+            <div class="p-3">
+                <div class="row no-gutters my-1 bg-light">
+                    <button class="col mx-1 btn btn-danger btn-sm" (click)="columns_settings=!columns_settings">
+                        Cancel
+                    </button>
+                    <button class="col mx-1 btn btn-primary btn-sm" (click)="save_preference()"
+                        [disabled]="!askto_save || pref_loader "> Save </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div *ngIf="showhoverparty" cdkDragRootElement=".cdk-overlay-pane" cdkDrag class="center-box blur-background br-min">
+
+    <div class="text-capitalize blue-gradient2 p-2 br-min-top-left text-white dragcursor br-min-top-right d-flex"
+        cdkDragHandle>
+        {{ read.slugtoTitleC(jp_type) }}
+        <span class="filler"></span>
+        <button type="button" class="btn btn-sm btn-text text-white" (click)="showhoverparty=false" aria-label="Close">
+            <i class="feather icon-x"></i>
+        </button>
+    </div>
+
+    <div class="p-2">
+
+
+        <div class="p-1 mb-2">
+            <h5 class="text-capitalize mb-2">
+                {{ read.slugtoTitleC(jp_type) }} Joints
+            </h5>
+            <p class="text-sm">Joint parties refer to multiple individuals or entities who are collectively involved in
+                a transaction,
+                agreement, or legal process. Each party shares responsibilities, rights, and obligations as defined in
+                the associated terms.</p>
+        </div>
+        <table class="table table-striped table-borderless table-small">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Is Resident</th>
+                    <th>Nationality</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let jp_item of jp_plist">
+                    <td>
+                        <div class="d-flex pl-2 v-center nowrap">
+                            <div class="fakeDP-xs bg-primary">
+                                <span class="fdp-inner-xs">{{ jp_item.name | slice:0:1 }}</span>
+                            </div>
+                            <span class="mx-1"></span>
+                            <div>
+                                <p class="fw-bold">{{ jp_item.name | strictCapitalize | ellipsis:50 }}</p>
+                                <span *ngIf="jp_item.customer_type">{{ jp_item.customer_type | strictCapitalize
+                                    }} Customer </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-capitalize">{{ jp_item.is_resident }}</td>
+                    <td>{{ geeralService.getCountryByCode(jp_item.nationality) }} </td>
+                    <td>{{ read.getFormattedDateOnly(jp_item.created_date) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

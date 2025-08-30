@@ -1,0 +1,198 @@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Accounts</a></li>
+        <li class="breadcrumb-item active">Vouchers</li>
+        <li class="breadcrumb-item active" [routerLink]="['/transactions/payment-vouchers']" aria-current="page">Payment
+            Vouchers</li>
+    </ol>
+</nav>
+
+<div class="row ">
+    <div class="col-md-8 px-0 grid-margin stretch-card1">
+        <div class="d-flex py-2 mb-1">
+
+            <div class="my-search bg-white">
+                <i class="feather icon-search text-muted mr-2"></i>
+                <input type="text" placeholder="Search" [value]="searchval" class="search-input"
+                    (change)="searchData($event)">
+                <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.search"
+                    (click)="navigate('search',null)"></i>
+            </div>
+            <span class="gap"></span>
+            <p *ngIf="!loader" class="pt-2 mb-0"> {{ resultsLength }} {{ read.SorP(resultsLength,'result') }} found
+            </p>
+            <span class="filler"></span>
+            <div>
+                <button class="btn btn-light btn-sm" (click)="loadData()"> Reload
+                    <i class="feather icon-refresh-cw"></i>
+                </button>
+                <span class="p-1"></span>
+                <button (click)="newVoucher('','add')" class="btn btn-sm btn-primary" type="button">
+                    New Payment Voucher <i class="feather icon-plus-circle"></i>
+                </button>
+
+            </div>
+        </div>
+
+
+        <div class="p-0">
+
+            <div class="tab-cont-this table-responsive min-h-500">
+                <table mat-table [dataSource]="data"
+                    class="width-100p  table-borderedsa border table table-responsive table-main table-hover"
+                    matSortDisableClear>
+
+
+
+
+                    <ng-container matColumnDef="from">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Received From </div>
+                        </th>
+                        <td mat-cell *matCellDef="let row" class="main-td" (click)="openUserDetails(row)">
+
+                            <div class="pl-2 v-center d-flex nowrap">
+                                <div *ngIf="row.dp">
+                                    <img width="40" class="rounded-circle border-primary"
+                                        src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                                </div>
+
+                                <div *ngIf="!row.dp">
+                                    <img width="40" class="rounded-circle border-primary" src="assets/female2.png"
+                                        *ngIf="row.gender=='female'">
+                                    <img width="40" class="rounded-circle border-primary" src="assets/male2.png"
+                                        *ngIf="row.gender=='male'">
+                                    <img width="40" class="rounded-circle border-primary" src="assets/uni.png"
+                                        *ngIf="!row.gender || row.gender ==''">
+                                </div>
+                                <span class="mx-1"></span>
+
+                                {{ row.user_data.name | slice:0:30 }} <br>
+                                {{ row.user_data.phone }}
+                                <span class="filler"></span>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="ref">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Ref </div>
+                        </th>
+                        <td (click)="openUserDetails(row)" class="main-td" mat-cell *matCellDef="let row">
+                            <div class=" table-cell-mul">
+                                <b>IRE-PAY-V-{{ row.id }}</b>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="amount">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Total Amount </div>
+                        </th>
+                        <td (click)="openUserDetails(row)" class="main-td" mat-cell *matCellDef="let row">
+                            <div class=" table-cell-mul">
+                                AED <b>{{ row.total_amount | slice:0:30 }}</b>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div ngbDropdown>
+                                <div class="th-inner d-flex " id="dropdownBasic1" ngbDropdownToggle>
+                                    Status
+                                    <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                                        <button (click)="navigate('status','ACT')" ngbDropdownItem>Active</button>
+                                        <button (click)="navigate('status','DEA')" ngbDropdownItem>Suspended</button>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.status"
+                                        (click)="navigate('status',null)"></i>
+                                </div>
+
+                            </div>
+                        </th>
+                        <td (click)="openUserDetails(row)" class="main-td" mat-cell *matCellDef="let row">
+                            <div class=" table-cell-mul">
+                                <span class="badge bg-danger" *ngIf="row.status=='1'"> Suspended </span>
+                                <span class="badge bg-success" *ngIf="row.status!='1'"> Active </span>
+                            </div>
+                        </td>
+                    </ng-container>
+
+
+                    <ng-container matColumnDef="payment_mode">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div ngbDropdown>
+                                <div class="th-inner d-flex " id="dropdownType" ngbDropdownToggle>
+                                    Payment Mode
+                                    <div ngbDropdownMenu aria-labelledby="dropdownType">
+                                        <button (click)="navigate('payment_mode','cheque')"
+                                            ngbDropdownItem>Cheque</button>
+                                        <button (click)="navigate('payment_mode','bank_transfer')" ngbDropdownItem>Bank
+                                            Transfer</button>
+                                        <button (click)="navigate('payment_mode','cash')" ngbDropdownItem>Cash</button>
+                                    </div>
+                                    <span class="filler"></span>
+                                    <i class="feather icon-x pointer text-danger ml-1" *ngIf="filter.type"
+                                        (click)="navigate('type',null)"></i>
+                                </div>
+
+                            </div>
+                        </th>
+                        <td (click)="openUserDetails(row)" class="text-capitalize" mat-cell *matCellDef="let row">
+                            {{ read.slugtoTitleC(row.payment_mode) }}
+                        </td>
+                    </ng-container>
+
+
+                    <ng-container matColumnDef="date">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Receipt Date </div>
+                        </th>
+                        <td (click)="openUserDetails(row)" mat-cell *matCellDef="let row">
+                            <span class="px-2">
+                                {{ read.getFormattedDateOnly(row.payment_date) }}
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="created_by">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> Generated by </div>
+                        </th>
+                        <td (click)="openUserDetails(row)" mat-cell *matCellDef="let row">
+                            <span class="px-2">
+                                {{ row.first_name +' '+ row.last_name }}
+                            </span>
+                        </td>
+                    </ng-container>
+
+
+
+
+                    <ng-container matColumnDef="action">
+                        <th mat-header-cell *matHeaderCellDef>
+                            <div class="th-inner"> </div>
+                        </th>
+                        <td mat-cell class="main-td " *matCellDef="let row">
+                            <div class="px-2 text-right">
+                            </div>
+                        </td>
+                    </ng-container>
+
+
+
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;">
+                    </tr>
+                </table>
+            </div>
+
+
+            <mat-paginator [length]="resultsLength" [pageSize]="pageSize">
+            </mat-paginator>
+        </div>
+    </div>
+</div>

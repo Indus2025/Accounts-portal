@@ -1,0 +1,371 @@
+<div class="p-0" mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-book-open"></i> {{ deal_details.ref_number }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div mat-dialog-content>
+        <div class="p-5  text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+        <div *ngIf="!loader" class="">
+            <div>
+                <div class="card no-radius">
+                    <div class="d-flex justify-content-center rounded-bottom">
+                        <ul class="d-flex align-items-center m-0 p-0">
+                            <li (click)="changeTab('overview')" class="tabs-cust-view d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='overview'">
+                                <i class="feather icon-columns me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block ">
+                                    Overvirew </span>
+                            </li>
+                            <li (click)="changeTab('finance')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='finance'">
+                                <i class="mdi mdi-folder-lock me-1 icon-md"></i>
+                                Finance
+                            </li>
+                            <li (click)="changeTab('docs')"
+                                class="tabs-cust-view ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='docs'">
+                                <i class="feather icon-image me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='docs'">Documents <span
+                                        class="badge bg-danger">{{
+                                        attach_count }}</span> </span>
+                            </li>
+                            <li (click)="changeTab('alerts')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='alerts'">
+                                <i class="feather icon-alert-triangle me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='alerts'">Alerts </span>
+                            </li>
+                        </ul>
+                        <span class="filler"></span>
+                        <button type="button" (click)="agree()" class="btn btn-sm btn-light text-primary no-radius"> <i class="feather icon-book"></i>
+                            Agreement </button>
+                    </div>
+                </div>
+                <div class="p-5">
+
+                    <div [class.d-none]="current_tab!='overview'">
+
+                        <div class="row no-gutters pt-0">
+
+                            <div class="col-8">
+                                <div class="row">
+                                    <div class="col-md-6 ">
+                                        <h5 class="mb-2"> First Party </h5>
+                                        <app-quickview [id]="first_party.id"></app-quickview>
+                                        <button *ngIf="!show_party_1 && joint_party_1.length>0"
+                                            (click)="show_party_1=true"
+                                            class="mt-2 px-0 btn btn-sm btn-text text-primary">
+                                            Show
+                                            Joint Parties ({{ joint_party_1.length }})</button>
+                                        <div *ngIf="show_party_1">
+                                            <div class="my-1" *ngFor="let join_1_item of joint_party_1">
+                                                <app-quickview [dealID]="id" [id]="join_1_item.id"
+                                                    [is_deletable]="true">
+                                                </app-quickview>
+                                            </div>
+                                            <button (click)="show_party_1=false"
+                                                class="mt-2 btn btn-sm btn-text text-primary">
+                                                Hide
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5 class="mb-2"> Second Party </h5>
+                                        <app-quickview [id]="second_party.id"></app-quickview>
+                                        <button (click)="show_party_2=true"
+                                            *ngIf="!show_party_2 && joint_party_2.length>0 "
+                                            class="mt-2 px-0 btn btn-sm btn-text text-primary"> Show
+                                            Joint Parties ({{ joint_party_2.length }})</button>
+                                        <div *ngIf="show_party_2">
+                                            <div class="my-1" *ngFor="let join_2_item of joint_party_2">
+                                                <app-quickview [dealID]="id" [id]="join_2_item.id"
+                                                    [is_deletable]="true">
+                                                </app-quickview>
+                                            </div>
+                                            <button (click)="show_party_2=false"
+                                                class="mt-2 btn btn-sm btn-text text-primary">
+                                                Hide
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 mt-4">
+                                    <div class="mb-3">
+                                        <div class="mb-2">
+                                            <div class="d-flex v-center">
+                                                <p class="font-weight-bold text-primary "> Deal completion </p>
+                                                <span class="filler"></span>
+                                                <button class="btn btn-sm p-0 btn-link"
+                                                    (click)="parameter_mode=!parameter_mode">
+                                                    Parameters <i class="feather icon-chevron-right"></i> </button>
+                                            </div>
+                                            <ngb-progressbar [type]="genService.checkScore(total_parameter_score)"
+                                                [value]="total_parameter_score" [showValue]="true"></ngb-progressbar>
+                                        </div>
+                                        <table *ngIf="parameter_mode" class="table table-small ">
+                                            <tbody>
+                                                <ng-container>
+                                                    <tr *ngFor="let param_item of param_list">
+                                                        <td *ngIf="param_item.score>0"
+                                                            (click)="show_par_sub=param_item.title"
+                                                            class="bg-primary d-flex v-center">
+                                                            <i class="feather icon-check-circle me-1"></i> {{
+                                                            param_item.title
+                                                            }}
+                                                            <span class="filler"></span>
+                                                            <span
+                                                                *ngIf="param_item.score==param_item.total">Completed</span>
+                                                            <span class="gap"></span>
+                                                            {{param_item.score}} / {{ param_item.total }}
+                                                        </td>
+                                                        <td *ngIf="param_item.score==0"
+                                                            (click)="show_par_sub=param_item.title"
+                                                            class="bg-danger d-flex v-center">
+                                                            <i class="feather icon-x-circle me-1"></i> {{
+                                                            param_item.title}}
+                                                            <span class="filler"></span>
+                                                            {{param_item.score}} / {{param_item.total}}
+                                                        </td>
+                                                        <ol class="param-sub-view"
+                                                            *ngIf="show_par_sub==param_item.title && param_item.list && param_item.list.length>0 ">
+                                                            <li *ngFor="let param_sub of param_item.list">
+                                                                {{param_sub.title}} :
+                                                                <span class="bg-light p-1 br-min">{{ param_sub.score
+                                                                    }}</span>
+                                                            </li>
+                                                        </ol>
+                                                    </tr>
+                                                </ng-container>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- <div *ngIf="total_parameter_score<100" class="pt-4">
+                                            <p class="font-weight-bold text-primary "> Missing Parameters </p>
+                                            <app-whatsmissing [ref]="id" type="deal"></app-whatsmissing>
+                                        </div> -->
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                            <div class="col-4">
+
+                                <div class="d-flex v-center mb-3 mt-4">
+                                    <div>
+                                        <p class="text-sm text-muted mb-0"> Property Ref Number </p>
+                                        <p>{{ deal_details.ref_number }} </p>
+                                        <hr class="my-2">
+                                        <p class="text-sm text-muted mb-0"> {{
+                                            readService.getFormattedDateOnly(deal_details.deal_date) }} </p>
+                                        <button class="p-0 btn btn-text text-primary btn-sm"> Quick Report </button>
+                                    </div>
+                                </div>
+
+                                <h5 class="mb-1 mt-4"> Unit Details </h5>
+                                <div class="bg-light1 py-2">
+                                    <table class="table table-small table-striped mb-0">
+                                        <tbody>
+
+                                            <tr>
+                                                <th> Type </th>
+                                                <td class="text-capitalize"> {{ deal_details.property_type }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Category </th>
+                                                <td class="text-capitalize"> {{ deal_details.category }}</td>
+                                            </tr>
+                                            <tr *ngIf="deal_details.size!=''">
+                                                <th> Usage </th>
+                                                <td class="text-capitalize">{{deal_details.property_usage }}</td>
+                                            </tr>
+                                            <tr *ngIf="deal_details.size!=''">
+                                                <th> Size </th>
+                                                <td> {{ deal_details.size }} {{ deal_details.size_unit }}</td>
+                                            </tr>
+                                            <tr *ngIf="developer_data">
+                                                <th> Developer</th>
+                                                <td class="text-capitalize"> {{ developer_data?.name }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Unit number </th>
+                                                <td class="text-capitalize"> {{ deal_details.unit_number }} </td>
+                                            </tr>
+                                            <tr *ngIf="deal_details.bedroom!=''">
+                                                <th> Bedroom </th>
+                                                <td> {{ deal_details.bedroom }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Plot number </th>
+                                                <td> {{ deal_details.plot_number?deal_details.plot_number:'- - -' }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Project name </th>
+                                                <td> {{ deal_details.project_name }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Location </th>
+                                                <td> {{ deal_details.location }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Building name </th>
+                                                <td> {{ deal_details.building_name }} </td>
+                                            </tr>
+                                            <tr>
+                                                <th> Community </th>
+                                                <td> {{ community_data?.name }} </td>
+                                            </tr>
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div [class.d-none]="current_tab!='finance'">
+                        <div class="row no-gutters ">
+                            <div class="col-4">
+
+                                <app-dealfinance [reload]="finance_change" [id]="id"></app-dealfinance>
+
+                            </div>
+                            <div class="col-8" *ngIf="CU.rank==1">
+                                <div class="p-3 bg-light">
+                                    <div class="mt-0">
+                                        <app-internalsharingmain [reload]="finance_change"
+                                            (changer)="checkFinanceEmite($event)" [id]="id">
+                                        </app-internalsharingmain>
+                                    </div>
+                                    <div class="mt-5">
+                                        <app-otherexpencesmain [reload]="finance_change"
+                                            (changer)="checkFinanceEmite($event)" [id]="id">
+                                        </app-otherexpencesmain>
+                                    </div>
+                                    <div class="mt-5">
+                                        <app-externalsharingmain [reload]="finance_change"
+                                            (changer)="checkFinanceEmite($event)" [id]="id">
+                                        </app-externalsharingmain>
+                                    </div>
+
+                                </div>
+
+                                <div class="card">
+                                    <div class="bg-white br-min p-3">
+                                        <h4 class="mb-2 text-primary"> <i class="mdi mdi-receipt"></i> Invoices
+                                        </h4>
+                                        <table class="table table-small mb-3" *ngIf="invoice_list.length>0">
+                                            <thead>
+                                                <tr>
+                                                    <td>Ref</td>
+                                                    <td>Amount</td>
+                                                    <td>Percentage</td>
+                                                    <td>Date</td>
+                                                    <td></td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let invoice_item of invoice_list">
+                                                    <td> {{ invoice_item.invoice_number }} </td>
+                                                    <td> {{ invoice_item.amount | number:'1.2-2' }} </td>
+                                                    <td> {{ invoice_item.percentage | number:'1.2-2' }} </td>
+                                                    <td> {{ readService.getFormattedDateOnly(invoice_item.invoice_date)
+                                                        }}
+                                                    </td>
+                                                    <td class="text-right"> <button type="button"
+                                                            (click)="viewInvoice(invoice_item.id)"
+                                                            class="btn btn-sm btn-link">
+                                                            View
+                                                            Details </button> </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div [class.d-none]="current_tab!='docs'">
+                        <div class="row  ">
+
+                            <div class="col-12" *ngIf="CU.type=='AD' || CU.type=='AC'">
+                                <app-attachdoc [missing_data]=" missing_docs" [id]="id" doc_for="deal"
+                                    (changer)="checkOutcoming($event)" [default_type]="default_doc_type">
+                                </app-attachdoc>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <app-attachlist view_type="grid" [reload]="doc_reload" [id]="id" doc_for="deal"
+                                    (changer)="checkOutcoming($event)">
+                                </app-attachlist>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div [class.d-none]="current_tab!='alerts'">
+                        <div class=" row no-gutters pt-4">
+                            <div class="col-7">
+                                <h5 class="mb-3"> Missing Documents </h5>
+                                <div *ngIf="alertcount==0">
+                                    <p> <i class="mdi mdi-check text-success"></i> All mandatory documents are
+                                        uploaded
+                                    </p>
+                                </div>
+                                <table class="table table-bordered table-banking " *ngIf="alertcount>0">
+                                    <tbody>
+                                        <ng-container *ngFor="let alert_item of missing_docs ">
+                                            <tr *ngIf="checkCount(alert_item)" (click)="onFileSelected()">
+                                                <td>
+                                                    <span>{{alert_item.message}}</span>
+                                                    <input type="file" (change)="openFileUpload($event,alert_item)"
+                                                        #fileInput class="d-none">
+                                                </td>
+                                                <td class="text-center" width="100">
+                                                    <button class="btn btn-sm btn-primary"> <i
+                                                            class="mdi mdi-upload"></i>
+                                                        Upload </button>
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

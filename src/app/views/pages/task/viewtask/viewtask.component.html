@@ -1,0 +1,473 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark pt-0 ps-3 pb-0 pe-2 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white"> TA/EM/{{ taskID }} </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-text text-white pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bg-white" mat-dialog-content>
+
+        <div class="p-5 text-center" *ngIf="loader">
+            <p> Loading... </p>
+        </div>
+
+        <div *ngIf="!loader">
+            <div class="d-flex bg-white v-center pe-3">
+                <ul class="d-flex align-items-center m-0 p-0">
+                    <li (click)="changeTab('basic')" class="tabs-cust-view d-flex align-items-center"
+                        [class.atcive-tab-deal]="current_tab=='basic'">
+                        <span class="pt-1px d-none d-md-block ">
+                            Basic Details</span>
+                    </li>
+                    <li (click)="changeTab('doc')" class="tabs-cust-view ps-3 border-start d-flex align-items-center"
+                        [class.atcive-tab-deal]="current_tab=='doc'">
+                        Documents
+                    </li>
+                    <li (click)="changeTab('log')" class="tabs-cust-view ps-3 border-start d-flex align-items-center"
+                        [class.atcive-tab-deal]="current_tab=='log'">
+                        Activity Log
+                    </li>
+                </ul>
+                <span class="filler"></span>
+                <ng-container *ngIf="task_data.status=='NEW'">
+                    <button *ngIf="added_by.userID==CU.userID" class="btn btn-sm me-1 btn-outline-secondary"
+                        type="button" (click)="transferOpen()">
+                        <i class="feather icon-share-2"></i> Transfer
+                    </button>
+                </ng-container>
+                <button *ngIf="added_by.userID==CU.userID" class=" btn btn-sm btn-secondary" type="button"
+                    (click)="editTask()"> <i class="mdi mdi-pencil"></i>
+                    Edit Task
+                </button>
+            </div>
+
+            <div class="p-4">
+                <div class="row" [class.d-none]="current_tab!='basic'">
+
+
+
+
+                    <div class="col-6">
+
+                        <div class="px-2 pb-3">
+                            <div class="row">
+
+                                <div class="col-md-12">
+                                    <h4 class="text-black mb-0 v-center">
+                                        {{ task_data.title }}
+                                    </h4>
+                                    <div class="mt-2">
+                                        <p class="mb-0 text-sm text-danger text-black">
+                                            <span
+                                                class="me-2 text-white taskbtnr {{ generalService.priorityStatus(task_data.priority).color }} ">
+                                                <i class="mdi mdi-crown"></i> {{
+                                                generalService.priorityStatus(task_data.priority).title }}
+                                                Priority</span>
+                                            Task
+                                            Added
+                                            by
+                                            <span class="text-primary">{{ added_by.first_name }} {{ added_by.last_name
+                                                }}</span>
+                                        </p>
+                                        <p class="text-muted mt-1 mb-0 text-sm"> {{
+                                            read.getFormattedDate(task_data.created_date)
+                                            }}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                                <div class="col-12 mb-1 mt-2">
+
+
+                                    <div class="row">
+                                        <div class="col-12 mb-1 mt-2">
+                                            <div class="d-flex bg-white shadow-sm p-2 br-min v-center mb-1">
+                                                <div>
+                                                    <div *ngIf="task_data.dp">
+                                                        <img width="80" class="rounded-circle"
+                                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{task_data.dp}}">
+                                                    </div>
+
+                                                    <div *ngIf="!task_data.dp">
+                                                        <img width="80" src="assets/female2.png" class="rounded-circle"
+                                                            *ngIf="task_data.gender=='female'">
+                                                        <img width="80" src="assets/male2.png" class="rounded-circle"
+                                                            *ngIf="task_data.gender=='male'">
+                                                        <img width="80" src="assets/uni.png" class="rounded-circle"
+                                                            *ngIf="!task_data.dp || task_data.gender ==''">
+                                                    </div>
+                                                </div>
+                                                <div class="ps-2">
+                                                    <p class="mb-0"> <span class="text-muted text-sm"> Assigned to
+                                                        </span> {{
+                                                        task_data.first_name
+                                                        }} {{ task_data.last_name
+                                                        }} </p>
+                                                    <p class="mb-0 text-muted text-sm"> {{
+                                                        read.getFormattedDate(task_data.assign_date)
+                                                        }}
+                                                    </p>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+
+                                <div class="col-12 mt-2">
+                                    <table class="table table-small table table-task-view ">
+                                        <tbody>
+                                            <tr>
+                                                <td> Task Status </td>
+                                                <td>
+                                                    <span
+                                                        class=" taskbtnr {{ generalService.taskStatus(task_data.status).color }} ">
+                                                        {{
+                                                        generalService.taskStatus(task_data.status).title }}</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> Task Complexity </td>
+                                                <td class="text-capitalize"> {{
+                                                    task_data.complexity }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> Task Due </td>
+                                                <td class="fw-bold text-danger"> {{
+                                                    read.getFormattedDateOnly(task_data.due_date) }}
+                                                </td>
+                                            </tr>
+                                            <tr *ngIf="task_data.start_date">
+                                                <td> Task Started Date </td>
+                                                <td class="fw-bold text-danger"> {{
+                                                    read.getFormattedDate(task_data.start_date) }}
+                                                </td>
+                                            </tr>
+                                            <tr *ngIf="task_data.finish_date">
+                                                <td> Task Finished Date </td>
+                                                <td class="fw-bold text-danger"> {{
+                                                    read.getFormattedDate(task_data.finish_date) }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> Department </td>
+                                                <td class="text-capitalize text-muted mb-0">
+                                                    {{
+                                                    task_data.department?read.slugtoTitleC(task_data.department):'N/A'}}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> Bucket Name</td>
+                                                <td class="text-capitalize text-muted mb-0">
+                                                    {{ task_data.bucket_name
+                                                    }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div>
+                                    <div class="mt-4" *ngIf="utb_list.length>0">
+
+                                        <fieldset>
+                                            <legend>Task Beneficiaries </legend>
+                                            <div class="row">
+                                                <div *ngFor="let utb_item of utb_list" class="col-6">
+                                                    <div class="d-flex v-center mb-1 p-1">
+                                                        <div>
+                                                            <img *ngIf="utb_item.dp" width="40" class="rounded-circle"
+                                                                src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{utb_item.dp}}">
+                                                            <img *ngIf="!utb_item.dp" width="40" src="assets/uni.png"
+                                                                class="rounded-circle">
+                                                        </div>
+                                                        <div class="ps-2">
+                                                            <p class="mb-0 fw-bold text-sm"> {{utb_item.full_name |
+                                                                ellipsis:20}} </p>
+                                                            <button type="button" (confirm)="removeutb(utb_item)"
+                                                                *ngIf="added_by.userID==CU.userID"
+                                                                [swal]="{ title: 'Remove Beneficiary', text: 'Are you Sure you want to remove user from Task UTB.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                                class="text-red btn px-0 btn-sm"> Delete
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+
+                                    <div class="mt-4" *ngIf="tag_list.length>0">
+                                        <fieldset>
+                                            <legend>Tagged Users </legend>
+                                            <span *ngFor="let tag_item of tag_list"
+                                                class="no-wrap me-2 mb-0 ps-2 py-1 text-primary bg-light ">
+                                                #{{tag_item.full_name}} <button type="button"
+                                                    (confirm)="removeTag(tag_item)"
+                                                    [swal]="{ title: 'Remove Tag', text: 'Are you Sure you want to remove tagged user.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                    class="ms-2 btn-danger btn btn-sm"><i class="feather icon-x"></i>
+                                                </button>
+                                            </span>
+                                        </fieldset>
+                                    </div>
+
+
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-5 ms-auto">
+
+                        <div class="bg-white ">
+
+                            <div class="mt-1">
+                                <div class="d-flex justify-content-left row">
+                                    <div class="col-md-12">
+                                        <div class="d-flex flex-column comment-section">
+
+                                            <div class="bg-white br-min border mb-1 p-2">
+                                                <div class="d-flex flex-row user-info">
+                                                    <div>
+                                                        <div *ngIf="added_by.dp">
+                                                            <img width="40" class="rounded-circle"
+                                                                src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{added_by.dp}}">
+                                                        </div>
+                                                        <div *ngIf="!added_by.dp">
+                                                            <img width="40" src="assets/uni.png" class="rounded-circle">
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex flex-column justify-content-start ms-2"><span
+                                                            class="d-block font-weight-bold name">{{added_by.first_name}}
+                                                            {{added_by.last_name}} </span><span
+                                                            class="date text-black-50">Shared
+                                                            publicly -
+                                                            {{ read.getFromNow(task_data.created_date)}}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <p class="comment-text content-text">
+                                                        {{task_data.comment}}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+
+                                            <ng-container *ngFor="let comments_item of comments_list">
+                                                <div class="bg-white mb-1 border br-min ">
+                                                    <div class="d-flex flex-row user-info p-2 ">
+                                                        <div>
+                                                            <div *ngIf="task_data.dp">
+                                                                <img width="40" class="rounded-circle"
+                                                                    src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{comments_item.dp}}">
+                                                            </div>
+                                                            <div *ngIf="!comments_item.dp">
+                                                                <img width="40" src="assets/uni.png"
+                                                                    class="rounded-circle">
+                                                            </div>
+                                                        </div>
+                                                        <div class="d-flex flex-column justify-content-start ms-2"><span
+                                                                class="d-block font-weight-bold name">{{comments_item.first_name}}
+                                                                {{comments_item.last_name}} </span><span
+                                                                class="date text-black-50">Shared publicly -
+                                                                {{read.getFromNow(comments_item.created_date)}}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="p-2">
+                                                        <p class="comment-text content-text">{{comments_item.comment}}
+                                                        </p>
+                                                    </div>
+                                                    <hr class="mt-1 mb-0">
+                                                    <div class="mb-0 p-1">
+                                                        <div class="d-flex flex-row fs-12">
+                                                            <div class="like p-0 cursor"
+                                                                (click)="show_sub_comment=comments_item.id"><i
+                                                                    class=" mdi mdi-comment-processing-outline "></i><span>Reply</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row" *ngIf="comments_item.sub.length>0">
+                                                    <div class="ms-auto mb-0 py-0 col-11">
+
+                                                        <div class="bg-white mb-1 border br-min p-2"
+                                                            *ngFor="let comm_sub_i of comments_item.sub ">
+                                                            <div class="d-flex flex-row user-info">
+                                                                <div>
+                                                                    <div *ngIf="comm_sub_i.dp">
+                                                                        <img width="40" class="rounded-circle"
+                                                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{comm_sub_i.dp}}">
+                                                                    </div>
+
+                                                                    <div *ngIf="!comm_sub_i.dp">
+                                                                        <img width="40" src="assets/uni.png"
+                                                                            class="rounded-circle">
+                                                                    </div>
+                                                                </div>
+                                                                <div
+                                                                    class="d-flex flex-column justify-content-start ms-2">
+                                                                    <span
+                                                                        class="d-block font-weight-bold name">{{comm_sub_i.first_name}}
+                                                                        {{comm_sub_i.last_name}} </span><span
+                                                                        class="date text-black-50">Shared publicly -
+                                                                        {{read.getFromNow(comm_sub_i.created_date)}}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="mt-2">
+                                                                <p class="comment-text">{{comm_sub_i.comment}}</p>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                                <div class="row" *ngIf="show_sub_comment==comments_item.id">
+                                                    <div class="ms-auto col-10">
+                                                        <textarea #sub_comment_value
+                                                            class="ms-auto form-control ms-1 shadow-none textarea"></textarea>
+
+                                                        <div class="my-2 text-right">
+                                                            <button [disabled]="postLoader"
+                                                                class="btn btn-light me-1 btn-sm shadow-none"
+                                                                (click)="show_sub_comment=null;sub_comment_value.value=''"
+                                                                type="button">Cancel</button>
+                                                            <button [disabled]="postLoader"
+                                                                class="btn btn-primary btn-sm shadow-none"
+                                                                (click)="submitComment(sub_comment_value.value,'post_sub_comment',show_sub_comment);sub_comment_value.value=''"
+                                                                type="button">Post
+                                                                comment</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </ng-container>
+
+                                            <div class="bg-light br-min p-2 mt-0" *ngIf="!show_sub_comment">
+                                                <div class="d-flex flex-row align-items-start">
+                                                    <div>
+                                                        <div *ngIf="CU.dp">
+                                                            <img width="40" class="rounded-circle"
+                                                                src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{CU.dp}}">
+                                                        </div>
+                                                        <div *ngIf="!CU.dp">
+                                                            <img width="40" src="assets/uni.png" class="rounded-circle">
+                                                        </div>
+                                                    </div>
+                                                    <textarea #comment_value placeholder="Enter your comment"
+                                                        class="form-control ms-1 shadow-none" rows="4"></textarea>
+                                                </div>
+                                                <div class="mt-2 text-right">
+                                                    <button [disabled]="postLoader"
+                                                        class="btn btn-primary btn-sm shadow-none"
+                                                        (click)="submitComment(comment_value.value,'post_comment',taskID);comment_value.value=''"
+                                                        type="button">Post
+                                                        comment</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div [class.d-none]="current_tab!='doc'">
+                    <app-attachdoc (changer)="docCheck($event)" [id]="taskID" doc_for="task"></app-attachdoc>
+                    <div class="mt-3 br-min p-0">
+                        <app-attachlist view_type="minimal" [id]="taskID" doc_for="task"
+                            [reload]="doc_reloader"></app-attachlist>
+                    </div>
+                </div>
+
+                <div [class.d-none]="current_tab!='log'">
+
+                    <div class="col-6 mt-3">
+                        <p class="fw-bold mb-2"> <i class="feather icon-monitor"></i> Activity Log</p>
+
+                        <table class="table table-small table-bordereed">
+                            <tbody>
+                                <tr>
+                                    <td>Task Created </td>
+                                    <td> {{read.getFormattedDate(task_data.created_date) }} </td>
+                                    <td>
+                                        <div class="d-flex v-center">
+                                            <div *ngIf="added_by.dp">
+                                                <img width="30" class="rounded-circle"
+                                                    src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{added_by.dp}}">
+                                            </div>
+                                            <div *ngIf="!added_by.dp">
+                                                <img width="30" src="assets/uni.png" class="rounded-circle">
+                                            </div>
+                                            <span class="gap"></span>
+                                            <div>
+                                                {{ added_by.first_name }} {{ added_by.last_name }}
+                                            </div>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                                <tr *ngIf="task_data.modified_date">
+                                    <td>Last modifeid</td>
+                                    <td> {{read.getFormattedDate(task_data.modified_date) }} </td>
+                                    <td>
+                                        <div class="d-flex v-center">
+                                            <div *ngIf="modified_by.dp">
+                                                <img width="30" class="rounded-circle"
+                                                    src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{modified_by.dp}}">
+                                            </div>
+                                            <div *ngIf="!modified_by.dp">
+                                                <img width="30" src="assets/uni.png" class="rounded-circle">
+                                            </div>
+                                            <span class="gap"></span>
+                                            <div>
+                                                {{ modified_by.first_name }} {{ modified_by.last_name }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <ng-container *ngIf="assign_history ">
+                                    <tr *ngFor="let each_history of assign_history">
+                                        <td> Previously Assigned </td>
+                                        <td> {{read.getFormattedDate(each_history.assign_date) }} </td>
+                                        <td>
+                                            <div class="d-flex v-center">
+                                                <div *ngIf="each_history.dp">
+                                                    <img width="30" class="rounded-circle"
+                                                        src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{each_history.dp}}">
+                                                </div>
+                                                <div *ngIf="!each_history.dp">
+                                                    <img width="30" src="assets/uni.png" class="rounded-circle">
+                                                </div>
+                                                <span class="gap"></span>
+                                                <div>
+                                                    {{ each_history.full_name }}
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

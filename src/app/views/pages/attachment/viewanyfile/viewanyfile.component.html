@@ -1,0 +1,52 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag >
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-capitalize text-white">
+                {{ doc_data.doc_name?doc_data.doc_name:doc_data.slug }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeClean()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="container p-3" mat-dialog-content>
+        <div class="watermark-wrapper">
+            <div class="watermark">CLASSIFIED DOCUMENT</div>
+
+            <div class="row no-gutters">
+                <div class="col-12">
+                    <div class="text-center filecenter bg-light p-4"
+                        *ngIf="doc_data.file_format!='pdf' && read.checkFile(doc_data.file_format)!='image'">
+                        <div>
+                            <img width="80" src="assets/doc.png" *ngIf="read.checkFile(doc_data.file_format)=='doc'">
+                            <img src="assets/xls.png" *ngIf="read.checkFile(doc_data.file_format)=='spreadsheet'">
+                            <img src="assets/eml.png" *ngIf="read.checkFile(doc_data.file_format)=='email'">
+                        </div>
+                        <p class="text-muted"> You cannot access this type of file in browser <span
+                                class="p-0 text-primary bold pointer text-underline" (click)="downloadnow=true"> Click
+                                here to download </span> </p>
+                    </div>
+                    <div class="img-full text-center">
+                        <img src="{{read.getURLs().base_url}}uploads/{{doc_data.file_1}}"
+                            *ngIf="read.checkFile(doc_data.file_format)=='image'">
+                        <div *ngIf="load_iframe">
+                            <iframe width="100%" *ngIf="doc_data.file_format=='pdf' || downloadnow "
+                                [class.iframepdf]="doc_data.file_format=='pdf'" frameBorder="0"
+                                [src]="sanitized"></iframe>
+                        </div>
+
+                    </div>
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

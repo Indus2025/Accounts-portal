@@ -1,0 +1,39 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-accounts py-2 px-3 d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn btn-text p-0 text-danger pointer">
+                Close <i class="feather icon-x-square"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+
+        <div *ngIf="existing_customer.length>0">
+            <span class="error-object">There are {{existing_customer.length}}
+                {{read.SorP(existing_customer.length, ' customer') }}
+                with same phone number</span>
+            <table class="table table-small table-bordered">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Alt. Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let existing_customer_item of existing_customer">
+                        <td>{{existing_customer_item.name}}</td>
+                        <td>{{existing_customer_item.phone_1}}</td>
+                        <td>{{existing_customer_item.phone_2}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        
+    </div>
+</div>

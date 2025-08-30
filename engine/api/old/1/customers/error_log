@@ -1,0 +1,98 @@
+[22-Jun-2024 00:39:03 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 2
+[22-Jun-2024 00:39:03 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 2
+[22-Jun-2024 00:39:03 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 2
+[22-Jun-2024 00:39:03 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 3
+[22-Jun-2024 00:39:07 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 2
+[22-Jun-2024 00:39:07 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 2
+[22-Jun-2024 00:39:07 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 2
+[22-Jun-2024 00:39:07 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 3
+[22-Jun-2024 00:39:14 UTC] PHP Warning:  include(../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 2
+[22-Jun-2024 00:39:14 UTC] PHP Warning:  include(../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 2
+[22-Jun-2024 00:39:14 UTC] PHP Warning:  include(): Failed opening '../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 2
+[22-Jun-2024 00:39:14 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 3
+[22-Jun-2024 00:39:19 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 2
+[22-Jun-2024 00:39:19 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 2
+[22-Jun-2024 00:39:19 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 2
+[22-Jun-2024 00:39:19 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 3
+[22-Jun-2024 00:39:22 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 2
+[22-Jun-2024 00:39:22 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 2
+[22-Jun-2024 00:39:22 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 2
+[22-Jun-2024 00:39:22 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 3
+[22-Jun-2024 00:39:27 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 2
+[22-Jun-2024 00:39:27 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 2
+[22-Jun-2024 00:39:27 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 2
+[22-Jun-2024 00:39:27 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 3
+[22-Jun-2024 00:39:29 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 2
+[22-Jun-2024 00:39:29 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 2
+[22-Jun-2024 00:39:29 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 2
+[22-Jun-2024 00:39:29 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 3
+[23-Jun-2024 23:48:55 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 2
+[23-Jun-2024 23:48:55 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 2
+[23-Jun-2024 23:48:55 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 2
+[23-Jun-2024 23:48:55 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_customer.php on line 3
+[23-Jun-2024 23:48:57 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 2
+[23-Jun-2024 23:48:57 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 2
+[23-Jun-2024 23:48:57 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 2
+[23-Jun-2024 23:48:57 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/add_document.php on line 3
+[23-Jun-2024 23:48:59 UTC] PHP Warning:  include(../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 2
+[23-Jun-2024 23:48:59 UTC] PHP Warning:  include(../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 2
+[23-Jun-2024 23:48:59 UTC] PHP Warning:  include(): Failed opening '../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 2
+[23-Jun-2024 23:48:59 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/customer_quickview.php on line 3
+[23-Jun-2024 23:49:01 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 2
+[23-Jun-2024 23:49:01 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 2
+[23-Jun-2024 23:49:01 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 2
+[23-Jun-2024 23:49:01 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/list_customers.php on line 3
+[23-Jun-2024 23:49:04 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 2
+[23-Jun-2024 23:49:04 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 2
+[23-Jun-2024 23:49:04 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 2
+[23-Jun-2024 23:49:04 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/quick_view.php on line 3
+[23-Jun-2024 23:49:06 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 2
+[23-Jun-2024 23:49:06 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 2
+[23-Jun-2024 23:49:06 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 2
+[23-Jun-2024 23:49:06 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer.php on line 3
+[23-Jun-2024 23:49:09 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 2
+[23-Jun-2024 23:49:09 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 2
+[23-Jun-2024 23:49:09 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 2
+[23-Jun-2024 23:49:09 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/1/customers/view_customer_modal.php on line 3

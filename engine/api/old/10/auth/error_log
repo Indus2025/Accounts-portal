@@ -1,0 +1,28 @@
+[22-Jun-2024 00:42:35 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 2
+[22-Jun-2024 00:42:35 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 2
+[22-Jun-2024 00:42:35 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 2
+[22-Jun-2024 00:42:35 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 3
+[22-Jun-2024 00:42:40 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 2
+[22-Jun-2024 00:42:40 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 2
+[22-Jun-2024 00:42:40 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 2
+[22-Jun-2024 00:42:40 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 3
+[23-Jun-2024 23:51:26 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 2
+[23-Jun-2024 23:51:26 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 2
+[23-Jun-2024 23:51:26 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 2
+[23-Jun-2024 23:51:26 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/login.php on line 3
+[23-Jun-2024 23:51:29 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 2
+[23-Jun-2024 23:51:29 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 2
+[23-Jun-2024 23:51:29 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 2
+[23-Jun-2024 23:51:29 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/10/auth/validity.php on line 3

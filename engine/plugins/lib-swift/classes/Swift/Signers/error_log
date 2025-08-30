@@ -1,0 +1,6 @@
+[21-Jun-2024 07:09:05 UTC] PHP Fatal error:  Interface 'Swift_Signer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Signers/BodySigner.php on line 16
+[21-Jun-2024 07:09:07 UTC] PHP Fatal error:  Interface 'Swift_Signers_HeaderSigner' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Signers/DKIMSigner.php on line 16
+[21-Jun-2024 07:09:09 UTC] PHP Fatal error:  Interface 'Swift_Signers_HeaderSigner' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Signers/DomainKeySigner.php on line 16
+[21-Jun-2024 07:09:11 UTC] PHP Fatal error:  Interface 'Swift_Signer' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Signers/HeaderSigner.php on line 16
+[21-Jun-2024 07:09:13 UTC] PHP Fatal error:  Class 'Swift_Signers_DKIMSigner' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Signers/OpenDKIMSigner.php on line 17
+[21-Jun-2024 07:09:15 UTC] PHP Fatal error:  Interface 'Swift_Signers_BodySigner' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Signers/SMimeSigner.php on line 18

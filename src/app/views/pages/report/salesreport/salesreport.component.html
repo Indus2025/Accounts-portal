@@ -1,0 +1,953 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading...</span>
+    </div>
+</div>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Home</a></li>
+        <li class="breadcrumb-item active">Report</li>
+        <li class="breadcrumb-item active" [routerLink]="['/report/overview/sales-report']" aria-current="page">Sales
+            Report</li>
+    </ol>
+</nav>
+
+
+<div class="row grid-margin mb-0">
+    <div class="col-md-12 px-0 ">
+
+        <div class="d-flex py-1 ps-1 v-center bg-light">
+
+            <div ngbDropdown class="bg-gray-100">
+                <button id="dropdownBasicFin" ngbDropdownToggle type="button" class="fw-bolder btn btn-sm btn-text">
+                    Financial Year / <span class="text-primary">{{ selectedFinancialYears.length > 0 ? selectedFinancialYears.join(', ') : 'All Years' }}</span>
+                </button>
+                <div ngbDropdownMenu aria-labelledby="dropdownBasicFin">
+                    <div *ngFor="let year of generalService.fyList()">
+                        <mat-checkbox
+                            [checked]="selectedFinancialYears.includes(year.toString())"
+                            (change)="onFinancialYearCheckboxChange(year.toString())">
+                            {{ year }}
+                        </mat-checkbox>
+                    </div>
+                    <button type="button" class="btn btn-light btn-block btn-sm mt-2"
+                        (click)="applyFinancialYearFilter()">
+                        Filter
+                    </button>
+                    <button type="button" class="btn btn-danger btn-block btn-sm mt-2"
+                        (click)="clearFinancialYearFilter()"
+                        *ngIf="selectedFinancialYears.length > 0">
+                        Clear
+                    </button>
+                </div>
+            </div>
+            <span class="ms-1"></span>
+            <div ngbDropdown>
+                <button type="button" id="adropdownBasicFin" ngbDropdownToggle
+                    class="fw-bolder btn btn-sm btn-dark no-radius">
+                    Date Filter
+                </button>
+                <div ngbDropdownMenu aria-labelledby="adropdownBasicFin">
+                    <input type="date" class="form-control mb-1" #date1 [value]="filter.start_date">
+                    <input type="date" class="form-control" #date2 [value]="filter.end_date">
+                    <button class="mt-1 btn btn-block btn-sm btn-light" (click)="dateRange(date1.value,date2.value)"
+                        type="button"> Filter </button>
+                    <button *ngIf="filter.start_date && filter.end_date " class="mt-1 btn btn-block btn-sm btn-danger"
+                        (click)="dateRange(null,null)" type="button">
+                        Clear </button>
+                </div>
+            </div>
+            <span class="ms-1"></span>
+            <div ngbDropdown class="bg-gray-100">
+                <button type="button" class="fw-bolder btn btn-sm btn-text" id="dropdownBasicCom" ngbDropdownToggle>
+                    Branch / <span class="text-primary text-capitalize">{{ filter.branch?filter.branch:'All Branch'
+                        }}</span> </button>
+                <div ngbDropdownMenu aria-labelledby="dropdownBasicCom">
+                    <button *ngFor="let branch of branches_array" (click)="navigate('branch',branch.slug)"
+                        ngbDropdownItem>{{branch.name}}
+                    </button>
+                    <button (click)="navigate('branch',null)" ngbDropdownItem>All Branches</button>
+                </div>
+            </div>
+            <span class="ms-1"></span>
+            <div ngbDropdown class="bg-gray-100">
+                <button type="button" class="fw-bolder btn btn-sm btn-text" id="dropdownBasicSou" ngbDropdownToggle>
+                    <i class="feather icon-chevron-down"></i> {{ filter.source?filter.source:'All Sources'}} </button>
+                <div ngbDropdownMenu aria-labelledby="dropdownBasicSou">
+                    <button *ngFor="let lead_source_item of lead_source"
+                        (click)="navigate('source',lead_source_item.short)" ngbDropdownItem>{{lead_source_item.name}}
+                    </button>
+                    <button (click)="navigate('source',null)" ngbDropdownItem>All Sources</button>
+                </div>
+            </div>
+            <span class="ms-1"></span>
+            <button (click)="navigateViewAgents()" *ngIf="selected_agents_view.length>0"
+                class="btn-dark no-radius btn btn-sm" type="button">{{
+                selected_agents_view.length }} Agents Selected </button>
+
+
+
+            <span class="filler"></span>
+            <span class="gap"></span>
+            <p *ngIf="!loader" class=" fw-bolder mb-0 text-sm"> {{ resultsLength }} {{ read.SorP(resultsLength,'result')
+                }}
+                found
+            </p>
+            <span class="gap"></span>
+            <div class="pe-1 d-flex">
+                <button class="me-1 no-radius btn btn-success btn-sm" (click)="downloadCSV()">
+                    Export
+                    <i class="feather icon-download"></i>
+                </button>
+                <button class="me-1 no-radius btn btn-primary btn-sm" (click)="columns_settings=!columns_settings">
+                    Column Settings
+                    <i class="feather icon-settings"></i>
+                </button>
+                <button class="no-radius btn btn-light bg-white btn-sm" (click)="loadData()"> Refresh
+                    <i class="feather icon-refresh-cw"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive table-fixo-rep">
+
+            <table *ngIf="!loader" mat-table [dataSource]="data" class="mt-0 pt-0 table-excel table table-responsive "
+                matSortDisableClear>
+                <ng-container matColumnDef="agent" sticky>
+                    <th mat-header-cell *matHeaderCellDef class="user-select-none">
+
+                        <div class="pointer d-flex v-center ">
+                            <span *ngIf="selected_agents_view.length>0" class=" me-2 text-ml text-white"
+                                (click)="selectAllAgentView()">
+                                <i class="feather icon-check-square"></i>
+                            </span>
+                            <span *ngIf="selected_agents_view.length==0" class=" me-2 text-ml text-white"
+                                (click)="selectAllAgentView()">
+                                <i class="feather icon-square"></i>
+                            </span>
+                            <span (click)="openSelect()"> <i class="mdi mdi-arrow-down-drop-circle"></i> Agent
+                                Name</span>
+                            <span class="filler"></span>
+                            <i class="feather icon-x" *ngIf="agent_select"></i>
+                        </div>
+                        <div *ngIf="agent_select">
+                            <div class="bg-white p-1 text-left shadow-lg custom-selectbox">
+                                <div>
+                                    <input type="text" (keyup)="searchAgent($event)" class="form-control"
+                                        placeholder="Search here">
+                                </div>
+                                <div class="d-flex v-center py-1">
+                                    <button *ngIf="selectedItems.length>0" class="me-1 btn-xs btn btn-outline-dark"
+                                        (click)="selectedItems=[]">
+                                        Unselect
+                                        all</button>
+                                    <button *ngIf="selectedItems.length<users_list.length"
+                                        class="btn btn-xs btn-outline-dark" (click)="generateAgents()"> Select
+                                        all</button>
+                                    <span class="filler"></span>
+                                    <span class="text-muted text-sm me-2">{{ selectedItems.length }} Selected</span>
+                                    <button class="btn btn-sm btn-light" (click)="agent()"> Filter</button>
+                                </div>
+                                <div class="custom-selectbox-result">
+                                    <div *ngFor="let ag_item of users_list">
+                                        <mat-checkbox [checked]="checkisSelected(ag_item.userID)"
+                                            (change)="selectAgent(ag_item.userID)" class="text-ml text-dark">
+                                            {{ag_item.fullname }}
+                                        </mat-checkbox>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="descent-width z-index-998 bg-light">
+                        <div class="d-flex v-center">
+                            <div>
+                                <span *ngIf="checkisSelectedView(row.userID)" (click)="selectAgentView(row.userID)"
+                                    class="me-1 text-ml text-success"><i class="feather icon-check-square"></i>
+                                </span>
+                                <span *ngIf="!checkisSelectedView(row.userID)" (click)="selectAgentView(row.userID)"
+                                    class="me-1 text-ml text-dark"><i class="feather icon-square"></i>
+                                </span>
+                                <img width="30" *ngIf="row.dp" class="rounded-circle"
+                                    src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                                <img width="30" src="assets/uni.png" class="rounded-circle" *ngIf="!row.dp">
+                            </div>
+                            <span class=" mx-1"></span>
+                            <p class="fw-bold mb-0 no-wrap">
+                                {{ row.user_name | strictCapitalize | slice:0:25 }}
+                            </p>
+                            <span class="filler"></span>
+                            <span class="text-xs text-muted">{{ row.branch }}</span>
+                        </div>
+                    </td>
+                    <td mat-footer-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                Table Total
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                Overall Total
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="reporting_manager" sticky>
+                    <th mat-header-cell *matHeaderCellDef class="user-select-none">
+                        <div (click)="openRPMSelect()" class="pointer d-flex v-center ">
+                            <span> <i class="mdi mdi-arrow-down-drop-circle"></i> Reporting Manager</span>
+                            <span class="filler"></span>
+                            <i class="feather icon-x" *ngIf="rpm_select"></i>
+                        </div>
+                        <div *ngIf="rpm_select">
+                            <div class="bg-white p-1 text-left shadow-lg custom-selectbox">
+                                <div>
+                                    <input type="text" (keyup)="searchAgent($event)" class="form-control"
+                                        placeholder="Search here">
+                                </div>
+                                <div class="d-flex v-center py-1">
+                                    <button *ngIf="selectedItems.length>0" class="me-1 btn-xs btn btn-outline-dark"
+                                        (click)="selectedItems=[]">
+                                        Unselect
+                                        all</button>
+                                    <button *ngIf="selectedItems.length<users_list.length"
+                                        class="btn btn-xs btn-outline-dark" (click)="generateAgents()"> Select
+                                        all</button>
+                                    <span class="filler"></span>
+                                    <span class="text-muted text-sm me-2">{{ selectedItems.length }} Selected</span>
+                                    <button class="btn btn-sm btn-light" (click)="filterRPM()"> Filter</button>
+                                </div>
+                                <div class="custom-selectbox-result">
+                                    <div *ngFor="let ag_item of users_list">
+                                        <mat-checkbox [checked]="checkisSelected(ag_item.userID)"
+                                            (change)="selectAgent(ag_item.userID)" class="text-ml text-dark">
+                                            {{ag_item.fullname }}
+                                        </mat-checkbox>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="descent-width z-index-998 bg-light">
+                        <div class="d-flex v-center">
+                            <p class="fw-bold mb-0 no-wrap">
+                                {{ row.rpm_name | slice:0:35 }}
+                            </p>
+                        </div>
+                    </td>
+                    <td mat-footer-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="deals">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('total_deals')">
+                        <div class=" ps-0 d-flex v-center">
+                            Deals Count
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="d-flex">
+                            {{ row.total_deals }} {{ read.SorP(row.total_deals,'Deal') }}
+                            <span class="filler"></span>
+                            <span *ngIf="row.total_deals==0"> <i class="feather icon-thumbs-down text-danger"></i>
+                            </span>
+                            <span *ngIf="row.total_deals>0"> <i class="feather icon-thumbs-up text-success"></i>
+                            </span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_deals }} {{ read.SorP(footer.total_deals,'Deal') }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                {{ overall_footer.count }} {{ read.SorP(overall_footer.count,'Deal') }}
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="deal_value">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('total_value')">
+                        <div class=" ps-0 d-flex v-center">
+                            Deal Value
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        {{ row.total_value | number:'1.0-0' }}
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_value | number:'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                {{ overall_footer.deal_value | number:'1.0-0' }}
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="listing_cost">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('listing_cost')">
+                        <div class=" ps-0 d-flex v-center">
+                            Listing Cost
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        {{ row.listing_cost | number:'1.0-0' }}
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_addit | number:'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                {{ footer.total_addit | number:'1.0-0' }}
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="total_commission">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('total_commission')">
+                        <div class=" ps-0 d-flex v-center">
+                            Total Commission
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="widthe-man ">
+                        <div class="v-center d-flex nowrap">
+                            <span>
+                                {{ row.total_commission | number:'1.0-0' }}
+                            </span>
+                            <span class="filler"></span>
+                            <span class="text-primary">{{
+                                read.findPercentage(row.total_commission,row.total_value)
+                                | number:'1.2-2' }}% </span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_commission | number:'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                <div class="v-center d-flex nowrap">
+                                    {{ overall_footer.total_commission | number:'1.0-0' }}
+                                    <span class="filler"></span>
+                                    {{ read.findPercentage(overall_footer.total_commission,overall_footer.deal_value) |
+                                    number:'1.1-1' }}%
+                                </div>
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="ext_sharing">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('total_external')">
+                        <div class=" ps-0 d-flex v-center">
+                            External Sharing
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="widthe-man">
+                        <div class="v-center d-flex nowrap">
+                            <span>
+                                {{ row.total_external | number:'1.0-0' }}
+                            </span>
+                            <span class="filler"></span>
+                            <span class="text-primary">{{
+                                read.findPercentage(row.total_external,row.total_value)
+                                | number:'1.2-2' }}% </span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.external_share | number:'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                <div class="d-flex nowrap v-center"> {{ overall_footer.external_share | number:'1.0-0'
+                                    }} <span class="filler">
+                                    </span>
+                                    {{
+                                    read.findPercentage(overall_footer.external_share,overall_footer.total_commission) |
+                                    number:'1.2-2' }}%
+                                </div>
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="deal_commission_gross">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('gross_commission')">
+                        <div class=" ps-0 d-flex v-center">
+                            Gross Commission
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="widthe-man">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.gross_commission | number:'1.0-0' }}
+                            <span class="filler"></span>
+                            <span class="text-primary">{{
+                                read.findPercentage(row.gross_commission,row.total_value)
+                                | number:'1.2-2' }}% </span>
+                        </div>
+                    </td>
+
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.gross_commission | number:'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                <div class="d-flex nowrap v-center">
+                                    {{ overall_footer.gross_commission | number:'1.0-0' }}
+                                    <span class="filler">
+                                    </span>
+                                    {{
+                                    read.findPercentage(overall_footer.gross_commission,overall_footer.total_commission)
+                                    |
+                                    number:'1.2-2' }}%
+                                </div>
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="other_agent_gross">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('other_agent_gross')">
+                        <div class=" ps-0 d-flex v-center">
+                            Other Agent gross
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.other_agent_gross | number:'1.0-0' }}
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_other_agent_gross | number:'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="main_agent_gross">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('main_agent_gross')">
+                        <div class=" ps-0 d-flex v-center">
+                            Main Agent Gross
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.main_agent_gross | number:'1.0-0' }}
+                        </div>
+                    </td>
+
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                <div class="d-flex v-center nowrap">
+                                    {{ footer.total_main_agent_gross | number:'1.0-0' }}
+                                    <span class="filler"></span>
+                                </div>
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="agent_commission">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('agent_commission')">
+                        <div class=" ps-0 d-flex v-center">
+                            Agent Commission
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.main_agent_commission_amount | number:'1.0-0' }}
+                        </div>
+                    </td>
+
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                <div class="d-flex v-center nowrap">
+                                    <span class="filler"></span>
+                                </div>
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="agent_incentive">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('agent_incentive')">
+                        <div class=" ps-0 d-flex v-center">
+                            Agent Incentive
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.incentive_amount?row.incentive_amount:0 | number:'1.0-0' }}
+                        </div>
+                    </td>
+
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                <div class="d-flex v-center nowrap">
+                                    <span class="filler"></span>
+                                </div>
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="overall_agent_gross_contribution">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('main_agent_gross')">
+                        <div class=" ps-0 d-flex v-center text-left">
+                            Gross Contribution
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="text-center nowrap">
+                            <span class="text-primary">
+                                {{ row.overall_gross_contribution | number:'1.1-1' }}%
+                            </span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut text-center">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_overall_gross_contribution | number:'1.1-1' }}%
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="main_agent_commission">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('main_agent_comm')">
+                        <div class=" ps-0 d-flex v-center">
+                            Agent Total Commission
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="widthe-man">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.main_agent_comm | number:'1.0-0' }}
+                            <span class="filler"></span>
+                            <span class="text-primary">{{
+                                read.findPercentage(row.main_agent_comm,row.main_agent_gross)
+                                | number:'1.2-2' }}% </span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                <div class="d-flex">
+                                    {{ footer.total_main_agent_comm | number:'1.0-0' }}
+                                    <span class="filler"></span>
+                                    {{ read.findPercentage(footer.total_main_agent_comm,footer.total_main_agent_gross)
+                                    | number:'1.2-2' }}%
+                                </div>
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="net_indus">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('net_indus')">
+                        <div class=" ps-0 d-flex v-center">
+                            Net Indus
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="widthe-man">
+                        <div class="v-center d-flex nowrap">
+                            <span>
+                                {{ row.net_indus | number:'1.0-0' }}
+                            </span>
+                            <span class="filler"></span>
+                            <span class="text-primary">{{
+                                read.findPercentage(row.net_indus,row.main_agent_gross)
+                                | number:'1.1-1' }}% </span>
+
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                <div class="v-center d-flex nowrap">
+                                    {{ footer.total_net_indus | number:'1.0-0' }}
+                                    <span class="filler"></span>
+                                    {{ read.findPercentage(footer.total_net_indus,footer.total_main_agent_gross)
+                                    | number:'1.2-2' }}%
+                                </div>
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                {{ overall_footer.net_indus | number:'1.0-0' }}
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="overall_agent_net_contribution">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('net_indus')">
+                        <div class=" ps-0 d-flex text-left v-center">
+                            <!-- Overall Agent<br> -->
+                            Net Contribution
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="text-center  nowrap">
+                            <span class="text-primary">
+                                {{ row.overall_net_contribution | number
+                                :'1.2-2' }}%
+                            </span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut text-center">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.total_overall_net_contribution | number : '1.2-2' }}%
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="monthly_avg_gross_to_indus">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('monthly_avg')">
+                        <div class=" ps-0 d-flex text-left v-center">
+                            Monthly Avg Gross
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.monthly_avg | number :'1.0-0' }}
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.monthly_avg_total | number :'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                                <!-- {{ footer.monthly_avg_total | number :'1.0-0' }} -->
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="monthly_avg_net_to_indus">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('monthly_avg')">
+                        <div class=" ps-0 d-flex v-center">
+                            Monthly Avg Net
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.monthly_net_indus | number :'1.0-0' }}
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                                {{ footer.monthly_avg_net_total | number :'1.0-0' }}
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <div class=" ps-0 d-flex v-center">
+                            <div ngbDropdown>
+                                <button type="button" class="text-white fw-bolder btn btn-sm btn-text"
+                                    id="dropdownBasicStatus" ngbDropdownToggle>
+                                    Status </button>
+                                <div ngbDropdownMenu aria-labelledby="dropdownBasicStatus">
+                                    <button (click)="navigate('status','ACT')" ngbDropdownItem>Active</button>
+                                    <button (click)="navigate('status','DEA')" ngbDropdownItem>Inactive</button>
+                                    <button (click)="navigate('status',null)" ngbDropdownItem>All</button>
+                                </div>
+                            </div>
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div *ngIf="row.status=='DEA'" class="bg-warning px-2 py-1 text-center">Inactive</div>
+                        <div *ngIf="row.status!='DEA'" class="bg-success px-2 py-1 text-center">Active</div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="number" sticky>
+                    <th mat-header-cell *matHeaderCellDef class="sm-td">
+                        <div class="d-flex text-center v-center">
+                            Sl No
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let index = index" class="bg-white sm-td text-center fw-bolder">
+                        {{index + 1}}
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut bg-white z-index-998 text-center">
+                            <span class="footer-table-a" (click)="toggleA()">
+                                <i class="feather icon-eye-off " *ngIf="row_a"></i>
+                                <i class="feather icon-eye" *ngIf="!row_a"></i>
+                            </span>
+                            <span *ngIf="row_b" class="footer-table-b" (click)="toggleB()">
+                                <i class="feather icon-eye-off" *ngIf="row_b"></i>
+                                <i class="feather icon-eye" *ngIf="!row_b"></i>
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="pandl">
+                    <th mat-header-cell *matHeaderCellDef (click)="sortTable('pandl')">
+                        <div class=" ps-0 d-flex v-center">
+                            Indivdual P&L
+                        </div>
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="main-td ">
+                        <div class="v-center d-flex nowrap">
+                            {{ row.profitability | number :'1.0-0' }}
+                            <span class="filler"></span>
+                        </div>
+                    </td>
+                    <td mat-header-cell *matFooterCellDef>
+                        <div class="footer-table-cut">
+                            <span class="footer-table-a" *ngIf="row_a">
+                            </span>
+                            <span class="footer-table-b" *ngIf="row_b">
+                            </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+
+
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100">
+                </tr>
+                <tr class="pointer user-select-none" mat-row *matRowDef="let row; columns: displayedColumns;"
+                    [class.selected_border]="row.id==selected_row" triggerElement (dblclick)="openAgent(row)"
+                    (click)="hiliteRow(row.id)">
+                </tr>
+                <ng-container *ngIf="!loader">
+                    <tr mat-footer-row *matFooterRowDef="displayedColumns; sticky: true">
+                    </tr>
+                </ng-container>
+            </table>
+            <ng-container *ngIf="loader">
+                <table class="table table-small">
+                    <tbody>
+                        <tr *ngFor="let in of read.counterArr(8) ;let i=index">
+                            <td *ngFor="let in of read.counterArr(11) ;let i = index">
+                                <div class="skeleton skeleton-text"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </ng-container>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+    <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+        <div class="row no-gutters">
+            <div class="col-md-12">
+                <div class="py-2">
+                    <h5 class="mb-0 mt-0 text-primary bold"> Re-arrange
+                        Columns</h5>
+                </div>
+                <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                    (cdkDropListDropped)="droptoProgress($event)">
+                    <ng-container *ngFor="let gs of displayedColumns">
+                        <div class="p-2 mb-1 bg-my-white  shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                            {{ generalService.removeUnderscore(gs) }}
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-3">
+            <h5 class=" text-primary bold mb-1"> Select Columns</h5>
+            <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+        </div>
+        <div class=" my-1">
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox [disabled]="true" [checked]="true" class="text-ml">
+                    Number
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'agent')" [checked]="columnExist('agent')" class="text-ml">
+                    Agent Name
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'deals')" [checked]="columnExist('deals')" class="text-ml">
+                    Deals Count
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'deal_value')" [checked]="columnExist('deal_value')"
+                    class="text-ml">
+                    Deal value
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'total_commission')"
+                    [checked]="columnExist('total_commission')" class="text-ml">
+                    Total commission
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'ext_sharing')" [checked]="columnExist('ext_sharing')"
+                    class="text-ml">
+                    Ext sharing
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'deal_commission_gross')"
+                    [checked]="columnExist('deal_commission_gross')" class="text-ml">
+                    Deal commission gross
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'other_agent_gross')"
+                    [checked]="columnExist('other_agent_gross')" class="text-ml">
+                    Other agent gross
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'main_agent_gross')"
+                    [checked]="columnExist('main_agent_gross')" class="text-ml">
+                    Main agent gross
+                </mat-checkbox>
+            </div>
+
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'agent_commission')"
+                    [checked]="columnExist('agent_commission')" class="text-ml">
+                    Agent Commission
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'agent_incentive')"
+                    [checked]="columnExist('agent_incentive')" class="text-ml">
+                    Agent Incentive
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'overall_agent_gross_contribution')"
+                    [checked]="columnExist('overall_agent_gross_contribution')" class="text-ml">
+                    Overall agent gross contribution
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'net_indus')" [checked]="columnExist('net_indus')"
+                    class="text-ml">
+                    Net Indus
+                </mat-checkbox>
+            </div>
+
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'overall_agent_net_contribution')"
+                    [checked]="columnExist('overall_agent_net_contribution')" class="text-ml">
+                    Overall agent net contribution
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'pandl')" [checked]="columnExist('pandl')" class="text-ml">
+                    Individual P&L
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'status')" [checked]="columnExist('status')"
+                    class="text-ml">
+                    Agent Status
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'monthly_avg_gross_to_indus')"
+                    [checked]="columnExist('monthly_avg_gross_to_indus')" class="text-ml">
+                    Monthly Avg Gross to Indus
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'monthly_avg_net_to_indus')"
+                    [checked]="columnExist('monthly_avg_net_to_indus')" class="text-ml">
+                    Monthly avg Net to Indus
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'listing_cost')" [checked]="columnExist('listing_cost')"
+                    class="text-ml">
+                    Listing Cost
+                </mat-checkbox>
+            </div>
+            <div class="each-column bg-my-white shadow-sm pt-2 px-4  mb-1">
+                <mat-checkbox (change)="customColumn($event,'reporting_manager')"
+                    [checked]="columnExist('reporting_manager')" class="text-ml">
+                    Reporting Manager
+                </mat-checkbox>
+            </div>
+            <div class="p-0">
+                <div class="my-1 bg-light d-flex">
+                    <span class="filler"></span>
+                    <button class="btn btn-danger me-1" (click)="columns_settings=!columns_settings">
+                        Cancel
+                    </button>
+                    <button class="btn btn-primary" (click)="save_preference()"
+                        [disabled]="!askto_save || pref_loader "> Save </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

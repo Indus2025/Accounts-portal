@@ -1,0 +1,114 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="blue-gradient2 text-white py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 ">
+                Expense
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-light" mat-dialog-content>
+
+        <div class="bg-light px-4 pt-2 pb-4">
+
+
+            <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                <div class="row">
+
+                    <div class="col-12">
+                        <div class="form-check pt-2 mt-2">
+                            <input type="checkbox" formControlName="pandl" class="form-check-input ">
+                            <label class="form-check-label" for="authCheck">
+                                Reflect only on Profit & Loss
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="d-flex">
+                            <label class="col-form-label">Expense category</label>
+                            <span class="filler"></span>
+                            <button (click)="createNew('expense_category')" class="btn-xs text-primary p-0 btn btn-text"
+                                type="button">Create
+                                New
+                            </button>
+                        </div>
+                        <ng-select class="pl-0 col-12" [multiple]="false" formControlName="expense_category"
+                            [items]="expense_category" bindLabel="name" bindValue="slug" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="d-flex">
+                            <label class="col-form-label">Expense Type</label>
+                            <span class="filler"></span>
+                            <button (click)="createNew('expense_type')" class="btn-xs text-primary p-0 btn btn-text"
+                                type="button">Create
+                                New
+                            </button>
+                        </div>
+                        <ng-select class="pl-0 col-12" [multiple]="false" formControlName="expense_type"
+                            [items]="expense_type" bindLabel="name" bindValue="slug" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="purpose" class="col-form-label"> Purpose
+                        </label>
+                        <input type="text" class="form-control" id="purpose" formControlName="purpose">
+                    </div>
+
+                    <div class="col-6 pe-1 ">
+                        <label for="amount" class="col-form-label"> Amount
+                        </label>
+                        <input type="text" class="form-control" id="amount" formControlName="pay_amount"
+                            placeholder="0.00">
+                    </div>
+
+                    <div class="col-6 ps-1">
+                        <label for="date" class="col-form-label">Date </label>
+                        <div class="input-group">
+                            <input (change)="setDate($event)" mask="d0/M0/0000" placeholder="dd/mm/yyyy"
+                                [showMaskTyped]="true" class="form-control" formControlName="pay_date">
+                        </div>
+                    </div>
+
+
+                    <div class="col-12">
+                        <label class="col-form-label">Paid to</label>
+                        <ng-select [items]="employees" bindLabel="full_name" formControlName="userid" bindValue="userID"
+                            [searchable]="true">
+                            <ng-template ng-option-tmp let-item="item">
+                                <p class="mb-0"> {{item.full_name}}</p>
+                            </ng-template>
+                        </ng-select>
+                    </div>
+
+
+
+                    <div class="col-sm-12">
+                        <label for="comment" class="col-form-label">Description</label>
+                        <textarea formControlName="comment" class="form-control" rows="6"></textarea>
+                    </div>
+
+                    <div class="col-sm-12 mt-3">
+                        <div class="d-flex">
+                            <span class="filler"></span>
+                            <button type="submit" [disabled]="addLoader" class="btn btn-secondary">
+                                Submit </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </form>
+
+
+        </div>
+    </div>
+</div>

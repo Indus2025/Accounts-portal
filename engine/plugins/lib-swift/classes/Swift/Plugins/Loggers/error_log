@@ -1,0 +1,2 @@
+[21-Jun-2024 11:02:54 UTC] PHP Fatal error:  Interface 'Swift_Plugins_Logger' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Plugins/Loggers/ArrayLogger.php on line 16
+[21-Jun-2024 11:03:07 UTC] PHP Fatal error:  Interface 'Swift_Plugins_Logger' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Plugins/Loggers/EchoLogger.php on line 16

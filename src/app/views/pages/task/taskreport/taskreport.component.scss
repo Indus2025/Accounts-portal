@@ -1,0 +1,56 @@
+.task-report-card {
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 1px;
+    text-align: center;
+    height: 100%;
+    h4 {
+        font-size: 35px;
+    }
+}
+.battery-chart {
+    border: 7px solid #ccc;
+    background-position: center;
+    height: 70px;
+    width: 210px;
+    background-repeat: no-repeat;
+    display: flex;
+    border-radius: 10px;
+    padding: 0px;
+    position: relative;
+    div {
+        padding-left: 2px;
+        font-size: 13px;
+        color: #fff;
+        display: flex;
+        text-align: center;
+        align-content: center;
+        align-self: center;
+        align-items: center;
+        height: 100% !important;
+        font-weight: bolder;
+    }
+
+    div:first-child {
+        border-top-left-radius: 1px;
+        border-bottom-left-radius: 1px;
+    }
+
+    div:last-child {
+        border-top-right-radius: 1px;
+        border-bottom-right-radius: 1px;
+    }
+}
+.battery-chart:after {
+    content: "";
+    height: 35px;
+    width: 8px;
+    background-color: #ccc;
+    position: absolute;
+    position: absolute;
+    top: 50%; /* Position it at 50% from the top */
+    transform: translateY(-50%); /* Adjust to vertically center */
+    right: -16px; /* Adjust the position as needed */
+    border-top-right-radius: 1px;
+    border-bottom-right-radius: 1px;
+}

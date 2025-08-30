@@ -1,0 +1,82 @@
+<div class="row">
+    <div class="col-12">
+        <div class="my-3"></div>
+
+
+        <div class="py-5 d-flex">
+            <div class="mr-2">
+                <img width="70" src="assets/budget.png">
+            </div>
+            <div class="pt-2 ps-3">
+                <h3 class="mb-1 text-primary"> Budget Forcasting </h3>
+                <p class="text-muted"> Check the <b>Fund/Budget</b> allocation from this particular deal
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-7">
+
+        <div *ngIf="final_actual_profit && final_actual_profit>0">
+
+
+
+            <table class="mt-4 table table-bordered table-medium table-striped">
+                <thead>
+                    <tr>
+                        <td colspan="2">
+                            <h4> Net Indus Profit </h4>
+                        </td>
+                        <td>
+                            <h4> <sub>AED</sub> {{ final_actual_profit | number }} </h4>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td> <b class="text-danger">30%</b> of the Net Profit </td>
+                        <td> Indus Net Profit</td>
+                        <td class="fw-bold"> <sub class="text-muted">AED</sub> {{ indus_net | number }} </td>
+                    </tr>
+                    <tr>
+                        <td> <b class="text-danger">35%</b> of the Net Profit </td>
+                        <td> Personal Staff Expenses</td>
+                        <td class="fw-bold"> <sub class="text-muted">AED</sub> {{ personal_staff | number }} </td>
+                    </tr>
+                    <tr>
+                        <td> <b class="text-danger">20%</b> of the Net Profit </td>
+                        <td> Adevertising & Marketing expenses</td>
+                        <td class="fw-bold"> <sub class="text-muted">AED</sub> {{ ads_marketing | number }} </td>
+                    </tr>
+                    <tr>
+                        <td> <b class="text-danger">15%</b> of the Net Profit </td>
+                        <td> Other Operationsl Expenses</td>
+                        <td class="fw-bold"> <sub class="text-muted">AED</sub> {{ other_operations | number }} </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">
+                            <h4> </h4>
+                        </td>
+                        <td class="bg-primary">
+                            <h4> <sub>AED</sub> {{ final_actual_profit | number }} </h4>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+
+
+    </div>
+
+    <div class="col-5">
+        <div>
+            <apx-chart [series]="pieChartOptions.series" [labels]="pieChartOptions.labels"
+                [chart]="pieChartOptions.chart" [colors]="pieChartOptions.colors" [stroke]="pieChartOptions.stroke"
+                [legend]="pieChartOptions.legend" [dataLabels]="pieChartOptions.dataLabels">
+            </apx-chart>
+        </div>
+    </div>
+</div>

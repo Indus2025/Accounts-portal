@@ -1,0 +1,9 @@
+<table class="table">
+    <tbody>
+        <ng-container *ngFor="let missing_data_item of missing_data ">
+            <tr *ngIf="missing_data_item.total>missing_data_item.score">
+                <td> {{ missing_data_item.title }} {{ missing_data_item.score }}/{{ missing_data_item.total }} </td>
+            </tr>
+        </ng-container>
+    </tbody>
+</table>

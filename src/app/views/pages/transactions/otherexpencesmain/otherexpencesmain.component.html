@@ -1,0 +1,52 @@
+<div class="sharing">
+    <div class="d-flex mb-1">
+        <h5 class="mb-0"
+            alt="Direct expense related to the particular deal. Token Fee, Travel expenses,allowance, EJARI fee etc">
+            Other External Expenses
+        </h5>
+
+        <span class="gap"></span>
+        <p> <i class="feather icon-info"></i>
+            <span class="text-danger text-sm"> This amount will be deducted from the Total commission</span>
+        </p>
+    </div>
+    <table class="table table-dark mb-0 table-small">
+        <thead>
+            <tr>
+                <th>Purpose</th>
+                <th>Amount </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let other_item of other_list">
+                <td (click)="addOtherExpense()">{{other_item.purpose }} </td>
+                <td (click)="addOtherExpense()"> AED {{ other_item.amount | number
+                    }}
+                </td>
+                <td class="text-right">
+                    <button class="me-1 btn btn-primary btn-icon btn-xs" (click)="openVoucher(other_item)">
+                        <i class="mdi mdi-loupe"></i></button>
+                    <button
+                        [swal]="{ title: 'Delete Expense', text: 'Are you Sure you want to delete other expense', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                        (confirm)="updateAny({id:other_item.id,mode:'delete_expense'})"
+                        class="btn btn-danger btn-icon btn-xs">
+                        <i class="feather icon-trash"></i> </button>
+
+                </td>
+            </tr>
+        </tbody>
+        <tfoot *ngIf="other_list.length>0">
+            <tr>
+                <td> Total </td>
+                <td colspan="2"> AED {{ total_other_amount | number }} </td>
+            </tr>
+        </tfoot>
+    </table>
+    <div class="p-3 text-center text-muted bg-white" *ngIf="other_list.length==0">
+        <p>Other expenses are
+            is not addedd</p>
+        <button class="btn btn-sm btn-outline-dark mt-3" (click)="addOtherExpense()" type="button">
+            Add Expense <i class="feather icon-plus"></i> </button>
+    </div>
+</div>

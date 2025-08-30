@@ -1,0 +1,44 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white"> {{ input_data.invoice_number }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="px-3 bg-light" mat-dialog-content>
+
+
+
+        <div class="row">
+            <div class="col-md-12 mx-auto grid-margin">
+                <div class="bg-light py-3">
+
+                    <div class="d-flex mb-2">
+                        <span class="filler"></span>
+                        <button (click)="invoiceView()" *ngIf="!invoice_open" class="btn btn-sm btn-dark">
+                            View Invoice
+                        </button>
+                    </div>
+
+
+                    <div *ngIf="invoiceID">
+                        <app-invoiceclaim [id]="invoiceID" [type]="" (changer)="detectChange($event)">
+                        </app-invoiceclaim>
+                    </div>
+
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

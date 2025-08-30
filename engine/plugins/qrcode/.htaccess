@@ -1,0 +1,9 @@
+<IfModule mod_suphp.c>
+    suPHP_ConfigPath /home/indusinhouse/public_html/lab/accounts/engine/plugins/qrcode/
+    <Files php.ini>
+        order allow,deny
+        deny from all
+    </Files>
+</IfModule>
+
+AddHandler application/x-httpd-php74 .php

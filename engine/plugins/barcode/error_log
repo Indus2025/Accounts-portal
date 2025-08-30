@@ -1,0 +1,10 @@
+[12-Jul-2024 12:56:10 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function imagecreate() in /home/indusecosystem/public_html/accounts/engine/plugins/barcode/barcode.php:123
+Stack trace:
+#0 /home/indusecosystem/public_html/accounts/engine/plugins/barcode/barcode.php(21): barcode('', 'EJ0835', '50', 'horizontal', 'Code128B', false, '1')
+#1 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/barcode/barcode.php on line 123
+[12-Jul-2024 12:56:29 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function imagecreate() in /home/indusecosystem/public_html/accounts/engine/plugins/barcode/barcode.php:123
+Stack trace:
+#0 /home/indusecosystem/public_html/accounts/engine/plugins/barcode/barcode.php(21): barcode('', 'EK0570', '50', 'horizontal', 'Code128B', false, '1')
+#1 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/plugins/barcode/barcode.php on line 123

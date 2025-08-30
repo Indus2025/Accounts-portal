@@ -1,0 +1,22 @@
+<ng-select (change)="setSelectedUser($event)" class="width-100" [class]="input_class" [placeholder]="placeholder" [items]="user_list$ | async"
+    bindLabel="name" [multiple]="is_multiple" bindValue="id" [trackByFn]="trackByFn" [minTermLength]="minLengthTerm"
+    [loading]="userLoading" loadingText="Loading Users ..."
+    typeToSearchText="Please enter {{minLengthTerm}} or more characters" [typeahead]="fpInput$">
+    <ng-template ng-label-tmp let-item="item" let-clear="clear">
+        <span class="ng-value-label"> {{item.name}}</span>
+        <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+    </ng-template>
+    <ng-template class="border-bottom" ng-option-tmp let-item="item">
+        <h5 class="mb-0 text-dark text-ml"> {{item.name | ellipsis:35 }}</h5>
+        <p class="mb-0 text-dark text-capitalize" *ngIf="item.type!=''"> {{ item.type }} </p>
+        <p class="mb-0 text-dark" *ngIf="item.nationality!=''"> <b>Nationality</b> : {{ item.nationality }} </p>
+        <p class="mb-0 text-dark" *ngIf="item.passport!=''"> <b>Passport</b> : {{ item.passport }}
+        </p>
+        <p *ngIf="item.dob" class="mb-0 text-dark "> <b>DOB</b> : {{ read.getFormattedDateOnly(item.dob) }}
+        </p>
+    </ng-template>
+</ng-select>
+<button class="btn btn-sm btn-text text-capitalize text-primary px-0" *ngIf="add_option" type="button" (click)="openNewUser()"> <i
+        class="mdi mdi-plus"></i> Add {{ user_type }} </button>
+
+<!-- [(ngModel)]=" selected_user" -->

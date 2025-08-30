@@ -1,0 +1,198 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white"> Edit Invoice <i class="mdi mdi-chevron-right"></i> {{ data.deal_ref }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+
+
+        <form [formGroup]="invoiceForm" (ngSubmit)="addSubmit()">
+            <div class="p-3">
+                <div class="row">
+                    <div class="col-md-8">
+                        <label class="col-form-label">Invoice to</label>
+                        <ng-select (change)="setUser($event)" [items]="parties_list" [multiple]=false bindLabel="name"
+                            bindValue="id" formControlName="user_id" [virtualScroll]="true">
+                            <ng-template ng-label-tmp let-item="item" let-clear="clear">
+                                <span class="ng-value-label">{{item.name}}</span>
+                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                            </ng-template>
+                            <ng-template ng-option-tmp let-item="item">
+                                <p class="mb-0 text-primary"> {{item.name}} </p>
+                                <p class="mb-0 text-muted"> {{item.phone_1}}</p>
+                            </ng-template>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="col-form-label"> #TRN </label>
+                        <input type="text" class="form-control" formControlName="trn" placeholder="TRN">
+                    </div>
+
+                    <div class="col-md-12" *ngIf="other_user">
+                        <label class="col-form-label"> To User Name </label>
+                        <input type="text" class="form-control" formControlName="user_name" placeholder="Enter name">
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label for="invoice_address" class="col-sm-12 col-form-label">
+                            Invoice address</label>
+                        <div class="input-group">
+                            <input placeholder="Invoice address" class="form-control" formControlName="invoice_address">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-12 my-3" *ngIf="!ref_valid">
+                        <p class="text-danger"><b>Error : </b> Invoice reference number already used </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="col-form-label">Invoice type</label>
+                        <ng-select formControlName="invoice_type" [items]="['TAX INVOICE','PERFORMA INVOICE']"
+                            [searchable]="false">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="col-form-label">#Invoice Ref Number</label>
+                        <div class="width-100">
+                            <input (blur)="checkInvRef($any($event.target).value)" formControlName="ref"
+                                class="form-control" type="text" matInput>
+                        </div>
+                    </div>
+
+
+
+
+
+                    <div class="col-md-4">
+                        <label class="col-form-label">Percentage</label>
+                        <div class="width-100 input-group">
+                            <input formControlName="invoicing_percentage"
+                                (keyup)="calculateAmount($any($event).target.value)" class="form-control" type="text"
+                                matInput>
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="col-md-8">
+                        <label class="col-form-label">Amount</label>
+                        <div class="width-100 input-group">
+                            <input formControlName="invoicing_amount"
+                                (keyup)="calculatePercent($any($event).target.value)" class="form-control" type="text"
+                                matInput>
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">AED</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <label class="col-form-label">VAT (%)</label>
+                        <div class="width-100 input-group">
+                            <input class="form-control" [disabled]="true" [value]="vat_percentage" type="text" matInput>
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="col-form-label">VAT Amount</label>
+                        <div class="width-100 input-group">
+                            <input class="form-control" type="text" [disabled]="true" [value]="vat_amount" matInput>
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">AED</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="text-center rounded border p-3 mt-4 mb-2">
+                            <span class="text-sm text-muted">Total Amount = AED </span>
+                            <h2 class="text-primary">{{ total_invoicing_amount | number:'1.2-2' }} </h2>
+                        </div>
+                    </div>
+
+
+
+
+                    <div class="col-md-6">
+                        <label class="col-form-label">Bank Account</label>
+                        <ng-select [items]="bank_accounts" [multiple]=false bindLabel="bank_name" bindValue="id"
+                            formControlName="bank_account" [virtualScroll]="true">
+                            <ng-template ng-label-tmp let-item="item" let-clear="clear">
+                                <span class="ng-value-label">{{item.bank_name}}</span>
+                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                            </ng-template>
+                            <ng-template ng-option-tmp let-item="item">
+                                <p class="mb-0 text-primary"> {{item.bank_name}} </p>
+                                <p class="mb-0 text-muted"> {{item.account_number}}</p>
+                                <p class="mb-0 text-muted"> {{item.account_name}}</p>
+                            </ng-template>
+                        </ng-select>
+                    </div>
+
+
+                    <div class="col-sm-6">
+                        <label for="invoice_date" class="col-sm-12 col-form-label">
+                            Invoice date</label>
+                        <div class="input-group">
+                            <input mask="d0/M0/0000" placeholder="dd/mm/yyyy" [showMaskTyped]="true"
+                                class="form-control" formControlName="invoice_date">
+                        </div>
+                    </div>
+
+
+
+
+
+                    <div class="col-md-12">
+                        <label class="col-form-label">Note</label>
+                        <div class="width-100">
+                            <textarea placeholder="Enter invice note here" formControlName="note" class="form-control"
+                                rows="5"></textarea>
+                        </div>
+                    </div>
+
+                    <div *ngIf="!other_user" class="d-none">
+                        <input class="form-control" formControlName="user_name" placeholder="Enter name">
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="d-flex mt-2">
+                            <span class="filler"></span>
+                            <!-- [disabled]="!ref_valid" -->
+                            <button class="btn btn-primary" type="submit"> <span *ngIf="submitLoader">Saving...</span>
+                                <span *ngIf="!submitLoader">Update Invoice</span> </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </form>
+
+
+
+
+
+
+    </div>
+</div>

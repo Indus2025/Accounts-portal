@@ -1,0 +1,622 @@
+[
+    {
+        "quote": "Success is not the key to happiness. Happiness is the key to success. If you love what you are doing, you will be successful.",
+        "author": "Albert Schweitzer"
+    },
+    {
+        "quote": "The only place where success comes before work is in the dictionary.",
+        "author": "Vidal Sassoon"
+    },
+    {
+        "quote": "The best way to predict the future is to create it.",
+        "author": "Peter Drucker"
+    },
+    {
+        "quote": "The secret of business is to know something that nobody else knows.",
+        "author": "Aristotle Onassis"
+    },
+    {
+        "quote": "Success usually comes to those who are too busy to be looking for it.",
+        "author": "Henry David Thoreau"
+    },
+    {
+        "quote": "Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work. And the only way to do great work is to love what you do.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Opportunities don't happen. You create them.",
+        "author": "Chris Grosser"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "John D. Rockefeller"
+    },
+    {
+        "quote": "The secret of change is to focus all of your energy, not on fighting the old, but on building the new.",
+        "author": "Socrates"
+    },
+    {
+        "quote": "Success is not in what you have, but who you are.",
+        "author": "Bo Bennett"
+    },
+    {
+        "quote": "Your most unhappy customers are your greatest source of learning.",
+        "author": "Bill Gates"
+    },
+    {
+        "quote": "The only limit to our realization of tomorrow will be our doubts of today.",
+        "author": "Franklin D. Roosevelt"
+    },
+    {
+        "quote": "The way to get started is to quit talking and start doing.",
+        "author": "Walt Disney"
+    },
+    {
+        "quote": "The function of leadership is to produce more leaders, not more followers.",
+        "author": "Ralph Nader"
+    },
+    {
+        "quote": "You miss 100% of the shots you don't take.",
+        "author": "Wayne Gretzky"
+    },
+    {
+        "quote": "The best revenge is massive success.",
+        "author": "Frank Sinatra"
+    },
+    {
+        "quote": "The only thing worse than starting something and failing... is not starting something.",
+        "author": "Seth Godin"
+    },
+    {
+        "quote": "The greatest failure is the failure to try.",
+        "author": "William Shakespeare"
+    },
+    {
+        "quote": "A business that makes nothing but money is a poor business.",
+        "author": "Henry Ford"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk. In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Your time is limited, don't waste it living someone else's life.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Success is not the absence of failure; it's the persistence through failure.",
+        "author": "Aisha Tyler"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "Kenny Rogers"
+    },
+    {
+        "quote": "You can't connect the dots looking forward; you can only connect them looking backward. So you have to trust that the dots will somehow connect in your future.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Innovation distinguishes between a leader and a follower.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The best time to plant a tree was 20 years ago. The second best time is now.",
+        "author": "Chinese Proverb"
+    },
+    {
+        "quote": "The only way to do great work is to love what you do.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "I find that the harder I work, the more luck I seem to have.",
+        "author": "Thomas Jefferson"
+    },
+    {
+        "quote": "Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The question isn't who is going to let me; it's who is going to stop me.",
+        "author": "Ayn Rand"
+    },
+    {
+        "quote": "If you really look closely, most overnight successes took a long time.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk... In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Choose a job that you love, and you will never have to work a day in your life.",
+        "author": "Confucius"
+    },
+    {
+        "quote": "Success is not just about making money. It's about making a difference.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "The future belongs to those who believe in the beauty of their dreams.",
+        "author": "Eleanor Roosevelt"
+    },
+    {
+        "quote": "Success is not in what you have, but who you are.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "Your most unhappy customers are your greatest source of learning.",
+        "author": "Bill Gates"
+    },
+    {
+        "quote": "I am not a product of my circumstances. I am a product of my decisions.",
+        "author": "Stephen Covey"
+    },
+    {
+        "quote": "The only limit to our realization of tomorrow will be our doubts of today.",
+        "author": "Franklin D. Roosevelt"
+    },
+    {
+        "quote": "The function of leadership is to produce more leaders, not more followers.",
+        "author": "Ralph Nader"
+    },
+    {
+        "quote": "You miss 100% of the shots you don't take.",
+        "author": "Wayne Gretzky"
+    },
+    {
+        "quote": "The best revenge is massive success.",
+        "author": "Frank Sinatra"
+    },
+    {
+        "quote": "The only thing worse than starting something and failing... is not starting something.",
+        "author": "Seth Godin"
+    },
+    {
+        "quote": "The greatest failure is the failure to try.",
+        "author": "William Shakespeare"
+    },
+    {
+        "quote": "A business that makes nothing but money is a poor business.",
+        "author": "Henry Ford"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk. In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Your time is limited, don't waste it living someone else's life.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Success is not the absence of failure; it's the persistence through failure.",
+        "author": "Aisha Tyler"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "Kenny Rogers"
+    },
+    {
+        "quote": "You can't connect the dots looking forward; you can only connect them looking backward. So you have to trust that the dots will somehow connect in your future.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Innovation distinguishes between a leader and a follower.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The best time to plant a tree was 20 years ago. The second best time is now.",
+        "author": "Chinese Proverb"
+    },
+    {
+        "quote": "The only way to do great work is to love what you do.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "I find that the harder I work, the more luck I seem to have.",
+        "author": "Thomas Jefferson"
+    },
+    {
+        "quote": "Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The question isn't who is going to let me; it's who is going to stop me.",
+        "author": "Ayn Rand"
+    },
+    {
+        "quote": "If you really look closely, most overnight successes took a long time.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk... In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Choose a job that you love, and you will never have to work a day in your life.",
+        "author": "Confucius"
+    },
+    {
+        "quote": "Success is not just about making money. It's about making a difference.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "The future belongs to those who believe in the beauty of their dreams.",
+        "author": "Eleanor Roosevelt"
+    },
+    {
+        "quote": "Success is not in what you have, but who you are.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "Your most unhappy customers are your greatest source of learning.",
+        "author": "Bill Gates"
+    },
+    {
+        "quote": "I am not a product of my circumstances. I am a product of my decisions.",
+        "author": "Stephen Covey"
+    },
+    {
+        "quote": "The only limit to our realization of tomorrow will be our doubts of today.",
+        "author": "Franklin D. Roosevelt"
+    },
+    {
+        "quote": "The function of leadership is to produce more leaders, not more followers.",
+        "author": "Ralph Nader"
+    },
+    {
+        "quote": "You miss 100% of the shots you don't take.",
+        "author": "Wayne Gretzky"
+    },
+    {
+        "quote": "The best revenge is massive success.",
+        "author": "Frank Sinatra"
+    },
+    {
+        "quote": "The only thing worse than starting something and failing... is not starting something.",
+        "author": "Seth Godin"
+    },
+    {
+        "quote": "The greatest failure is the failure to try.",
+        "author": "William Shakespeare"
+    },
+    {
+        "quote": "A business that makes nothing but money is a poor business.",
+        "author": "Henry Ford"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk. In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Your time is limited, don't waste it living someone else's life.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Success is not the absence of failure; it's the persistence through failure.",
+        "author": "Aisha Tyler"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "Kenny Rogers"
+    },
+    {
+        "quote": "You can't connect the dots looking forward; you can only connect them looking backward. So you have to trust that the dots will somehow connect in your future.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Innovation distinguishes between a leader and a follower.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The best time to plant a tree was 20 years ago. The second best time is now.",
+        "author": "Chinese Proverb"
+    },
+    {
+        "quote": "The only way to do great work is to love what you do.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "I find that the harder I work, the more luck I seem to have.",
+        "author": "Thomas Jefferson"
+    },
+    {
+        "quote": "Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The question isn't who is going to let me; it's who is going to stop me.",
+        "author": "Ayn Rand"
+    },
+    {
+        "quote": "If you really look closely, most overnight successes took a long time.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk... In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Choose a job that you love, and you will never have to work a day in your life.",
+        "author": "Confucius"
+    },
+    {
+        "quote": "Success is not just about making money. It's about making a difference.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "The future belongs to those who believe in the beauty of their dreams.",
+        "author": "Eleanor Roosevelt"
+    },
+    {
+        "quote": "Success is not in what you have, but who you are.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "Your most unhappy customers are your greatest source of learning.",
+        "author": "Bill Gates"
+    },
+    {
+        "quote": "I am not a product of my circumstances. I am a product of my decisions.",
+        "author": "Stephen Covey"
+    },
+    {
+        "quote": "The only limit to our realization of tomorrow will be our doubts of today.",
+        "author": "Franklin D. Roosevelt"
+    },
+    {
+        "quote": "The function of leadership is to produce more leaders, not more followers.",
+        "author": "Ralph Nader"
+    },
+    {
+        "quote": "You miss 100% of the shots you don't take.",
+        "author": "Wayne Gretzky"
+    },
+    {
+        "quote": "The best revenge is massive success.",
+        "author": "Frank Sinatra"
+    },
+    {
+        "quote": "The only thing worse than starting something and failing... is not starting something.",
+        "author": "Seth Godin"
+    },
+    {
+        "quote": "The greatest failure is the failure to try.",
+        "author": "William Shakespeare"
+    },
+    {
+        "quote": "A business that makes nothing but money is a poor business.",
+        "author": "Henry Ford"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk. In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Your time is limited, don't waste it living someone else's life.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Success is not the absence of failure; it's the persistence through failure.",
+        "author": "Aisha Tyler"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "Kenny Rogers"
+    },
+    {
+        "quote": "You can't connect the dots looking forward; you can only connect them looking backward. So you have to trust that the dots will somehow connect in your future.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Innovation distinguishes between a leader and a follower.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The best time to plant a tree was 20 years ago. The second best time is now.",
+        "author": "Chinese Proverb"
+    },
+    {
+        "quote": "The only way to do great work is to love what you do.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "I find that the harder I work, the more luck I seem to have.",
+        "author": "Thomas Jefferson"
+    },
+    {
+        "quote": "Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The question isn't who is going to let me; it's who is going to stop me.",
+        "author": "Ayn Rand"
+    },
+    {
+        "quote": "If you really look closely, most overnight successes took a long time.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk... In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Choose a job that you love, and you will never have to work a day in your life.",
+        "author": "Confucius"
+    },
+    {
+        "quote": "Success is not just about making money. It's about making a difference.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "The future belongs to those who believe in the beauty of their dreams.",
+        "author": "Eleanor Roosevelt"
+    },
+    {
+        "quote": "Success is not in what you have, but who you are.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "Your most unhappy customers are your greatest source of learning.",
+        "author": "Bill Gates"
+    },
+    {
+        "quote": "I am not a product of my circumstances. I am a product of my decisions.",
+        "author": "Stephen Covey"
+    },
+    {
+        "quote": "The only limit to our realization of tomorrow will be our doubts of today.",
+        "author": "Franklin D. Roosevelt"
+    },
+    {
+        "quote": "The function of leadership is to produce more leaders, not more followers.",
+        "author": "Ralph Nader"
+    },
+    {
+        "quote": "You miss 100% of the shots you don't take.",
+        "author": "Wayne Gretzky"
+    },
+    {
+        "quote": "The best revenge is massive success.",
+        "author": "Frank Sinatra"
+    },
+    {
+        "quote": "The only thing worse than starting something and failing... is not starting something.",
+        "author": "Seth Godin"
+    },
+    {
+        "quote": "The greatest failure is the failure to try.",
+        "author": "William Shakespeare"
+    },
+    {
+        "quote": "A business that makes nothing but money is a poor business.",
+        "author": "Henry Ford"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk. In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Your time is limited, don't waste it living someone else's life.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Success is not the absence of failure; it's the persistence through failure.",
+        "author": "Aisha Tyler"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "Kenny Rogers"
+    },
+    {
+        "quote": "You can't connect the dots looking forward; you can only connect them looking backward. So you have to trust that the dots will somehow connect in your future.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Innovation distinguishes between a leader and a follower.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The best time to plant a tree was 20 years ago. The second best time is now.",
+        "author": "Chinese Proverb"
+    },
+    {
+        "quote": "The only way to do great work is to love what you do.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "I find that the harder I work, the more luck I seem to have.",
+        "author": "Thomas Jefferson"
+    },
+    {
+        "quote": "Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The question isn't who is going to let me; it's who is going to stop me.",
+        "author": "Ayn Rand"
+    },
+    {
+        "quote": "If you really look closely, most overnight successes took a long time.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk... In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Choose a job that you love, and you will never have to work a day in your life.",
+        "author": "Confucius"
+    },
+    {
+        "quote": "Success is not just about making money. It's about making a difference.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "The future belongs to those who believe in the beauty of their dreams.",
+        "author": "Eleanor Roosevelt"
+    },
+    {
+        "quote": "Success is not in what you have, but who you are.",
+        "author": "Unknown"
+    },
+    {
+        "quote": "Your most unhappy customers are your greatest source of learning.",
+        "author": "Bill Gates"
+    },
+    {
+        "quote": "I am not a product of my circumstances. I am a product of my decisions.",
+        "author": "Stephen Covey"
+    },
+    {
+        "quote": "The only limit to our realization of tomorrow will be our doubts of today.",
+        "author": "Franklin D. Roosevelt"
+    },
+    {
+        "quote": "The function of leadership is to produce more leaders, not more followers.",
+        "author": "Ralph Nader"
+    },
+    {
+        "quote": "You miss 100% of the shots you don't take.",
+        "author": "Wayne Gretzky"
+    },
+    {
+        "quote": "The best revenge is massive success.",
+        "author": "Frank Sinatra"
+    },
+    {
+        "quote": "The only thing worse than starting something and failing... is not starting something.",
+        "author": "Seth Godin"
+    },
+    {
+        "quote": "The greatest failure is the failure to try.",
+        "author": "William Shakespeare"
+    },
+    {
+        "quote": "A business that makes nothing but money is a poor business.",
+        "author": "Henry Ford"
+    },
+    {
+        "quote": "The biggest risk is not taking any risk. In a world that's changing quickly, the only strategy that is guaranteed to fail is not taking risks.",
+        "author": "Mark Zuckerberg"
+    },
+    {
+        "quote": "Your time is limited, don't waste it living someone else's life.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Success is not the absence of failure; it's the persistence through failure.",
+        "author": "Aisha Tyler"
+    },
+    {
+        "quote": "Don't be afraid to give up the good to go for the great.",
+        "author": "Kenny Rogers"
+    },
+    {
+        "quote": "You can't connect the dots looking forward; you can only connect them looking backward. So you have to trust that the dots will somehow connect in your future.",
+        "author": "Steve Jobs"
+    },
+    {
+        "quote": "Innovation distinguishes between a leader and a follower.",
+        "author": "Steve Jobs"
+    }
+]

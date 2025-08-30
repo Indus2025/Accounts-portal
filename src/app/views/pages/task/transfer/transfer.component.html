@@ -1,0 +1,46 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark pt-0 ps-3 pb-0 pe-2 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white"> Transfer </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-text text-white pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bg-white px-3 pt-3 pb-5" mat-dialog-content>
+
+        <div class="row">
+            <div class="col-md-12">
+                <label class="col-form-label"> <i class="feather icon-search"></i> User</label>
+                <ng-select (change)="setUser($event)" bindLabel="full_name" [multiple]="false" bindValue="userID"
+                    [searchable]="true" [clearable]="false" [items]="emp_list">
+                </ng-select>
+            </div>
+
+            <div class="col-md-12 mb-2">
+                <label class="col-form-label"> Comment </label><textarea rows="4" placeholder="Enter your comment..."
+                    #comment_fld (keyup)="comment=comment_fld.value" class="form-control"></textarea>
+                <div class="text-sm text-muted filler">
+                    <span class="filler"></span>
+                    <span>{{ comment_fld.value.length }} /255</span>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <button type="button" (click)="submitSave()" class="btn btn-block btn-secondary px-4"
+                    [disabled]="loader">
+                    <span *ngIf="loader">Saving Data...</span> <span *ngIf="!loader"> Proceed
+                    </span>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>

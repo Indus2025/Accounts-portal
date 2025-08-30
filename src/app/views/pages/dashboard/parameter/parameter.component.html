@@ -1,0 +1,119 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-light py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-text text-dark  pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white px-3" mat-dialog-content>
+        <ng-container *ngIf="loader">
+            <div class="p-5 text-center">
+                <p class="mb-0"><span class="spinner-border text-primary spinner-border-sm" role="status"
+                        aria-hidden="true"></span>
+                    Loading... </p>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="!loader">
+
+            <div class="mt-4 mb-3">
+                <div class=" d-flex mb-2 v-center">
+                    <p class="text-muted"> Customer Parameters </p>
+                    <span class="filler"></span>
+                    <button class="btn btn-light btn-sm " (click)="openBasicModal(smModal)" type="button"> New...
+                    </button>
+                </div>
+
+                <div class="border">
+                    <table class="table table-small">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th colspan="2">Weightage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let param_item of temp_list">
+                                <td> {{ param_item.title}} </td>
+                                <td> {{ param_item.score}} </td>
+                                <td class="text-right">
+                                    <button type="button" (click)="openEdit(param_item)"
+                                        class="btn btn-xs btn-text p-0 text-primary me-1"> Edit </button>
+                                    <button type="button" (click)="deleteItem(param_item)"
+                                        class="btn btn-xs btn-text p-0 text-danger"> Delete </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot *ngIf="temp_list.length>0">
+                            <tr class="bg-light" [class.tally]="total_percent==100" [class.notally]="total_percent<100">
+                                <td> </td>
+                                <td colspan="2"> {{ total_percent }} </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+
+
+
+            </div>
+
+
+
+        </ng-container>
+    </div>
+
+    <div mat-dialog-footer>
+        <div class="px-3 py-2 d-flex">
+            <p class="text-muted fw-bold text-sm"> <span class="pe-2 text-xs text-muted">For new parameters</span>
+                <span class="badge bg-dark">Ctrl</span> + <span class="badge bg-dark">Alt</span> + <span
+                    class="badge task-bg">n</span>
+            </p>
+            <span class="filler"></span>
+            <button type="button" (click)="closeNicely()" class="btn-sm btn btn-light me-1"> Cancel </button>
+            <button type="button" [disabled]="total_percent!=100" (click)="saveNow()" class="btn btn-sm btn-dark">
+                Save</button>
+        </div>
+    </div>
+
+</div>
+
+
+<ng-template #smModal let-modal>
+    <form (ngSubmit)="saveParam()" [formGroup]="paramForm">
+        <div class="modal-header bg-light py-1 px-2">
+            <p class="mb-0"> New Parameter </p>
+        </div>
+        <div class="modal-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="text-sm"> Parameter name </label>
+                </div>
+                <div class="col-md-8">
+                    <ng-select formControlName="title" class="custome-sel" bindLabel="title" bindValue="title" [clearable]="false" [items]="column_names"
+                        [searchable]="true">
+                    </ng-select>
+                    <!-- <input formControlName="title" matInput type="text" class="no-radius windows-input form-control"
+                        (keyup)="searchKeyword($any($event.target).value)"> -->
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <label class="text-sm"> Parameter weightage </label>
+                </div>
+                <div class="col-md-8">
+                    <input formControlName="percent" matInput type="text" class="no-radius windows-input form-control">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer py-1 px-2">
+            <p class="text-red mb-0 text-sm" *ngIf="error_return">{{ error_return }}</p>
+            <button type="button" class="btn btn-sm btn-light" (click)="modal.close('by: close button')">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-light">Save </button>
+        </div>
+    </form>
+</ng-template>

@@ -1,0 +1,183 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white">
+                Receipt Voucher
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-light" mat-dialog-content>
+
+        <div class="bg-light p-3">
+
+            <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                <div class="row mb-1">
+
+
+
+                    <div class="col-12" *ngIf="voucher_type=='deal'">
+                        <p> Total Recieved : {{ invoiced_amount - remaining_to_claim}} | Remaining Amount : {{
+                            remaining_to_claim }} | VAT Remaining : {{ remaining_vat }} </p>
+                        <hr>
+                    </div>
+
+                    <div class="col-4" [class.d-none]="voucher_type=='general'" *ngIf="!onlyVAT">
+                        <label for="percentage" class="col-form-label"> Commission Percentage
+                        </label>
+                        <input max="100" (keyup)="setPercentage($any($event).target.value)" type="text"
+                            class="form-control" id="percentage" formControlName="rcv_percentage"
+                            placeholder="Percentage">
+                    </div>
+
+                    <div class="col-8" [class.col-12]="voucher_type=='general'" *ngIf="!onlyVAT">
+                        <label for="amount" class="col-form-label"> Commission recieved
+                        </label>
+                        <input type="text" class="form-control" (keyup)="setAmount($any($event).target.value)"
+                            id="amount" #rcv_amount_ formControlName="rcv_amount" placeholder="Amount">
+                    </div>
+
+
+                    <ng-container *ngIf="remaining_vat>0">
+                        <div class="col-4" *ngIf="!onlyVAT">
+                            <label for="percentage" class="col-form-label"> VAT(%)
+                            </label>
+                            <input max="10" (keyup)="changeVATPercentage($any($event).target.value)" type="text"
+                                class="form-control" id="vat_percentage" [value]="current_vat_percentage"
+                                formControlName="vat_percentage" placeholder="VAT">
+                        </div>
+
+                        <div class="col-8">
+                            <label for="amount" class="col-form-label"> VAT Amount
+                            </label>
+                            <input type="text" class="form-control" [value]="current_vat_amount"
+                                (keyup)="changeVATAmount($any($event).target.value)" id="vat_amount"
+                                formControlName="vat_amount" placeholder="VAT Amount ">
+                        </div>
+                    </ng-container>
+                    <!-- <div class="col-12">
+                        <label for="amount" class="col-form-label"> Amount in Words
+                        </label>
+                        <input type="text" class="form-control text-capitalize bg-white" [disabled]="true"
+                            placeholder="amount in words" [value]="amount_words">
+                    </div> -->
+
+                    <div class="col-sm-6">
+                        <label for="date" class="col-form-label">Date </label>
+                        <div class="input-group">
+                            <input (change)="setDate($event)" mask="d0/M0/0000" placeholder="dd/mm/yyyy"
+                                [showMaskTyped]="true" class="form-control" formControlName="rcv_date">
+
+                        </div>
+                    </div>
+
+
+
+                    <div class="col-6">
+                        <label class="col-form-label">Mode of Payment</label>
+                        <ng-select (change)="setPmode($event)" formControlName="payment_mode" [items]="pay_mode_list"
+                            bindLabel="title" bindValue="id" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-5">
+                        <label class="col-form-label">Recieved From</label>
+                        <mat-select (selectionChange)="setCtype($event.value)" formControlName="user_type"
+                            class="form-control" placeholder="User Type">
+                            <mat-option value="agent">External Agent</mat-option>
+                            <mat-option value="customer">Customer</mat-option>
+                            <mat-option value="referral">Referral Person</mat-option>
+                            <mat-option value="other">Other User</mat-option>
+                        </mat-select>
+                    </div>
+
+                    <div class="col-7" *ngIf="other_user">
+                        <label class="col-form-label"> Payable to </label>
+                        <input type="text" class="form-control" formControlName="user_id"
+                            placeholder="Enter Payable Name">
+                    </div>
+
+                    <div class="col-7" *ngIf="!other_user">
+                        <label class="col-form-label">Recieved From</label>
+                        <ng-select [items]="defualt_user_list" bindLabel="name" formControlName="user_id" bindValue="id"
+                            [searchable]="true">
+                            <ng-template ng-option-tmp let-item="item">
+                                <p class="mb-0 text-primary"> {{item.name}}</p>
+                                <p class="mb-0"> Phone : {{ item.phone_1 }} </p>
+                            </ng-template>
+                        </ng-select>
+                    </div>
+
+
+
+                    <ng-container *ngIf="pmode_id=='cheque'">
+                        <div class="col-6">
+                            <label class="col-form-label"> Cheque Number
+                            </label>
+                            <input type="text" class="form-control" placeholder="Cheque number"
+                                formControlName="cheque_number">
+                        </div>
+                        <div class="col-6">
+                            <label for="date" class="col-form-label">Cheque Dated </label>
+                            <div class="input-group">
+                                <input (change)="setDate($event)" mask="d0/M0/0000" formControlName="cheque_date"
+                                    placeholder="dd/mm/yyyy" [showMaskTyped]="true" class="form-control">
+
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <ng-container>
+                        <div class="col-6" *ngIf="pmode_id=='bank_transfer' ">
+                            <label class="col-form-label"> T.T Number
+                            </label>
+                            <input type="text" class="form-control" placeholder="T.T number"
+                                formControlName="TT_number">
+                        </div>
+                        <div class="col-6" *ngIf="pmode_id=='cheque' ">
+                            <label class="col-form-label">Bank</label>
+                            <ng-select formControlName="bank" [items]="bank_list" bindLabel="name" bindValue="id"
+                                [searchable]="true">
+                            </ng-select>
+                        </div>
+                    </ng-container>
+
+                    <div class="col-12">
+                        <div class="bg-white br-min p-3 text-center mt-2" *ngIf="!onlyVAT">
+                            <h3 class="mb-0"> AED {{ syncAmount(current_vat_amount,amount) | number }} /-</h3>
+                            <p class="mb-0 text-sm text-muted">Final Amount</p>
+                        </div>
+                        <div class="bg-white br-min p-3 text-center mt-2" *ngIf="onlyVAT">
+                            <h3 class="mb-0"> AED {{ remaining_vat | number }} /-</h3>
+                            <p class="mb-0 text-sm text-muted">Final Amount</p>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label for="comment" class="col-form-label">Note</label>
+                        <textarea formControlName="comment" class="form-control" rows="4"></textarea>
+                    </div>
+
+
+
+                    <div class="col-sm-12 mt-3">
+                        <div class="d-flex">
+                            <span class="filler"></span>
+                            <button type="submit" class="btn btn-primary" [disabled]="addLoader">
+                                Submit </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </form>
+
+
+        </div>
+    </div>
+</div>

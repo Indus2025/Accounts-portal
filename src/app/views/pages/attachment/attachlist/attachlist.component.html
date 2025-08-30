@@ -1,0 +1,107 @@
+<div>
+    <div class="row">
+        <div class="col-7 mx-auto ">
+            <div class="text-center" *ngIf="loader">
+                <p> Loading attachments... </p>
+            </div>
+            <div *ngIf=" !loader && doc_list.length==0" class="p-4 text-center">
+                <p class="text-muted mb-0"> No documents uploaded </p>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="view_type!='table' && view_type!='minimal' ">
+        <div class="files" *ngFor="let attachment of doc_list" (click)="editDoc(attachment,'')">
+            <button class="files-each" triggers="mouseenter:mouseleave" popoverTitle="Document details"
+                [ngbPopover]="attachment.doc_number">
+                <img src="{{read.getURLs().base_url }}uploads/{{attachment.file_1}}"
+                    *ngIf="read.checkFile(attachment.file_format)=='image'">
+                <img src="assets/doc.png" *ngIf="read.checkFile(attachment.file_format)=='doc'">
+                <img src="assets/xls.png" *ngIf="read.checkFile(attachment.file_format)=='spreadsheet'">
+                <img src="assets/eml.png" *ngIf="read.checkFile(attachment.file_format)=='email'">
+                <img src="assets/pdf.png" *ngIf="read.checkFile(attachment.file_format)=='pdf'">
+
+                <div class="p-2">
+                    <h4 class="text-muted mb-0 text-sm"> {{attachment.doc_name | slice:0:20 }} </h4>
+                    <p class="text-muted text-sm"> {{read.getFromNow(attachment.created_date)}} </p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="view_type=='table'">
+        <div *ngIf="doc_list.length>0">
+            <table class="table table-small table-striped border">
+                <thead>
+                    <tr>
+                        <th> </th>
+                        <th>Title </th>
+                        <th> Ref Number </th>
+                        <th> Expiry </th>
+                        <th> Uploaded </th>
+                        <th> </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let attachment of doc_list">
+                        <td (click)="editDoc(attachment,'')">
+                            <div class="img-thumb-sm">
+                                <img width="30" src="{{read.getURLs().base_url }}uploads/{{attachment.file_1}}"
+                                    *ngIf="read.checkFile(attachment.file_format)=='image'">
+                                <img width="30" src="assets/doc.png"
+                                    *ngIf="read.checkFile(attachment.file_format)!='image'">
+                                <span class="badge bg-primary mx-1">{{ attachment.file_format }}</span>
+                            </div>
+                        </td>
+                        <td (click)="editDoc(attachment,'')" class="text-capitalize">{{ attachment.doc_name }}</td>
+                        <td (click)="editDoc(attachment,'')">{{ attachment.doc_number }}</td>
+                        <td (click)="editDoc(attachment,'')">
+                            <span *ngIf="attachment.doc_expiry_date">
+                                {{read.getFormattedDateOnly(attachment.doc_expiry_date)}}
+                            </span>
+                        </td>
+                        <td (click)="editDoc(attachment,'')">
+                            {{ read.getFromNow(attachment.created_date) }}
+                        </td>
+                        <td class="text-right">
+                            <button class="btn btn-dark btn-sm ms-1" (click)="editDoc(attachment,'edit')">
+                                Edit </button>
+                            <button
+                                [swal]="{ title: 'Delete document', text: 'Are you Sure you want to delete document', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                (confirm)="updateAny({id:attachment.docID,mode:'delete_document'})"
+                                class="btn btn-sm text-danger"><i class="feather icon-trash"></i>
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div *ngIf="view_type=='minimal'">
+        <div *ngIf="doc_list.length>0">
+            <div *ngFor="let attachment of doc_list" class="d-flex shadow-sm mb-2 p-2 v-center ">
+                <div (click)="editDoc(attachment,'')">
+                    <img width="30" src="assets/doc.png">
+                </div>
+                <span class="gap"></span>
+                <div (click)="editDoc(attachment,'')" class="text-capitalize">
+                    {{ attachment.doc_name }}
+                </div>
+                <span class="gap"></span>
+                <p class="text-sm">
+                    {{ read.getFromNow(attachment.created_date) }}
+                </p>
+                <span class="filler"></span>
+                <div>
+                    <button class="btn btn-sm btn-danger me-1"
+                        [swal]="{ title: 'Delete document', text: 'Are you Sure you want to delete document', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                        (confirm)="updateAny({id:attachment.docID,mode:'delete_document'})"><i
+                            class="feather icon-delete"></i> </button>
+                    <button class="btn btn-sm btn-light" (click)="editDoc(attachment,'edit')"> <i
+                            class="feather icon-edit"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>

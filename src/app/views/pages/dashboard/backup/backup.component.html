@@ -1,0 +1,117 @@
+<div mat-dialog-container>
+
+    <!-- <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-white py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-text text-dark  pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div> -->
+
+    <div class="bg-white px-4" mat-dialog-content>
+        <ng-container *ngIf="loader">
+            <div class="p-5 text-center">
+                <p class="mb-0"><span class="spinner-border text-primary spinner-border-sm" role="status"
+                        aria-hidden="true"></span>
+                    Loading... </p>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="!loader">
+            <div class="no-gutters row">
+                <div class="col-12 my-3">
+                    <div class="v-center d-flex setting-each">
+                        <div class="px-3 py-2 br-min shadow">
+                            <i class="mdi setting-icon mdi-cloud"></i>
+                        </div>
+                        <span class="mx-3"></span>
+                        <div class="user-select-none">
+                            <h4 class="fw-bold mb-1"> Backup Manager </h4>
+                            <p class="text-muted text-sm"> Customize and download data backups </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr class="invisible">
+
+            <div class="row mt-0 grid-margin stretch-card ">
+                <div class="col-6 mb-3">
+
+
+                    <ul class="backup-list">
+                        <li>
+                            <p>
+                                <input class="form-check-input me-1" type="checkbox">
+                                Transactions
+                            </p>
+                            <div>
+                                <ngb-progressbar [value]="deal_percent" class="task-progress ">
+                                    {{deal_percent}}% </ngb-progressbar>
+                            </div>
+                        </li>
+                        <li>
+                            <p>
+                                <input class="form-check-input me-1" type="checkbox"> Invoices
+                            </p>
+                            <div>
+                                <ngb-progressbar [value]="invoice_percent" class="task-progress ">
+                                    {{ invoice_percent }}% </ngb-progressbar>
+                            </div>
+                        </li>
+                        <li>
+                            <p>
+                                <input class="form-check-input me-1" type="checkbox">
+                                Customers
+                            </p>
+                            <div>
+                                <ngb-progressbar [value]="customer_percent" class="task-progress ">
+                                    {{customer_percent}}% </ngb-progressbar>
+                            </div>
+                        </li>
+                        <li>
+                            <p>
+                                <input class="form-check-input me-1" type="checkbox">
+                                Employees
+                            </p>
+                            <div>
+                                <ngb-progressbar [value]="employee_percent" class="task-progress ">
+                                    {{employee_percent}}% </ngb-progressbar>
+                            </div>
+                        </li>
+                        <li>
+                            <p>
+                                <input class="form-check-input me-1" type="checkbox">
+                                Documents
+                            </p>
+                            <div>
+                                <ngb-progressbar [value]="attachment_percent" class="task-progress ">
+                                    {{ attachment_percent }}% </ngb-progressbar>
+                            </div>
+                        </li>
+
+                    </ul>
+
+
+                </div>
+                <div class="col-6 d-flex text-center justify-content-center  v-center">
+                    <div *ngIf="backLoader">
+                        <h5> <span class="spinner-border text-primary spinner-border-sm" role="status"
+                                aria-hidden="true"></span> Processing...</h5>
+                        <p class="text-muted text-sm"> This might take few minutes, Please hold </p>
+                    </div>
+                    <div *ngIf="!backLoader" class="text-center">
+                        <img src="assets/backup.png" width="180">
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex">
+                <span class="filler"></span>
+                <button type="button" (click)="closeNicely()" class="btn btn-apple-light me-1"> Cancel </button>
+                <button type="button" (click)="backupNow()" class="btn btn-primary"> Backup Now <i
+                        class="feather icon-download"></i>
+                </button>
+            </div>
+        </ng-container>
+    </div>
+</div>

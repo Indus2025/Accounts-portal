@@ -1,0 +1,37 @@
+<div mat-dialog-container>
+
+    <div mat-dialog-header cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div class="d-flex dragcursor bg-primary px-4 py-2" cdkDragHandle>
+            <h5 class="mb-0 text-white"> Updalod Profile Picture </h5>
+            <span class="filler"></span>
+            <button class="text-white btn p-0" (click)="manualDismiss()">
+                <i class="feather icon-x"></i> Close
+            </button>
+        </div>
+    </div>
+
+
+    <div mat-dialog-content>
+        <div class="p-3">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <input class="form-control" type="file" id="cropperImageUpload"
+                            (change)="handleFileInput($event)">
+                    </div>
+                    <div >
+                        <angular-cropper #angularCropper [cropperOptions]="config" [imageUrl]="imageUrl">
+                        </angular-cropper>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div class="d-flex align-items-center flex-wrapp me-2 mt-3">
+                            <button class="btn btn-primary crop mb-2 mb-md-0" (click)="cropImage()"> Upload </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

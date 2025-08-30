@@ -1,0 +1,112 @@
+[21-Jun-2024 16:31:57 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/additional_expense.php on line 2
+[21-Jun-2024 16:31:57 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/additional_expense.php on line 2
+[21-Jun-2024 16:31:57 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/additional_expense.php on line 2
+[21-Jun-2024 16:31:57 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/additional_expense.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/additional_expense.php on line 3
+[21-Jun-2024 16:32:04 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/agent_deals.php on line 2
+[21-Jun-2024 16:32:04 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/agent_deals.php on line 2
+[21-Jun-2024 16:32:04 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/agent_deals.php on line 2
+[21-Jun-2024 16:32:04 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/agent_deals.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/agent_deals.php on line 3
+[21-Jun-2024 16:32:06 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/cheque-request-list.php on line 2
+[21-Jun-2024 16:32:06 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/cheque-request-list.php on line 2
+[21-Jun-2024 16:32:06 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/cheque-request-list.php on line 2
+[21-Jun-2024 16:32:06 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/cheque-request-list.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/cheque-request-list.php on line 3
+[21-Jun-2024 16:32:08 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_finance.php on line 2
+[21-Jun-2024 16:32:08 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_finance.php on line 2
+[21-Jun-2024 16:32:08 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_finance.php on line 2
+[21-Jun-2024 16:32:08 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_finance.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_finance.php on line 3
+[21-Jun-2024 16:32:10 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_list.php on line 2
+[21-Jun-2024 16:32:10 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_list.php on line 2
+[21-Jun-2024 16:32:10 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_list.php on line 2
+[21-Jun-2024 16:32:10 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_list.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_list.php on line 3
+[21-Jun-2024 16:32:12 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_report.php on line 2
+[21-Jun-2024 16:32:12 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_report.php on line 2
+[21-Jun-2024 16:32:12 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_report.php on line 2
+[21-Jun-2024 16:32:12 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_report.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/deal_report.php on line 3
+[21-Jun-2024 16:32:14 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/external_shares.php on line 2
+[21-Jun-2024 16:32:14 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/external_shares.php on line 2
+[21-Jun-2024 16:32:14 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/external_shares.php on line 2
+[21-Jun-2024 16:32:14 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/external_shares.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/external_shares.php on line 3
+[21-Jun-2024 16:32:16 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/internal_shares.php on line 2
+[21-Jun-2024 16:32:16 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/internal_shares.php on line 2
+[21-Jun-2024 16:32:16 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/internal_shares.php on line 2
+[21-Jun-2024 16:32:16 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/internal_shares.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/internal_shares.php on line 3
+[21-Jun-2024 16:32:18 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoice_data.php on line 5
+[21-Jun-2024 16:32:18 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoice_data.php on line 5
+[21-Jun-2024 16:32:18 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoice_data.php on line 5
+[21-Jun-2024 16:32:18 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoice_data.php:6
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoice_data.php on line 6
+[21-Jun-2024 16:32:20 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoices_list.php on line 2
+[21-Jun-2024 16:32:20 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoices_list.php on line 2
+[21-Jun-2024 16:32:20 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoices_list.php on line 2
+[21-Jun-2024 16:32:20 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoices_list.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/invoices_list.php on line 3
+[21-Jun-2024 16:32:22 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/other_expenses.php on line 2
+[21-Jun-2024 16:32:22 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/other_expenses.php on line 2
+[21-Jun-2024 16:32:22 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/other_expenses.php on line 2
+[21-Jun-2024 16:32:22 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/other_expenses.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/other_expenses.php on line 3
+[21-Jun-2024 16:32:24 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/pay-vouchers.php on line 2
+[21-Jun-2024 16:32:24 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/pay-vouchers.php on line 2
+[21-Jun-2024 16:32:24 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/pay-vouchers.php on line 2
+[21-Jun-2024 16:32:24 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/pay-vouchers.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/pay-vouchers.php on line 3
+[21-Jun-2024 16:32:26 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/rec-vouchers.php on line 2
+[21-Jun-2024 16:32:26 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/rec-vouchers.php on line 2
+[21-Jun-2024 16:32:26 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/rec-vouchers.php on line 2
+[21-Jun-2024 16:32:26 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/rec-vouchers.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/rec-vouchers.php on line 3
+[21-Jun-2024 16:32:28 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/task_data.php on line 5
+[21-Jun-2024 16:32:28 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/task_data.php on line 5
+[21-Jun-2024 16:32:28 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/task_data.php on line 5
+[21-Jun-2024 16:32:28 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/task_data.php:6
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/task_data.php on line 6
+[21-Jun-2024 16:32:30 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal.php on line 2
+[21-Jun-2024 16:32:30 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal.php on line 2
+[21-Jun-2024 16:32:30 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal.php on line 2
+[21-Jun-2024 16:32:30 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal.php on line 3
+[21-Jun-2024 16:32:32 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal_modal.php on line 2
+[21-Jun-2024 16:32:32 UTC] PHP Warning:  include(../../db/dBase.php): failed to open stream: No such file or directory in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal_modal.php on line 2
+[21-Jun-2024 16:32:32 UTC] PHP Warning:  include(): Failed opening '../../db/dBase.php' for inclusion (include_path='.:/opt/cpanel/ea-php70/root/usr/share/pear') in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal_modal.php on line 2
+[21-Jun-2024 16:32:32 UTC] PHP Fatal error:  Uncaught Error: Class 'dBase' not found in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal_modal.php:3
+Stack trace:
+#0 {main}
+  thrown in /home/indusecosystem/public_html/accounts/engine/api/old/4/deals/view_deal_modal.php on line 3

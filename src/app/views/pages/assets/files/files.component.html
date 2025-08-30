@@ -1,0 +1,172 @@
+<div class="loader-class" *ngIf="loader ">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading...</span>
+    </div>
+</div>
+
+<div class="">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="ps-0" [class.col-12]="!attach_mode" [class.col-8]="attach_mode">
+
+
+
+                <div class="row mb-0">
+                    <div class="col-9 pe-0">
+                        <div class="d-flex px-2 v-center pointer address-bar">
+                            <button class="btn btn-text btn-sm p-0" (click)="goBack()">
+                                <i class="feather icon-arrow-left"></i>
+                            </button>
+                            <span class="gap"></span>
+                            <div (click)="goBack()" class=" d-flex ">
+                                <p class="mb-0 text-muted text-sm"> Secured Files <i
+                                        class="feather icon-chevron-right "></i> </p>
+                                <p class="mb-0 text-muted text-sm"> {{ folder_data.name }} </p>
+                            </div>
+                            <span class="filler"></span>
+                            <button class="btn btn-sm btn-primary no-radius" type="button" (click)="newFile()">
+                                <i class="feather icon-file me-1"></i>
+                                Upload Files
+                            </button>
+                            <span class="gap"></span>
+                            <button class="btn btn-text btn-sm p-0" (click)="getFileList()">
+                                <i class="feather icon-refresh-ccw"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                    <div class="col-3">
+                        <div class="d-flex v-center file-search" *ngIf="!is_open">
+                            <i class="feather icon-search me-2 text-muted"></i>
+                            <input type="text" #searval (keyup)="searchFiles($any($event.target).value)"
+                                placeholder="search..">
+                            <span class="filler"></span>
+                            <i class="feather icon-x pointer me-0 text-muted"
+                                (click)="searval.value=''; file_list=file_list_bkp" *ngIf="searval.value!=''"></i>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+                <div class="mt-1">
+                    <table class="table table-files mb-0">
+                        <thead>
+                            <tr>
+                                <th>File name</th>
+                                <th *ngIf="!attach_mode">Size</th>
+                                <th *ngIf="!attach_mode">Modified by</th>
+                                <th>Last modifeid </th>
+                                <th></th>
+                                <th>Privacy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngFor="let file_item of file_list">
+                                <tr (contextmenu)="onRightClick($event,file_item)" class="pointer">
+                                    <td (click)="viewFile(file_item)" *ngIf="rename_id.id!=file_item.id">
+                                        <div class="ps-0 v-center d-flex">
+                                            <div class="text-exlg">
+                                                <i class="mdi mdi-file-lock text-success"
+                                                    *ngIf="file_item.is_lock=='YES'"></i>
+                                                <i class="mdi mdi-file-outline text-muted"
+                                                    *ngIf="file_item.is_lock!='YES'"></i>
+                                            </div>
+                                            <span class="ps-3"></span>
+                                            <div>
+                                                <p class="fw-bold text-sg" *ngIf="rename_id.id!=file_item.id "> {{
+                                                    file_item.name }} </p>
+                                            </div>
+                                        </div>
+                                    </td>
+
+
+                                    <td *ngIf="rename_id.id==file_item.id">
+                                        <div class="ps-0 v-center d-flex">
+                                            <div>
+                                                <input (keyup.enter)="renameFileSave($any($event.target).value)"
+                                                    *ngIf="rename_id.id==file_item.id" class="input-folder" type="text"
+                                                    [value]="rename_id.name"
+                                                    placeholder="type folder name and press enter">
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted" (click)="viewFile(file_item)" *ngIf="!attach_mode">
+                                        {{file_item.size/1000}} KB </td>
+                                    <td class="text-muted" (click)="viewFile(file_item)" *ngIf="!attach_mode"> {{
+                                        file_item.created_by_name }} </td>
+                                    <td class="text-muted" (click)="viewFile(file_item)"> {{
+                                        read.getFromNow(file_item.modified_date) }} </td>
+                                    <td (click)="viewFile(file_item)" class=" text-left" width="200">
+                                        <span *ngIf="file_item.is_lock=='YES'" class="pe-3 text-success"><i
+                                                class="feather icon-lock"></i> Password Protected</span>
+                                        <span *ngIf="file_item.is_lock!='YES'" class="pe-3 text-danger"><i
+                                                class="feather icon-unlock"></i> No Password </span>
+                                    </td>
+                                    <td (click)="viewFile(file_item)" class=" text-left">
+                                        <span *ngIf="file_item.privacy=='private'" class="pe-3 text-primary"><i
+                                                class="mdi mdi-earth-off"></i> Private</span>
+                                        <span *ngIf="file_item.privacy!='private'" class="pe-3 text-muted"><i
+                                                class="mdi mdi-earth"></i> Public </span>
+                                    </td>
+
+                                </tr>
+                            </ng-container>
+
+                        </tbody>
+                    </table>
+                    <ng-container *ngIf="file_list.length==0">
+                        <div class="p-4 text-center">
+                            <p class="text-muted text-sm">This folder is empty </p>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class=" col-4 bg-white py-3 border-dashed-primary" *ngIf="attach_mode">
+
+                <div [dropzone]="config" (error)="onUploadError($event)" (success)="onUploadSuccess($event)"
+                    (addedFiles)="setSize($event)" class="dropzone files-upload-new">
+                </div>
+
+                <div class="d-flex mt-2">
+                    <span class="filler"></span>
+                    <button (click)="attach_mode=false" class="p-0 btn btn-link"> Cancel </button>
+                </div>
+
+
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu [style.left]="contextmenuX"
+    [style.top]="contextmenuY">
+
+    <button class="context-menu-item" (click)="toggleLock('make_private')" *ngIf="contexted.privacy!='private'">
+        <i class="mx-2 feather icon-lock"></i> Make Private
+    </button>
+    <button class="context-menu-item" (click)="toggleLock('make_public')" *ngIf="contexted.privacy=='private'">
+        <i class="mx-2 feather icon-unlock"></i> Make Public
+    </button>
+    <button type="button" (click)="renameFile(contexted)" class="context-menu-item">
+        <i class="mx-2 feather icon-edit"></i> Rename File
+    </button>
+    <button (click)="viewFile(contexted)" class="context-menu-item">
+        <i class="mx-2 feather icon-eye"></i> Open File
+    </button>
+    <button class="context-menu-item" (click)="getFileList()">
+        <i class="mx-2 feather icon-refresh-cw"></i> Reload
+    </button>
+    <button (confirm)="deleteFile(contexted.id)" class="context-menu-item"
+        [swal]="{ title: 'Delete File', text: 'Are you Sure you want to delete file :'+ contexted.name+'.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+        <i class="mx-2 feather icon-trash"></i> Delete
+    </button>
+
+</div>

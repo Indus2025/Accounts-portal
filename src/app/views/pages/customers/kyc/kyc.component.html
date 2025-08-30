@@ -1,0 +1,599 @@
+<div class="row">
+    <div class="col-3 bg-kyc py-5 px-4 text-center ">
+        <img src="assets/kyc.png" width="160">
+        <h3 class="text-white mb-2"> Know Your Customer (KYC) </h3>
+        <p class="mb-2 text-white text-sm text-justify"> Please check the customer details submitted , Please
+            provide the missing
+            requires data. Alternatively
+            You can send KYC form to the customer for verification and data completion. </p>
+
+        <ol class="text-sm sections-li mt-4">
+            <li>Personal Information</li>
+            <li>Address Details</li>
+            <li>Contact Details</li>
+            <li>Identification Details</li>
+            <li>Employment/Business Information</li>
+            <li>Financial Information</li>
+            <li>Declaration</li>
+        </ol>
+
+        <div class=" mt-4 row">
+            <div class="col pe-1">
+                <button class="btn  btn-block bg-white color-kyc " (click)="draftEmail()" type="button"> Send <i
+                        class="mdi mdi-send"></i>
+                </button>
+            </div>
+            <div class="col ps-1">
+                <button class="btn btn-block btn-outline-light" (click)="downloadKYC()" type="button"> Download <i
+                        class="mdi mdi-download"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+    <div class="col-7 mx-auto p-5 kyc-form ">
+        <div class="row">
+            <div class="col-12">
+                <h5> Personal Information </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="col-form-label"> Fullname </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.name" id="name"
+                            placeholder="Name">
+                    </div>
+                    <div class="col-6">
+                        <label class="mb-2 col-form-label"> Gender </label>
+                        <div>
+                            <div class="form-check form-check-inline ">
+                                <input type="radio" class="form-check-input" name="radioDefault" id="radioDefault"
+                                    disabled [checked]="kyc_data.gender=='male'">
+                                <label class="form-check-label" for="radioDefault">
+                                    Male
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input type="radio" class="form-check-input" name="radioDefault" id="radioDefault1"
+                                    disabled [checked]="kyc_data.gender=='female'">
+                                <label class="form-check-label" for="radioDefault1">
+                                    Female
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input type="radio" class="form-check-input" name="radioDefault" id="radioDefault3"
+                                    disabled [checked]="kyc_data.gender==''">
+                                <label class="form-check-label" for="radioDefault3">
+                                    Other
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-4">
+                        <label class="col-form-label"> Nationality </label>
+                        <input type="text" class="form-control" id="nationality" [value]="kyc_data.nicename"
+                            placeholder="nationality" disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Country of Birth </label>
+                        <input type="text" class="form-control" id="cob" [value]="cob?.nicename"
+                            placeholder="Contry of Birth" disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Country of Residence </label>
+                        <input type="text" class="form-control" id="cor" [value]="cor?.nicename"
+                            placeholder="Contry of Residence" disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Date of Birth </label>
+                        <input type="text" class="form-control" id="dob"
+                            [value]="read.getFormattedDateOnly(kyc_data.date_of_birth)" placeholder="Date of Birth"
+                            disabled>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5> Address Details </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <label class="col-form-label"> Current Address </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.address_1" id="address_1"
+                            placeholder="Address Line 1">
+                    </div>
+                    <div class="col-12">
+                        <label class="col-form-label"> Address as per ID </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.address_2" id="address_2"
+                            placeholder="Address Line 2">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-4">
+                        <label class="col-form-label"> City </label>
+                        <input type="text" class="form-control" id="city" [value]="kyc_data.city" placeholder="City"
+                            disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Emirate / State</label>
+                        <input type="text" class="text-capitalize form-control" id="emirate" [value]="kyc_data.emirate"
+                            placeholder="emirate" disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> ZIP/Post </label>
+                        <input type="text" class="form-control" id="zip" [value]="kyc_data.zip" placeholder="ZIP"
+                            disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Country </label>
+                        <input type="text" class="form-control" id="cor" [value]="kyc_data.nicename"
+                            placeholder="Contry" disabled>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+
+
+        <div class="row mt-5" id="contactID">
+            <div class="col-12">
+                <h5> Contact Details </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="col-form-label"> Phone </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.phone_1" id="phone_1"
+                            placeholder="Phone">
+                    </div>
+                    <div class="col-6">
+                        <label class="col-form-label"> Alt Phone </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.phone_2" id="phone_2"
+                            placeholder="Alt. Phone">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="col-form-label"> Email </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.email" id="email_1"
+                            placeholder="Email">
+                    </div>
+                    <div class="col-6">
+                        <label class="col-form-label"> Secondary Email </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.email_2" id="email_2"
+                            placeholder="Alt. email">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5> Identification Details </h5>
+                <hr class="mb-3">
+                <div class="text-sm py-1 d-inline-block px-2 bg-warning mb-0">
+                    <p> Passport Details </p>
+                </div>
+                <div class="border p-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="col-form-label"> Passport Number </label>
+                            <input type="text" disabled class="form-control" [value]="passport_details?.doc_number">
+                        </div>
+                        <div class="col-6">
+                            <label class="mb-2 col-form-label"> Passport type </label>
+                            <div>
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" name="radioPassport"
+                                        id="pastypeDefault" disabled
+                                        [checked]="passport_details?.passport_type=='regular'">
+                                    <label class="form-check-label" for="pastypeDefault">
+                                        Regular
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" class="form-check-input" name="radioPassport"
+                                        id="pastypeDefault1" disabled
+                                        [checked]="passport_details?.passport_type=='diplomatic'">
+                                    <label class="form-check-label" for="pastypeDefault1">
+                                        Diplomatic
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" class="form-check-input" name="radioPassport"
+                                        id="pastypeDefault2" disabled
+                                        [checked]="passport_details?.passport_type=='other'">
+                                    <label class="form-check-label" for="pastypeDefault2">
+                                        Other
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="col-form-label"> Date of Issue </label>
+                            <input type="text" disabled class="form-control" id="issued_date"
+                                [value]="passport_details?.doc_issued_date" placeholder="Date of Issue">
+                        </div>
+                        <div class="col-6">
+                            <label class="col-form-label"> Date of Expiry </label>
+                            <input type="text" disabled [value]="passport_details?.doc_expiry_date" class="form-control"
+                                id="expiry" placeholder="Date of Expiry">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Country of Issue </label>
+                            <input type="text" disabled class="form-control" id="country_issue"
+                                [value]="passport_details?.doc_issued_country_name" placeholder="Country of Issue">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Place of Issue </label>
+                            <input type="text" disabled class="form-control" [value]="passport_details?.issued_place"
+                                id="place_issue" placeholder="Place of Issue">
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+
+                <div class="text-sm py-1 d-inline-block px-2 bg-warning mb-0 mt-3">
+                    <p> Emirates / National ID Details (if Emirates ID is not available) </p>
+                </div>
+                <div class="border p-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="col-form-label"> National ID No. </label>
+                            <input type="text" disabled class="form-control" id="national_id_no"
+                                [value]="nationalID_details?.doc_number" placeholder="National ID No.">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Date of Expiry </label>
+                            <input type="text" disabled class="form-control"
+                                [value]="nationalID_details?.doc_expiry_date" placeholder="Date of Expiry">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Issuing Authority </label>
+                            <input type="text" disabled class="form-control"
+                                [value]="nationalID_details?.doc_issued_authority" placeholder="Issuing Authority">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Country </label>
+                            <input type="text" disabled class="form-control" placeholder="Issuing country"
+                                [value]="nationalID_details?.doc_issued_country_name">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5>Ultimate Beneficiary Owner (UBO)</h5>
+                <hr>
+
+                <div class="">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="col-form-label"> Are you the Ultimate Beneficiary Owner of this property?
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <div class="col-form-label">
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="YES" name="radioUBO"
+                                        id="UBODefault">
+                                    <label class="form-check-label" for="UBODefault">
+                                        Yes
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" class="form-check-input" value="NO" name="radioUBO"
+                                        id="UBODefault">
+                                    <label class="form-check-label" for="UBODefault">
+                                        No
+                                    </label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="col-form-label"> If not, provide the name of the UBO
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <div class="col-form-label">
+                                <input type="text" class="form-control" id="ubo_name" placeholder="Name of UBO">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5> Employment/Business Information </h5>
+                <hr class="mb-3">
+                <div class="text-sm py-1 d-inline-block px-2 bg-warning mb-0">
+                    <p> For Salaried Individual </p>
+                </div>
+                <div class="border p-3">
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label"> Name of Employer </label>
+                            <input type="text" disabled class="form-control" id="employer_name"
+                                [value]="kyc_data.current_employer" placeholder="Employer's name">
+                        </div>
+                        <div class="col-12">
+                            <label class="col-form-label"> Employer Address </label>
+                            <input type="text" disabled class="form-control" id="employer_address"
+                                placeholder="Employer Address">
+                        </div>
+                        <div class="col-6">
+                            <label class="col-form-label"> Designation </label>
+                            <input type="text" disabled class="form-control" id="designation"
+                                [value]="kyc_data.designation" placeholder="Designation">
+                        </div>
+                        <div class="col-6">
+                            <label class="col-form-label"> Nature of Entity </label>
+                            <input type="text" disabled class="form-control" disabled
+                                [value]="kyc_data.employment_title" id="Nature_of_Business"
+                                placeholder="Nature of Business">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Countries of Operation </label>
+                            <input type="text" disabled class="form-control" id="Countries_of_Operation"
+                                placeholder="Countries of Operation">
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+                <div class="text-sm py-1 d-inline-block px-2 bg-warning mb-0 mt-3">
+                    <p>For Business Owners </p>
+                </div>
+                <div class="border p-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="col-form-label"> Name of Business </label>
+                            <input type="text" disabled class="form-control" placeholder="Name of Business">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Years in Business </label>
+                            <input type="number" disabled class="form-control">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Nature of Entity </label>
+                            <input type="text" disabled class="form-control" placeholder="Nature of Business"
+                                [value]="kyc_data.employment_title">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="col-form-label"> Countries of Operation </label>
+                            <input type="text" disabled class="form-control" placeholder="Countries of Operation">
+                        </div>
+
+
+                        <div class="col-12">
+                            <label class="col-form-label"> Business Address </label>
+                            <input type="text" disabled class="form-control" placeholder="Business Address">
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5>Financial Information</h5>
+                <hr>
+
+                <div class="">
+                    <div class="row">
+                        <div class="col-4">
+                            <label class="col-form-label"> Source of Funds / Wealth
+                            </label>
+                        </div>
+                        <div class="col-8">
+                            <div class="col-form-label">
+                                <div class="form-check form-check-inline ">
+                                    <input [checked]="kyc_data.fund_source=='salary-earnings'" type="radio"
+                                        class="form-check-input" value="salary-earnings" name="radioFund">
+                                    <label class="form-check-label">
+                                        Salary
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="inheritance"
+                                        [checked]="kyc_data.fund_source=='inheritance'" name="radioFund">
+                                    <label class="form-check-label">
+                                        Inheritance
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="rental" name="radioFund"
+                                        [checked]="kyc_data.fund_source=='rental'">
+                                    <label class="form-check-label">
+                                        Rental
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="investment-income"
+                                        [checked]="kyc_data.fund_source=='investment-income'" name="radioFund">
+                                    <label class="form-check-label">
+                                        Investment
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="sale-of-property"
+                                        [checked]="kyc_data.fund_source=='sale-of-property'" name="radioFund">
+                                    <label class="form-check-label">
+                                        Sale of property
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="sale-of-company-or-business"
+                                        [checked]="kyc_data.fund_source=='sale-of-company-or-business'"
+                                        name="radioFund">
+                                    <label class="form-check-label">
+                                        Sale of company/business
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-check-inline ">
+                                    <input type="radio" class="form-check-input" value="business-earnings"
+                                        [checked]="kyc_data.fund_source=='business-earnings'" name="radioFund">
+                                    <label class="form-check-label">
+                                        Business
+                                    </label>
+                                </div>
+
+                                <div class="form-check ">
+                                    <input type="radio" class="form-check-input" value="other"
+                                        [checked]="kyc_data.fund_source=='other'" name="radioFund">
+                                    <label class="form-check-label">
+                                        Other (Please specify)
+                                    </label>
+                                    <input type="text" class="form-control mt-2"
+                                        placeholder="specify the source of fund">
+                                </div>
+
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5> DECLARATION </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+
+                        <ul class="text-sm">
+                            <li>
+                                I hereby acknowledge and declare that all the information provided in this Know Your
+                                Customer (KYC) form is true and complete and I
+                                undertake to inform you of any changes.
+                            </li>
+                            <li>
+                                I hereby give unconditional and irrevocable written consent to Indus Real Estate,
+                                its subsidiaries, agents and authorized staff and any third-
+                                party service providers for disclosure, sharing, usage, processing and searching of
+                                my information and records as required by UAE Anti
+                                Money Laundering and Combatting of Terrorism Laws.
+                            </li>
+                            <li>
+                                I agree that any duplication and any copy, photocopy, electronic data, or facsimile
+                                which have been made as a copy from this original
+                                consent by means of photocopying, image scanning, or recording in whatever forms
+                                shall be deemed as an evidence of consent with the
+                                same effect as its original.
+                            </li>
+                            <li>
+                                I shall indemnify and hold Indus Real Estate safe from any claims howsoever arising
+                                from as a result of such sharing, searching, usage,
+                                processing or disclosure of account information and data.
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <hr>
+                <div class="row">
+                    <div class="col-4">
+                        <label class="col-form-label mt-4">
+                            Signature
+                        </label>
+                    </div>
+                    <div class="col-8">
+                        <div class="bg-light p-5 border">
+                            <img *ngIf="sign" width="150" class="rounded-circle"
+                                src="{{read.getURLs().base_url }}uploads/{{sign.file_1}}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <label class="col-form-label">
+                            Name
+                        </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.name" placeholder="Name">
+                    </div>
+                    <div class="col-6">
+                        <label class="col-form-label">
+                            Date
+                        </label>
+                        <input type="text" disabled class="form-control" placeholder="Date">
+                    </div>
+
+                </div>
+            </div>
+
+
+        </div>

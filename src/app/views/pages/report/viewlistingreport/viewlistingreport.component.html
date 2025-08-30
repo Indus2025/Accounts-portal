@@ -1,0 +1,152 @@
+<div class="p-0" mat-dialog-container>
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-book-open"></i>
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div mat-dialog-content>
+        <div class="p-5  text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+        <div *ngIf="!loader">
+            <div class="p-3">
+                <div class="position-relative">
+                    <div class="d-flex justify-content-between w-100">
+                        <div class="d-flex bg-white shadow-sm px-2 py-2 br-min">
+                            <div>
+                                <div class="dp-sect pointer">
+                                    <ng-container *ngIf="agent_details.dp">
+                                        <img width="70" class="rounded-circle shadow"
+                                            src="{{readService.getURLs().base_url }}uploads_public/dp/thumb/{{agent_details.dp}}">
+                                    </ng-container>
+                                    <ng-container *ngIf="!agent_details.dp">
+                                        <img width="70" class="rounded-circle shadow" src="assets/female.jpg"
+                                            *ngIf="agent_details.gender=='female'">
+                                        <img width="70" class="rounded-circle shadow" src="assets/male.jpg"
+                                            *ngIf="agent_details.gender=='male'">
+                                        <img width="70" class="rounded-circle shadow" src="assets/uni.png"
+                                            *ngIf="!agent_details.gender || agent_details.gender ==''">
+                                    </ng-container>
+                                </div>
+                            </div>
+                            <div class="px-2 pt-3">
+                                <h5 class="br-min mb-0 ms-1 text-dark">{{ agent_details.first_name
+                                    }} {{ agent_details.last_name }} </h5>
+                                <span class="br-min ms-1 text-sm">{{
+                                    agent_details.job
+                                    }} </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+
+                    <div class="col ">
+                        <div class="shadow p-3 br-min">
+                            <p>Listings</p>
+                            <h4>{{ listings.total.total | number }}</h4>
+                        </div>
+                    </div>
+                    <div class="col ps-0">
+                        <div class="shadow p-3 br-min">
+                            <p>Total Cost</p>
+                            <h4><span class="text-sm text-muted">AED</span>{{ listings.total.listing_cost | number }}
+                            </h4>
+                        </div>
+                    </div>
+                    <div class="col ps-0">
+                        <div class="shadow p-3 br-min">
+                            <p>Leads</p>
+                            <h4>{{ finance.leads | number }}</h4>
+                        </div>
+                    </div>
+                    <div class="col ps-0">
+                        <div class="shadow p-3 br-min">
+                            <p>Total Conversion</p>
+                            <h4>{{finance.conversion}}</h4>
+                        </div>
+                    </div>
+                    <div class="col ps-0">
+                        <div class="shadow p-3 br-min">
+                            <p>Gross Commission</p>
+                            <h4 *ngIf="finance.gross && finance.gross>0">{{ finance.gross | number }}
+                            </h4>
+                            <h4 *ngIf="!finance.gross || finance.gross==0">0.0
+                            </h4>
+                        </div>
+                    </div>
+                    <div class="col ps-0">
+                        <div class="shadow p-3 br-min">
+                            <p>Net Commission</p>
+                            <h4 *ngIf="finance.net_indus && finance.net_indus>0"> {{
+                                finance.net_indus | number }}</h4>
+                            <h4 *ngIf="!finance.net_indus || finance.net_indus==0">
+                                0.0
+                            </h4>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-8">
+                        <table class="table table-small">
+                            <thead>
+                                <tr>
+                                    <td></td>
+                                    <td>Listings</td>
+                                    <td>Total Cost</td>
+                                    <td>Leads</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td> <img src="assets/pf.png" width="20"> {{listings.pf.portal_name }}
+                                    </td>
+                                    <td>{{listings.pf.total }}</td>
+                                    <td> AED {{listings.pf.listing_cost | number }}</td>
+                                    <td>{{listings.pf.leads}}</td>
+                                </tr>
+                                <tr>
+                                    <td><img src="assets/by.png" width="20"> {{listings.by.portal_name }}</td>
+                                    <td>{{listings.by.total }}</td>
+                                    <td> AED {{listings.by.listing_cost | number }}</td>
+                                    <td>{{listings.by.leads}}</td>
+                                </tr>
+                                <tr>
+                                    <td><img src="assets/dub.png" width="20"> {{listings.dub.portal_name }}</td>
+                                    <td>{{listings.dub.total }}</td>
+                                    <td>AED {{listings.dub.listing_cost | number }}</td>
+                                    <td>{{listings.dub.leads}}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td>Total</td>
+                                    <td>{{listings.total.total }}</td>
+                                    <td> AED {{listings.total.listing_cost | number }}</td>
+                                    <td>{{listings.total.leads}}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+
+
+
+            </div>
+
+        </div>
+    </div>
+</div>

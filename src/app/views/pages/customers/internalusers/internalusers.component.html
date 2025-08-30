@@ -1,0 +1,494 @@
+<div class="loader-class" *ngIf="loader">
+    <div>
+        <span class="spinner-border text-primary spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="mx-1">Loading data...</span>
+    </div>
+</div>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['/transactions']">Accounts</a></li>
+        <li class="breadcrumb-item active" [routerLink]="['/users/agents/list']">Users</li>
+        <li class="breadcrumb-item active" aria-current="page">
+            <span *ngIf="filter.type=='AG'">Agents</span>
+            <span *ngIf="filter.type=='AD'">Admin Staff</span>
+            <span *ngIf="!filter.type">All Employees</span>
+        </li>
+    </ol>
+</nav>
+
+<div class="row user-select-none">
+    <div class="col-md-12 ">
+        <div>
+            <div class="d-flex p-2 bg-white v-center border-bottom">
+                <div class="my-search ">
+                    <i class="feather icon-search text-muted me-1"></i>
+                    <input type="text" placeholder="Search" [value]="searchval" class="search-input text-sm"
+                        (change)="searchCustomer($event)">
+                    <i class="feather icon-x pointer text-danger" *ngIf="filter.search"
+                        (click)="navigate('search',null)"></i>
+                </div>
+                <span class="gap"></span>
+                <p *ngIf="!loader" class="text-sm mb-0"> {{ resultsLength }} {{ read.SorP(resultsLength,'result')
+                    }} found
+                </p>
+                <span class="filler"></span>
+                <div>
+                    <button class="btn no-radius btn-light btn-sm" (click)="loadData()"> Reload
+                        <i class="feather icon-refresh-cw"></i>
+                    </button>
+                    <span class="p-1"></span>
+                    <button *ngIf="CU.type=='AD' || CU.type=='AC' || CU.type=='HR' " (click)="editUser('','add',0)"
+                        class="no-radius btn btn-sm btn-light" type="button">
+                        Add User <i class="feather icon-plus-circle"></i>
+                    </button>
+                    <span class="p-1"></span>
+                    <button class="btn btn-sm no-radius btn-primary" (click)="columns_settings=!columns_settings">
+                        Column Settings <i class="feather icon-table"></i>
+                    </button>
+                </div>
+            </div>
+
+
+            <div [class.d-none]="loader">
+                <div class="table-fix-cust table-responsive ">
+                    <table mat-table [dataSource]="data" class="table table-bordered table-main" matSortDisableClear>
+
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef class="z-index-998 bg-white">
+                                <div class="th-inner v-center"> Name </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="main-td bg-gray-100 z-index-998"
+                                (click)="openUserDetails(row,'overview')">
+                                <div class="v-center d-flex nowrap">
+                                    <div *ngIf="row.dp">
+                                        <img width="30" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.dp}}">
+                                    </div>
+
+                                    <div *ngIf="!row.dp">
+                                        <img width="30" class="rounded-circle" src="assets/female2.png"
+                                            *ngIf="row.gender=='female'">
+                                        <img width="30" class="rounded-circle" src="assets/male2.png"
+                                            *ngIf="row.gender=='male'">
+                                        <img width="30" class="rounded-circle" src="assets/uni.png"
+                                            *ngIf="!row.gender || row.gender ==''">
+                                    </div>
+                                    <span class="mx-1"></span>
+                                    <div>
+                                        <b> {{ row.fullname | slice:0:30 }} </b>
+                                    </div>
+                                    <!-- <span class="filler"></span> -->
+                                    <!-- <div>
+                                        <mat-spinner diameter="39" mode="determinate" class="d-inline-block"
+                                            [value]="row.profile_completion"></mat-spinner>
+                                        <span [class.fckup100]="row.profile_completion=='100'"
+                                            [class.fckup]="row.profile_completion!='100'">{{row.profile_completion}}</span>
+                                    </div> -->
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="phone">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Phone </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" class="main-td" mat-cell
+                                *matCellDef="let row">
+                                <div class=" table-cell-mul">
+                                    {{ row.phone | slice:0:30 }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div ngbDropdown>
+                                    <div class="th-inner pointer v-center d-flex " id="dropdownBasic1"
+                                        ngbDropdownToggle>
+                                        <i class="feather icon-filter me-1"></i> Status
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                                            <button (click)="navigate('status','ACT')" ngbDropdownItem>Active</button>
+                                            <button (click)="navigate('status','DEA')"
+                                                ngbDropdownItem>Suspended</button>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <i class="feather icon-x pointer font-closetable text-danger ms-1"
+                                            *ngIf="filter.status" (click)="navigate('status',null)"></i>
+                                    </div>
+
+                                </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" class="main-td" mat-cell
+                                *matCellDef="let row">
+                                <div class=" table-cell-mul">
+                                    <span class="badge bg-danger" *ngIf="row.status=='DEA'"> Suspended Account</span>
+                                    <span class="badge bg-success" *ngIf="row.status!='DEA'"> Active Account</span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nationality">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Nationality </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" class="lengthy-td" mat-cell
+                                *matCellDef="let row">
+                                <div *ngIf="row.country" class="d-flex nowrap v-center">
+                                    <img src="assets/images/flags/{{ (row.country).toLowerCase() }}.svg"
+                                        class="flag-icon">
+                                    <span class="ms-1"></span>
+                                    {{generalService.getCountryByCode(row.country) | slice :0:25 }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="employee_id">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Employee ID </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" mat-cell *matCellDef="let row">
+                                <div class="text-uppercase fw-bold">
+                                    <img *ngIf="row.emp_id" src="assets/apparel.png" width="17" class="me-2">
+                                    {{ row.emp_id?row.emp_id:'- - -' }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="biometric">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Biometric ID </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" mat-cell *matCellDef="let row">
+                                <div class="text-primary fw-bold">
+                                    {{ row.biometric_id?'USER-'+row.biometric_id:'- - -' }}
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="type">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div ngbDropdown>
+                                    <div class="th-inner pointer v-center d-flex " id="dropdownType" ngbDropdownToggle>
+                                        <i class="feather icon-filter me-1"></i> User type
+                                        <div ngbDropdownMenu aria-labelledby="dropdownType">
+                                            <button *ngFor="let uty of user_types" (click)="navigate('type',uty.type)"
+                                                ngbDropdownItem>{{uty.title}}</button>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <i class="feather icon-x pointer font-closetable text-danger"
+                                            *ngIf="filter.type" (click)="navigate('type',null)"></i>
+                                    </div>
+
+                                </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" class="text-capitalize" mat-cell
+                                *matCellDef="let row">
+                                {{ generalService.checkUserType(row.type) }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="reporting_manager" sticky>
+                            <th mat-header-cell *matHeaderCellDef class="user-select-none">
+                                <div (click)="openSelect()" class="pointer d-flex v-center pe-2 ">
+                                    <span> <i class="mdi mdi-arrow-down-drop-circle"></i> Reporting Manager</span>
+                                    <span class="filler"></span>
+                                    <i class="feather icon-x" *ngIf="agent_select"></i>
+                                </div>
+                                <div *ngIf="agent_select">
+                                    <div class="bg-white p-1 text-left shadow-lg custom-selectbox">
+                                        <div>
+                                            <input type="text" (keyup)="searchAgent($event)" class="form-control"
+                                                placeholder="Search here">
+                                        </div>
+                                        <div class="d-flex v-center py-1">
+                                            <button *ngIf="selectedItems.length>0"
+                                                class="me-1 btn-xs btn btn-outline-dark" (click)="selectedItems=[]">
+                                                Unselect
+                                                all</button>
+                                            <button *ngIf="selectedItems.length<users_list.length"
+                                                class="btn btn-xs btn-outline-dark" (click)="generateAgents2()"> Select
+                                                all</button>
+                                            <span class="filler"></span>
+                                            <span class="text-muted text-sm me-2">{{ selectedItems.length }}
+                                                Selected</span>
+                                            <button class="btn btn-sm btn-light" (click)="agent()"> Filter</button>
+                                        </div>
+                                        <div class="custom-selectbox-result">
+                                            <div *ngFor="let ag_item of users_list">
+                                                {{ ag_item.userID }}
+                                                <mat-checkbox [checked]="checkisSelected(ag_item.userID)"
+                                                    (change)="selectAgent(ag_item.userID)" class="text-ml text-dark">
+                                                    {{ag_item.full_name }}
+                                                </mat-checkbox>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" class="descent-width z-index-998 bg-light">
+                                <div class="d-flex v-center">
+                                    <div *ngIf="row.reporting_manager">
+                                        <img width="30" *ngIf="row.rpm_dp" class="rounded-circle"
+                                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{row.rpm_dp}}">
+                                        <img width="30" src="assets/uni.png" class="rounded-circle" *ngIf="!row.rpm_dp">
+                                    </div>
+                                    <span class=" mx-1"></span>
+                                    <p class="fw-bold mb-0 no-wrap">
+                                        {{ row.rpm_name | slice:0:25 }}
+                                    </p>
+                                </div>
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="created_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Created date </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" mat-cell *matCellDef="let row">
+                                <span>
+                                    {{ read.getFromNow(row.created_date) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="modified_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Modified date </div>
+                            </th>
+                            <td (click)="openUserDetails(row,'overview')" mat-cell *matCellDef="let row" class="px-2">
+                                {{ read.getFromNow(row.modified_date) }}
+                            </td>
+                        </ng-container>
+
+
+                        <ng-container matColumnDef="job">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Designation </div>
+                            </th>
+                            <td mat-cell *matCellDef="let row" (click)="openUserDetails(row,'overview')">
+                                {{ row.job?row.job:'- - -' }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="email">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center"> Email </div>
+                            </th>
+                            <td mat-cell (click)="openUserDetails(row,'overview')" class="main-td "
+                                *matCellDef="let row">
+                                {{ row.email }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="joining_date">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div class="th-inner v-center">
+                                    <div class=" th-inner table-head-date ps-0 widther-date v-center">
+                                        <app-picker placeholder="Joining date"
+                                            (Daterange)="setDateRange($event)"></app-picker>
+                                        <span class="btn btn-sm btn-text p-0 text-danger"
+                                            (click)="clearParam('join_date')"
+                                            *ngIf="filter.start_date && filter.end_date "><i
+                                                class=" mdi mdi-close font-closetable "></i></span>
+                                    </div>
+                                </div>
+                            </th>
+                            <td mat-cell (click)="openUserDetails(row,'overview')" class="main-td "
+                                *matCellDef="let row">
+                                {{ read.getFormattedDateOnly(row.join_date) }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="branch">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <div ngbDropdown>
+                                    <div class="th-inner pointer v-center d-flex " id="dropdownBasicbr"
+                                        ngbDropdownToggle>
+                                        <i class="feather icon-filter me-1"></i> Branch
+                                        <div ngbDropdownMenu aria-labelledby="dropdownBasicbr">
+                                            <button (click)="navigate('branch','BDO')" ngbDropdownItem>Burdubai</button>
+                                            <button (click)="navigate('branch','DMCC')" ngbDropdownItem>DMCC
+                                                Branch</button>
+                                        </div>
+                                        <span class="filler"></span>
+                                        <i class="feather icon-x pointer font-closetable text-danger ms-1"
+                                            *ngIf="filter.branch" (click)="navigate('branch',null)"></i>
+                                    </div>
+                                </div>
+                            </th>
+                            <td mat-cell (click)="openUserDetails(row,'overview')" class="main-td "
+                                *matCellDef="let row">
+                                <b>{{ row.branch }}</b> Banch
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-gray-100"></tr>
+                        <tr (contextmenu)="onRightClick($any($event),row)" class="pointer" mat-row
+                            *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+                    </table>
+                </div>
+
+
+                <mat-paginator [showFirstLastButtons]="true" class="bg-light" [length]="resultsLength"
+                    [pageSize]="pageSize">
+                </mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="sideMenu_column shadow border-left-primary" *ngIf="columns_settings">
+
+    <div class="sideMenu_columnScrolleCONT bg-light px-3 py-3" [class.table-loader]="pref_loader">
+        <div class="row no-gutters">
+            <div class="col-md-12">
+                <div class="py-2">
+                    <h4 class="mb-0 mt-0 text-primary bold">Re-arrange
+                        Columns</h4>
+                </div>
+                <div class="my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                    (cdkDropListDropped)="droptoProgress($event)">
+                    <ng-container *ngFor="let gs of displayedColumns">
+                        <div class="p-2 mb-1 bg-white shadow-sm text-ml text-capitalize dragcursor" cdkDrag>
+                            {{ read.slugtoTitle(gs) }}
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <div>
+
+
+            <div class="py-3">
+                <h5 class=" text-primary bold mb-1"> Select Columns
+                </h5>
+                <p class="text-sm mb-0 text-dark">Select the columns you want in the data table</p>
+            </div>
+
+
+            <div class=" my-1">
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'job')" [checked]="columnExist('job')" class="text-ml">
+                        Designation
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'type')" [checked]="columnExist('type')"
+                        class="text-ml">
+                        Type
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'created_date')" [checked]="columnExist('created_date')"
+                        class="text-ml">
+                        Created date
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'nationality')" [checked]="columnExist('nationality')"
+                        class="text-ml"> Nationality
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'modified_date')"
+                        [checked]="columnExist('modified_date')" class="text-ml"> Last Modified
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'phone')" [checked]="columnExist('phone')"
+                        class="text-ml"> Phone
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'email')" [checked]="columnExist('email')"
+                        class="text-ml"> Email
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'biometric')" [checked]="columnExist('biometric')"
+                        class="text-ml"> Biometric ID
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'status')" [checked]="columnExist('status')"
+                        class="text-ml"> Status
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'branch')" [checked]="columnExist('branch')"
+                        class="text-ml"> Branch
+                    </mat-checkbox>
+                </div>
+
+
+                <div class="each-column bg-white shadow-sm pt-2 px-2 mb-1">
+                    <mat-checkbox (change)="customColumn($event,'employee_id')" [checked]="columnExist('employee_id')"
+                        class="text-ml"> Employee ID
+                    </mat-checkbox>
+                </div>
+
+                <div class="each-column bg-my-white shadow-sm pt-2 px-2  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'reporting_manager')"
+                        [checked]="columnExist('reporting_manager')" class="text-ml"> Reporting Manager
+                    </mat-checkbox>
+                </div>
+                <div class="each-column bg-my-white shadow-sm pt-2 px-2  mb-1">
+                    <mat-checkbox (change)="customColumn($event,'joining_date')" [checked]="columnExist('joining_date')"
+                        class="text-ml"> Joining date
+                    </mat-checkbox>
+                </div>
+
+                <div class="d-flex mt-3 bg-light">
+                    <span class="filler"></span>
+                    <button class="btn px-3 me-1 btn-danger btn-sm" (click)="columns_settings=!columns_settings"> Cancel
+                    </button>
+                    <button class="btn px-3 btn-primary btn-sm" (click)="save_preference()"
+                        [disabled]="!askto_save || pref_loader "> Save </button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div *ngIf="contextmenu && contexted.id" class="contextMenu shadow-lg" #contextmenu [style.left]="contextmenuX"
+    [style.top]="contextmenuY">
+
+    <button (click)="editUser(contexted,'edit',0)" class="context-menu-item">
+        <i class="feather icon-edit text-primary mx-2"></i> Edit User
+    </button>
+
+    <button (click)="openUserDetails(contexted,'overview')" class="context-menu-item">
+        <i class="feather icon-eye text-primary mx-2"></i> View More Details
+    </button>
+
+    <button (click)="openUserDetails(contexted,'docs')" class="context-menu-item">
+        <i class="feather icon-paperclip text-primary mx-2"></i> View Documents
+    </button>
+
+    <button (click)="editUser(contexted,'edit',1)" class="context-menu-item">
+        <i class="feather icon-upload text-primary mx-2"></i> Upload Documents
+    </button>
+
+    <button (click)="openUserDetails(contexted,'alerts')" class="context-menu-item">
+        <i class="feather icon-alert-triangle text-danger mx-2"></i> Check Alerts
+    </button>
+    <button class="context-menu-item" (click)="loadData()">
+        <i class="feather icon-refresh-cw text-primary mx-2"></i> Reload
+    </button>
+
+</div>

@@ -1,0 +1,74 @@
+<div class="row mb-1">
+    <div class="col-12 ">
+
+        <table class="table table-small bg-white table-bordered mb-4" *ngIf="claim_list.length>0">
+            <thead>
+                <tr>
+                    <th>Claim</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let claim_item of claim_list ;let i=index;">
+                    <tr class="bg-primary text-white">
+                        <td>
+                            AED {{ read.decimalMod(claim_item.total_amount,2) }}
+                        </td>
+                        <td class="text-capitalize">{{ read.slugtoTitleB(claim_item.payment_mode) }}</td>
+                        <td>{{ read.getFormattedDateOnly(claim_item.payment_date) }}</td>
+                        <td class="text-center pointer" (click)="generatePDF(claim_item.id)"> <i
+                                class="mdi mdi-download"></i> Download </td>
+                        <td class="text-center pointer">
+                            <button
+                                [swal]="{ title: 'Delete Transaction', text: 'Are you Sure you want to delete this Reciept voucher, All the data associated  will be deleted.', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                type="button" class="btn btn-sm text-white btn-text "
+                                (confirm)="deleteClaim(claim_item.id)">
+                                <i class="mdi mdi-delete"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="5"> <strong>Note:</strong> {{ claim_item.comment }} </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row mb-1">
+    <div class="col-10 ms-auto">
+
+        <table class="table bg-white table-overview table-borderless mb-4">
+            <tbody>
+                <tr>
+                    <th>Invoiced Amount </th>
+                    <td colspan="2"> AED {{ invoiced_amount | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <th> Recieved in amount</th>
+                    <td colspan="2"><span *ngIf="claimed_amount && claimed_amount>0"> AED {{
+                            read.decimalMod(claimed_amount,2) }}
+                        </span> </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr [class.text-success]="claimed_amount==invoiced_amount">
+                    <th> Remaining Amount </th>
+                    <td colspan="2"> AED {{ remaining_balance | number:'1.2-2' }}</td>
+                </tr>
+            </tfoot>
+
+        </table>
+
+        <div>
+            <button type="button" class="btn btn-sm btn-danger" *ngIf="remaining_balance>0" (click)="addNewClaim()">
+                <i class="mdi mdi-receipt"></i>
+                Reciept Voucher </button>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,306 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag cdkDragLockAxis="x">
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div class="bg-light" mat-dialog-content>
+        <div class="px-1 mt-1">
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="w-100 d-flex">
+                        <span class="filler"></span>
+                        <div>
+                            <button type="button" class="no-radius  btn btn-sm btn-outline-dark  " type="button"
+                                (click)="edit()"><i data-feather="edit-2" appFeatherIcon class="icon-md"></i>
+                                Edit </button>
+                            <span class="me-1"></span>
+                            <button type="button" class="no-radius  btn-sm btn-dark" type="button"
+                                (click)="download()"><i data-feather="download" appFeatherIcon class="icon-md"></i>
+                                Downlaod </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class=" border-dark m-1" *ngIf="!loader">
+
+            <div class="bg-white px-4 pb-4 pt-5">
+                <div class="row">
+                    <div class="col-lg-6 mb-3">
+                        <div class="d-block mb-1"> <img src="assets/indus-logo.png" width="150"> </div>
+                    </div>
+                    <div class="col-lg-12 text-center">
+                        <h3 class="fw-bolder text-dasrk text-underline mb-2">Memorandum of Understanding </h3>
+                        <h5>(Referral Fee for Off-plan Purchase from the Developer)</h5>
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <div class="agr-fld">
+                            <p>This Memorandum of Agreement ("Agreement") is made and effective this </p>
+                            <h5>BETWEEN:</h5>
+                            <p><b>First Party :</b> Indus Real Estate LLC (the "First Party"), a corporation organized
+                                with
+                                trade
+                                license no. 562031 and RERA Registration No. 123 with its head office located at: 203 Al
+                                Sharafi
+                                Bldg. Khalid Bin Al Waleed Bur Dubai</p>
+                            <p><b>Second Party :</b> (Name) an individual holder of Passport no. with main address
+                                located
+                                in Dubai UAE</p>
+                            <h5> AND :</h5>
+
+                            <p><b>Third Party :</b> Hamir Asher, (the Sales Agent), an individual holder of Indian
+                                passport
+                                no.
+                                Z4989069 with RERA Broker No.1199</p>
+
+                            <h5>WHEREAS,</h5>
+                            <ul>
+                                <li><b>A</b> The First Party is in the business of Real Estate Service including Buying,
+                                    Selling
+                                    & Leasing</li>
+                                <li><b>B</b> The Second Party agrees to engage as an independent source to refer direct
+                                    property
+                                    buyers and real estate investors</li>
+                                <li><b>C</b> The Third Party introduce the Second Party to Indus Real Estate for the
+                                    purpose
+                                    of
+                                    providing clients.</li>
+                            </ul>
+
+                            <p><b>NOW THEREFORE,</b> in consideration of the mutual agreements herein contained, the
+                                receipt of
+                                which is hereby acknowledged, the parties hereto agree as follows:
+                            </p>
+                            <ul>
+                                <li>The First party hereby agree the Second Party to refer clients who are interested to
+                                    buy
+                                    Off-plan or Ready properties from registered Developer based in Dubai UAE, Property
+                                    &
+                                    Client
+                                    details provided in Annexure A.</li>
+
+                                <li> Subject to compliance of the terms and conditions of this Agreement by the parties,
+                                    the
+                                    First Party agrees to pay the Second Party, for all his client referral, a referral
+                                    fee
+                                    equivalent to a variable percentage mutually agreed depending upon the successful
+                                    sales
+                                    as
+                                    provided in the Annexure B.</li>
+
+                                <li> This Referral Agreement shall be valid effective on the date reflected and shall
+                                    continue
+                                    in effect for an indefinite term of years, unless otherwise the transaction has been
+                                    terminated or the payment has been fully paid.</li>
+                            </ul>
+
+                            <h5>REFERRALS</h5>
+                            <p><b>A</b> Throughout the term of this Agreement,</p>
+                            <ul>
+                                <li>
+                                    <b>A.</b> The First Party and the representative undertakes to issue the payment to
+                                    the
+                                    Second
+                                    Party and shall make reasonable effort to release the amount by cheque / bank
+                                    transfer.
+                                </li>
+
+                                <li><b>B.</b> The Second Party shall confirm that the set forth information provided in
+                                    Annexure A
+                                    & B
+                                    are confirmed and verified.</li>
+
+                                <li><b>C.</b> The Second Party may only claim compensation as his fee hereunder the
+                                    terms
+                                    and
+                                    conditions agreed upon as stated in “Annexure B”</li>
+
+                            </ul>
+
+                            <table class="table table-small table-bordered">
+                                <thead class="text-center">
+                                    <tr class="bg-dark">
+                                        <th class="fw-bolder text-white" colspan="2">
+                                            ANNEXURE A
+                                        </th>
+                                    </tr>
+                                    <tr class="bg-light">
+                                        <th class="text-primary" colspan="2">(Property & Client Details)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bolder">Developer</td>
+                                        <td class="text-capitalize">{{ deal_data.developer }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Buyer</td>
+                                        <td>{{ sp.name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Property</td>
+                                        <td> {{ deal_data.building_name
+                                            }}<span
+                                                *ngIf="deal_data.project_name!=''">,{{deal_data.project_name}}</span><span
+                                                *ngIf="deal_data.unit_number!=''">,{{deal_data.unit_number}}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Purchase Price</td>
+                                        <td> <span *ngIf="deal_data.purchase_price!=''">AED {{deal_data.purchase_price |
+                                                number:'1.0-0' }}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Status</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <table class="table table-small table-bordered my-3">
+                                <thead class="text-center">
+                                    <tr class="bg-dark">
+                                        <th class="fw-bolder text-white" colspan="2">
+                                            ANNEXURE B
+                                        </th>
+                                    </tr>
+                                    <tr class="bg-light">
+                                        <th class="text-primary" colspan="2">(REFERRAL FEE)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bolder"> Commission %</td>
+                                        <td> {{deal_data.commission_percentage |
+                                            number:'1.0-0' }}%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Total Commission </td>
+                                        <td>AED {{deal_data.commission_amount |
+                                            number:'1.0-0' }}</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="fw-bolder">Amount </td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">First Party </td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Amount</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Second Party</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Paid in Advance by the Third Party </td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bolder">Outstanding Balance </td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <ul class="mt-3">
+                                <li><b>a</b> The above fees will be due in full by the First Party, as from the moment
+                                    of
+                                    execution of
+                                    the Purchased contract from the Developer.
+                                </li>
+                                <li><b>b</b> The Second Party shall be responsible for any and other taxes applicable to
+                                    it in
+                                    connection with its receipt of Compensation pursuant hereto and as an independent
+                                    source
+                                    of
+                                    the First Party.</li>
+
+                                <li><b>c</b> The payment of above mentioned outstanding Balance fee will be released
+                                    once the
+                                    transaction is completed successfully by the Buyer and after the Developer approves
+                                    &
+                                    releases the commission to First Party (Indus Real Estate) within (15) days as
+                                    acknowledged
+                                    and confirmed following receipt of the invoice for fees</li>
+                                <ul>
+                                    <li>
+                                        <b>a.</b> Should there be any changes in the amount sharing, both parties must
+                                        have
+                                        agreed
+                                        written
+                                        confirmation sent the via official email address as given.
+                                    </li>
+                                    <li><b>b.</b> Indus Real Estate representative: Hamir Asher - hamir.asher@indusre.ae
+                                    </li>
+                                </ul>
+                                <li><b>d</b> First Party and the Third Party, under no circumstances, will not be
+                                    responsible
+                                    for
+                                    further indirect practices such as transaction, negotiation, presentations,
+                                    promises,
+                                    special offers and incentives of the Second Party with any other party or other
+                                    related
+                                    agencies.</li>
+
+                                <li><b>e</b> The Fee set above refers to all Off-plan property, therefore, In the event
+                                    that
+                                    the
+                                    Buyer
+                                    / Client defaulted the payment from the Developer and the transaction is cancelled
+                                    which
+                                    may
+                                    subsequently resulted to termination of the eligibility for commission claim of the
+                                    First
+                                    Party; this agreement therefore considered as <b>null and void</b> and Neither Party
+                                    hereto
+                                    will be
+                                    liable to the other Party for indirect, or exemplary further payment.</li>
+                            </ul>
+
+                            <p>The Parties each hereby execute this Agreement as of [DATE].</p>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-6">
+                        <div class="signbox">
+                            <h5>First Party</h5>
+                            <p class="text-sm">M/S Indus Real Estate LLC</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="signbox">
+                            <h5>Second Party</h5>
+                        </div>
+                    </div>
+                    <div class="col-6 mt-5">
+                        <div class="signbox">
+                            <h5>Third Party</h5>
+                            <p class="text-sm fw-bolder">Hamir Asher</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

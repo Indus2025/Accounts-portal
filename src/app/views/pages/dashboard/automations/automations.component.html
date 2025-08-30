@@ -1,0 +1,402 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark p-1 v-center d-flex dragcursor" mat-dialog-header>
+            <h5 class="ps-2 text-white"> Settings </h5>
+            <span class="filler"></span>
+            <button class="btn text-white btn-text" type="button" (click)="closeNicely()"> <i
+                    class="feather icon-x"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white " mat-dialog-content>
+
+        <div *ngIf="loader" class="p-5 text-center">
+            <p class="mb-0"><span class="spinner-border text-primary spinner-border-sm" role="status"
+                    aria-hidden="true"></span>
+                Loading... </p>
+        </div>
+        <div *ngIf="!loader">
+            <ng-container *ngIf="setting_mode=='automations'">
+
+
+                <div class="">
+                    <div class="d-flex justify-content-center">
+
+                        <ul class="d-flex align-items-center m-0 p-0">
+                            <li (click)="changeTab('individual_agent_report')"
+                                class="tabs-cust-view d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='individual_agent_report'">
+                                <i class="feather icon-columns me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block ">
+                                    Individual Report </span>
+                            </li>
+                            <li (click)="changeTab('overall_report')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='overall_report'">
+                                <i class="feather icon-layers me-1 icon-md"></i>
+                                Overall Agent Report
+                            </li>
+                        </ul>
+                        <span class="filler"></span>
+                    </div>
+                </div>
+
+                <div class="px-4">
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div *ngFor="let cron_item of cron_list">
+                                <table class="my-3 table table-small table-borderless "
+                                    *ngIf="cron_item.task==current_tab">
+                                    <tbody>
+                                        <tr>
+                                            <th>Last Run</th>
+                                            <td> {{read.getFormattedDate(cron_item.last_run)}} </td>
+                                        </tr>
+                                        <tr *ngIf="cron_item.email_to!=''">
+                                            <th>Recipient</th>
+                                            <td> {{cron_item.email_to}} </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Status</th>
+                                            <td> <span *ngIf="cron_item.status=='ACT'">
+                                                    <i class="feather icon-cloud text-success"></i> Active
+                                                </span>
+                                                <span *ngIf="cron_item.status!='ACT'">
+                                                    <i class="feather icon-cloud-off text-muted"></i> Active
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-0 grid-margin stretch-card "
+                        [class.d-none]="current_tab!='individual_agent_report'">
+
+
+                        <div class="col-6">
+
+                            <div class="d-flex mt-2">
+                                <div class="my-search bg-white">
+                                    <i class="feather icon-search text-muted me-1"></i>
+                                    <input type="text" placeholder="Search here" class="search-input"
+                                        (keyup)="searchList($event)">
+                                </div>
+                            </div>
+
+                            <table class="table table-small table-banking bg-white table-borderless">
+                                <tbody>
+                                    <tr *ngFor="let auto_each of users_list ">
+                                        <td>
+                                            <div class="d-flex v-center nowrap">
+                                                <div class="fakeDP-xs bg-dark">
+                                                    <span class="fdp-inner-xs"> <i class="feather icon-user"></i>
+                                                    </span>
+                                                </div>
+                                                <span class="mx-1"></span>
+                                                {{ auto_each.fullname }}
+                                            </div>
+                                        </td>
+                                        <td class="text-capitalize"> {{ auto_each.job }} </td>
+                                        <td class="text-muted"> {{ auto_each.automation==1?'ACTIVE':'INACTIVE'
+                                            }} </td>
+                                        <td class="text-right">
+                                            <button (confirm)="changeStatus(auto_each.id,'1')"
+                                                [swal]="{ title: 'Activate Automation', text: 'Are you Sure you want to include user to automated emails', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                *ngIf="auto_each.automation==0" class="btn btn-sm btn-light">
+                                                Activate
+                                            </button>
+                                            <button (confirm)="changeStatus(auto_each.id,'0')"
+                                                [swal]="{ title: 'Cancel Automation', text: 'Are you Sure you want to exclude user from automated emails', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                *ngIf="auto_each.automation==1" class="btn btn-sm btn-dark">
+                                                Deactivate
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+                        <div class="col-6 d-flex text-center justify-content-center  v-center">
+                            <div class="" *ngIf="loader">
+                                <h5> <span class="spinner-border text-primary spinner-border-sm" role="status"
+                                        aria-hidden="true"></span> Processing...</h5>
+                                <p class="text-muted text-sm"> This might take few minutes, Please hold </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </ng-container>
+
+            <ng-container *ngIf="setting_mode=='table_column'">
+
+                <div class="px-4">
+
+                    <div class="mt-4 row">
+
+
+
+                        <div class="col-9">
+
+                            <div class="v-center d-flex setting-each">
+                                <div class="px-3 py-2 br-min shadow">
+                                    <i class="mdi setting-icon mdi-cloud"></i>
+                                </div>
+                                <span class="mx-3"></span>
+                                <div class="user-select-none">
+                                    <h4 class="fw-bold mb-1"> Deal Table Columns </h4>
+                                    <p class="text-muted text-sm"> Customize the deal table column for Agents agents
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="py-3">
+
+                                <div class="my-1 row">
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'commission_type')"
+                                                [checked]="columnExist('commission_type')" class="text-ml"> Comm. Type
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'size')"
+                                                [checked]="columnExist('size')" class="text-ml">
+                                                Size
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'location')"
+                                                [checked]="columnExist('location')" class="text-ml"> Location
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'project')"
+                                                [checked]="columnExist('project')" class="text-ml"> Project
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'category')"
+                                                [checked]="columnExist('category')" class="text-ml"> Category
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'completion')"
+                                                [checked]="columnExist('completion')" class="text-ml"> Completion
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'property_type')"
+                                                [checked]="columnExist('property_type')" class="text-ml"> Property Type
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'last_update')"
+                                                [checked]="columnExist('last_update')" class="text-ml"> Last Updated
+                                                date
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'deal_date')"
+                                                [checked]="columnExist('deal_date')" class="text-ml"> Deal Date
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'agent')"
+                                                [checked]="columnExist('agent')" class="text-ml">
+                                                Internal agent
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'added_by')"
+                                                [checked]="columnExist('added_by')" class="text-ml"> Deal Added By
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'invoice')"
+                                                [checked]="columnExist('invoice')" class="text-ml"> Invoice
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'unit_number')"
+                                                [checked]="columnExist('unit_number')" class="text-ml"> Unit number
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'price')"
+                                                [checked]="columnExist('price')" class="text-ml">
+                                                Price
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'total_commission')"
+                                                [checked]="columnExist('total_commission')" class="text-ml"> Comm. (AED)
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'vat')"
+                                                [checked]="columnExist('vat')" class="text-ml">
+                                                VAT
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'gross_commission')"
+                                                [checked]="columnExist('gross_commission')" class="text-ml"> Gross com.
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'net_indus_commission')"
+                                                [checked]="columnExist('net_indus_commission')" class="text-ml"> Net
+                                                Indus com.
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'my_gross')"
+                                                [checked]="columnExist('my_gross')" class="text-ml"> My Gross Comm
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'internal_share')"
+                                                [checked]="columnExist('internal_share')" class="text-ml"> Internal
+                                                Share
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'branch')"
+                                                [checked]="columnExist('branch')" class="text-ml"> Branch
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'tally')"
+                                                [checked]="columnExist('tally')" class="text-ml">
+                                                Tally
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-2">
+                                        <div class="each-column  bg-my-white shadow-sm py-2 px-2  mb-1">
+                                            <mat-checkbox (change)="customColumn($event,'total_external_share')"
+                                                [checked]="columnExist('total_external_share')" class="text-ml">
+                                                Total External Share
+                                            </mat-checkbox>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="py-3">
+                                <div class="d-flex ">
+                                    <span class="filler"></span>
+                                    <button type="button" (click)="closeNicely()" class="btn btn-apple-light me-1 px-2">
+                                        Cancel
+                                    </button>
+                                    <button class="btn px-2 btn-primary btn-sm" (click)="save_preference()"
+                                        [disabled]="!askto_save || pref_loader "> Save Table </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-3">
+                            <h4> Arrange Columns </h4>
+                            <div class="row my-2" cdkDropList [cdkDropListData]="displayedColumns"
+                                (cdkDropListDropped)="droptoProgress($event)">
+                                <div *ngFor="let gs of displayedColumns" class="col-md-12">
+                                    <div class="p-2 mb-1 bg-my-white shadow-sm text-ml text-capitalize dragcursor"
+                                        cdkDrag>
+                                        {{ generalService.removeUnderscore(gs) }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </ng-container>
+        </div>
+    </div>
+</div>

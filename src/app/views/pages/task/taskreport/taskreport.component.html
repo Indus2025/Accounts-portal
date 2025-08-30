@@ -1,0 +1,89 @@
+<div class="container-fluid">
+
+
+    <div class="row pt-3">
+        <div class="col-12">
+            <div class="d-flex">
+                <h3> Task Overview </h3>
+                <span class="filler"></span>
+                <div class="px-3">
+                    <div class="shadow battery-chart">
+                        <div triggers="mouseenter:mouseleave" popoverTitle="Task Status ({{ status_item.count }})"
+                            [ngbPopover]="generalService.taskStatus(status_item.status).title"
+                            [class]="generalService.taskStatus(status_item.status).color"
+                            *ngFor="let status_item of status_group"
+                            [style.width.%]="read.findPercentage(status_item.count,total_task)">
+                            <ng-container *ngIf="status_item.count>3">
+                                {{read.findPercentage(status_item.count,total_task) | number:'1.0-0' }}%
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row d-flex py-4 align-items-stretch">
+        <div class="col">
+            <div class="shadow task-report-card">
+                <p>Total Task</p>
+                <h4> {{ total_task | number }} </h4>
+                <div class="d-flex">
+                    <h5> Assignee : {{ assignee_count }} </h5>
+                    <span class="filler"></span>
+                    <h5> Created : {{ created_count }} </h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="shadow task-report-card">
+                <p>Ultimate Beneficiary</p>
+                <h4>{{ utb_count | number }} </h4>
+            </div>
+        </div>
+        <div class="col">
+            <div class="shadow task-report-card">
+                <p> High Priority </p>
+                <h4> {{ high_count | number }} </h4>
+            </div>
+        </div>
+        <div class="col">
+            <div class="shadow task-report-card">
+                <p> Pending </p>
+                <h4> {{ pending_count | number }} </h4>
+            </div>
+        </div>
+        <div class="col">
+            <div class="shadow task-report-card">
+                <p>Tagged Task</p>
+                <h4>{{ tag_count | number }} </h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="row py-4">
+        <div class="col-9 bg-white card">
+            <canvas id="MyChart">{{ chart }}</canvas>
+        </div>
+        <div class="col-3">
+            <div class="ps-4">
+                <h6 class="card-title">Ultimate Task Beneficiaries</h6>
+                <div class="d-flex bg-white shadow justify-content-between mb-2 p-2" *ngFor="let utb_item of utb_group">
+                    <div class="d-flex align-items-center hover-pointer">
+                        <img class="img-xs rounded-circle" *ngIf="!utb_item.dp" src="assets/uni.png">
+                        <img class="img-xs rounded-circle" *ngIf="utb_item.dp"
+                            src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{utb_item.dp}}">
+                        <div class="ms-2">
+                            <p>{{utb_item.full_name?utb_item.full_name:'General'}}</p>
+                            <p class="tx-11 text-muted">{{ utb_item.count }} {{ read.SorP(utb_item.count,'Task') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,65 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="text-white ms-3"> Connect Lead </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+        <form class="example-form" [formGroup]="connectForm" (ngSubmit)="addSubmit()">
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div>
+                        <label class="col-form-label">LEAD ID <span class="text-danger text-xs"
+                                *ngIf="connectForm.controls.leadID.errors"> Required </span></label>
+                        <div class="width-100">
+                            <input formControlName="leadID" (blur)="leadID=$any($event.target).value"
+                                class="form-control" type="text" matInput>
+                            <div class="d-flex mt-1">
+                                <span class="filler"></span>
+                                <button type="button" (click)="leadchecker=true" class="btn btn-primary btn-sm "> <i
+                                        class="feather icon-cloud"></i> Check Lead
+                                    Details</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="col-form-label">Comment <span class="text-danger text-xs"
+                                *ngIf="connectForm.controls.comment.errors"> Required </span> </label>
+                        <div class="width-100">
+                            <textarea rows="5" formControlName="comment" class="form-control" matInput></textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex bg-white mt-3">
+                        <span class="filler"></span>
+                        <button type="button" class="btn btn-light px-3 mx-1" mat-dialog-close>Cancel</button>
+                        <button type="submit" name="submit" class="btn btn-secondary px-4" [disabled]="submitLoader">
+                            <span *ngIf="submitLoader">Saving Data...</span> <span *ngIf="!submitLoader"> Submit </span>
+                        </button>
+                    </div>
+                </div>
+
+
+                <div class="col-md-9">
+                    <ng-container *ngIf="leadchecker && leadID">
+                        <div>
+                            <app-leadview [id]="leadID"></app-leadview>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+
+
+
+
+        </form>
+    </div>
+</div>

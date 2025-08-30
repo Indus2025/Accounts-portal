@@ -1,0 +1,433 @@
+<div class="row">
+    <div class="col-md-3 ">
+        <div class="error-absolute pointer br-min" *ngIf="error" (click)="error=false">
+            <div class="d-flex">
+                <h5> Error </h5> <span class="filler"></span>
+                <button class="btn btn-text btn-sm text-white"> OK </button>
+            </div>
+            <ol *ngIf="error_list.length>0">
+                <li *ngFor="let error_item of error_list"> {{ error_item }} </li>
+            </ol>
+        </div>
+
+
+
+
+
+        <form (ngSubmit)="formSubmit()" [formGroup]="validationForm" class="stuck-form shadow">
+            <!-- <div class="d-flex">
+                <span class="filler"></span>
+                <button *ngIf="!validationForm.pristine" class="btn btn-text btn-sm text-danger" type="button"
+                    (click)="setDefaultForm()"> <i class="feather icon-x"></i> Reset </button>
+            </div> -->
+            <div class="row">
+
+                <div class="col-6">
+                    <label for="title" class="col-form-label-sm">Title
+                    </label>
+                    <input type="text" class="form-control" id="title" formControlName="title">
+                </div>
+                <div class="col-6">
+                    <label for="goal" class=" col-form-label-sm">Goal amount <span class="text-xs">(Gross
+                            Commission)</span>
+                    </label>
+                    <input type="text" class="form-control" id="goal" formControlName="goal">
+                </div>
+                <div class="col-6">
+                    <label for="profit_percentage" class=" col-form-label-sm"> Profit Allocation (%)
+                    </label>
+                    <input type="text" class="form-control" id="profit_percentage" (change)="calcExpense()"
+                        formControlName="profit_percentage">
+                    <h5 class="amount-budget">AED {{ profit_amount | number }} </h5>
+                </div>
+                <div class=" col-6">
+                    <label for="expense_percentage" class=" col-form-label-sm"> Expense Allocation (%)
+                    </label>
+                    <input type="text" class="form-control" id="expense_percentage"
+                        formControlName="expense_percentage">
+                    <h5 class="amount-budget">AED {{ expense_amount | number }} </h5>
+                </div>
+            </div>
+            <div class="col-12 mt-2">
+                <p><span class="text-sm bg-dark text-white p-1">Classification of Expense Allocation
+                        ({{expense_percentage}}%)</span> </p>
+            </div>
+            <div>
+                <div class="row ">
+                    <div class="col-6">
+                        <label for="overall_agent_share" class=" col-form-label-sm"> Agent Share Allocation (%)
+                        </label>
+                        <input type="text" class="form-control" id="overall_agent_share"
+                            formControlName="overall_agent_share">
+                        <h5 class="amount-budget"> AED {{ overall_agent_amount | number }} </h5>
+                    </div>
+                    <div class="col-6">
+                        <label for="remaining_share" class=" col-form-label-sm"> Remaining Allocation (%)
+                        </label>
+                        <input type="text" class="form-control" id="remaining_share" formControlName="remaining_share">
+                        <h5 class="amount-budget"> AED {{ remaining_share_amount | number }} </h5>
+                    </div>
+                    <div class="col-6">
+                        <label for="marketing" class=" col-form-label-sm"> Marketing Allocation (%)
+                        </label>
+                        <input type="text" class="form-control" id="marketing" formControlName="marketing">
+                        <h5 class="amount-budget"> AED {{ marketing_amount | number }} </h5>
+                    </div>
+                    <div class="col-6">
+                        <label for="operation" class=" col-form-label-sm"> Operation (%)
+                        </label>
+                        <input type="text" class="form-control" id="operation" formControlName="operation">
+                        <h5 class="amount-budget"> AED {{ operation_amount | number }}</h5>
+                    </div>
+
+                    <div class="col-6">
+                        <label for="office" class=" col-form-label-sm"> Office Expenses (%)
+                        </label>
+                        <input type="text" class="form-control" id="office" formControlName="office">
+                        <h5 class="amount-budget"> AED {{ office_amount| number }} </h5>
+                    </div>
+                    <div class="col-6">
+                        <label for="staff" class="col-form-label-sm"> Staff Benefit (%)
+                        </label>
+                        <input type="text" class="form-control" id="staff" formControlName="staff">
+                        <h5 class="amount-budget"> AED {{ staff_amount| number }} </h5>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-12 mt-2">
+                <div class="d-flex mb-1">
+                    <p><span class="text-sm bg-dark text-white p-1">Classification of Operation Budget ({{
+                            operational_total }}%) </span></p>
+                    <span class="filler"></span>
+                    <button (confirm)="addParam($event)" type="button" [swal]="{ title: 'Add Expense Category', text: 'Are you Sure you want to add Expense Category', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel',  input: 'text'
+                }" class="btn btn-secondary btn-xs no-radius"> Add <i class="mdi mdi-plus"></i> </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="row">
+                    <div class="col-12">
+
+                        <div class="row">
+                            <div class="col-6" *ngFor="let operation_sub_each of operation_sub">
+                                <label class="col-form-label-sm">
+                                    {{ operation_sub_each.title | ellipsis:25 }}
+                                </label>
+                                <div class="d-flex">
+                                    <input type="text" [value]="operation_sub_each.percentage"
+                                        (change)="setUP(operation_sub_each.slug,$event)" class="form-control">
+                                    <button tabindex="-1"
+                                        (confirm)="updateAny({mode:'delete-expense-param',id:operation_sub_each.id})"
+                                        type="button" [swal]="{ title: 'Delete Expense Category', icon:'question',text: 'Are you Sure you want to Delete Expense Category', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel'
+                            }" class="btn btn-sm btn-light text-error"><i class="mdi mdi-close"></i></button>
+                                </div>
+                                <h5 class="amount-budget"> AED {{ operation_sub_each.amount | number : '1.2-2' }}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <div class="p-3 bg-screen">
+                                <p class="d-flex">Total Operational Expense ({{ operational_total
+                                    }}%) <span class="filler"></span>
+                                    {{
+                                    operational_total_amount |
+                                    number
+                                    : '1.2-2' }} </p>
+                                <p class="d-flex">Available Operation Amount ({{ operation }}%) <span
+                                        class="filler"></span> {{
+                                    operation_amount | number
+                                    : '1.2-2' }} </p>
+                                <h5 class="d-flex">Difference <span class="filler"></span> {{ operation_amount -
+                                    operational_total_amount |
+                                    number : '1.2-2' }} </h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 mt-1">
+                    <button class="btn btn-block btn-secondary" (click)="saveBudget()" type="button"> Save Budget
+                    </button>
+                </div>
+                <div class="d-none col-12">
+                    <button class="btn btn-block btn-dark" type="submit"> Calculate </button>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="col-md-9">
+
+        <div id="wrapper"  >
+            <div id="container">
+
+                <ol class="organizational-chart">
+                    <li>
+                        <div class="site-name py-3">
+                            <div class="text-elg text-holder">Goal Amount : AED {{goal |
+                                number}}</div>
+                            <span class="text-uppercase d-block text-sm"> Gross Commission</span>
+                        </div>
+                        <ol>
+                            <li>
+                                <div class="outborder bg-secondary  px-3">
+                                    <div class="chart-text text-white">
+                                        <span
+                                            class="btn btn-sm btn-rounded me-2 btn-primary">{{expense_percentage}}%</span>
+                                        {{ expense_amount | number }}
+                                        <h5 class="mt-1 nowrap">Overall Expense Budget</h5>
+                                    </div>
+                                </div>
+                                <ol class="folded-chart bg">
+                                    <li>
+                                        <div class="d-flex">
+                                            <div>
+                                                <div class="bg-light nowrap br-min p-3 text-center">
+                                                    <span
+                                                        class="btn me-2 btn-sm btn-rounded btn-primary">{{overall_agent_share}}%</span>
+                                                    <span class="fw-bolder text-md">AED {{ overall_agent_amount |
+                                                        number
+                                                        }}</span>
+                                                    <h5 class="nowrap"> Overall Agent Share </h5>
+                                                </div>
+                                                <ol>
+                                                    <li>
+                                                        <div class="nowrap subchart-text">Internal Commission On Sales
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div class="subchart-text">Agent Salary
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div class="nowrap subchart-text">
+                                                            Team Leader Salary
+                                                        </div>
+                                                    </li>
+
+                                                </ol>
+                                            </div>
+                                            <span class="mx-3"></span>
+                                            <div class="maxter">
+                                                <div class="bg-light p-3 br-min text-center">
+                                                    <span
+                                                        class="btn btn-sm btn-rounded btn-primary me-2">{{remaining_share}}%</span>
+                                                    <span class="text-md fw-bolder">AED {{ remaining_share_amount
+                                                        | number }}</span>
+                                                    <h5> Remaining share</h5>
+                                                </div>
+                                                <ol>
+                                                    <li>
+                                                        <div class="subchart-text bg-light pointer">
+                                                            <div class="d-flex pe-2">
+                                                                Marketing Allocation
+                                                                <span class="gap"></span>
+                                                                ({{ marketing }}%)
+                                                                <span class="filler"></span>
+                                                                <span class="text-primary text-sm border-right">AED
+                                                                    {{marketing_amount/12
+                                                                    | number :'1.1-1' }}/Month
+                                                                </span>
+                                                                <span class="gap"></span>
+                                                                AED {{marketing_amount | number }}
+                                                            </div>
+                                                        </div>
+
+                                                        <ul class="budget-sub">
+                                                            <li> ADVERTISEMENT /MARKETING /LISTING</li>
+                                                            <li> DATA PURCHASE</li>
+                                                            <li> PROMOTIONS</li>
+                                                            <li> SALES DIRECT PROMOTION</li>
+                                                            <li> SALES EVENT EXPENSE</li>
+                                                            <li> SALES PROMOTION GIFTS</li>
+                                                            <li> TELECALLERS DEPARTMENT'S COST</li>
+                                                        </ul>
+                                                    </li>
+                                                    <li>
+                                                        <div class="subchart-text bg-light pointer user-select-none"
+                                                            (click)="toggle_operation=!toggle_operation">
+                                                            <div class=" d-flex pe-2">
+                                                                <i class="mdi mdi-arrow-down-drop-circle"></i>
+                                                                Operation
+                                                                Budget <span class="gap"></span>
+                                                                ({{ operation }}%)
+                                                                <span class="filler"></span>
+                                                                <span class="text-primary text-sm border-right">AED
+                                                                    {{operation_amount/12
+                                                                    | number :'1.1-1' }}/Month
+                                                                </span>
+                                                                <span class="gap"></span>
+                                                                AED {{ operation_amount | number }}
+                                                            </div>
+                                                        </div>
+                                                        <ol *ngIf="toggle_operation">
+                                                            <li *ngFor="let operational_exp_item of operation_sub">
+                                                                <div class="subchart-text bg-light">
+                                                                    <div class="d-flex">
+                                                                        {{ operational_exp_item.title }}
+                                                                        <span class="gap"></span>
+                                                                        <ng-container
+                                                                            *ngIf="operational_exp_item.percentage">
+                                                                            ({{ operational_exp_item.percentage }}%)
+                                                                            <span class="filler"></span>
+                                                                            <span
+                                                                                class="text-primary text-sm border-right">AED
+                                                                                {{operational_exp_item.amount/12
+                                                                                | number:'1.1-1' }}/Month
+                                                                            </span>
+                                                                            <span class="gap"></span>
+                                                                            AED {{ operational_exp_item.amount |
+                                                                            number }}
+                                                                        </ng-container>
+                                                                        <span *ngIf="!operational_exp_item.percentage"
+                                                                            class="filler"></span>
+                                                                        <button tabindex="-1"
+                                                                            (confirm)="updateAny({mode:'delete-expense-param',id:operational_exp_item.id})"
+                                                                            type="button" [swal]="{ title: 'Delete Expense Category', icon:'question',text: 'Are you Sure you want to Delete Expense Category', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel'
+                                                            }" class="btn btn-sm btn-error mx-1 no-radius"><i
+                                                                                class="mdi mdi-close"></i></button>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="topmostindex p-3 shadow-lg border"
+                                                                    *ngIf="editSubMode && editSubMode.id==operational_exp_item.id">
+                                                                    <h5 class="mb-3" >Edit Expense Narrations</h5>
+                                                                    <tag-input #bbbs
+                                                                        [(ngModel)]="operational_exp_item.items">
+                                                                    </tag-input>
+                                                                    <div class="d-flex mt-2">
+                                                                        <span class="filler"></span>
+                                                                        <button (click)="editSubMode=false"
+                                                                            class="me-1 btn btn-sm btn-light"
+                                                                            type="button">
+                                                                            Cancel </button>
+                                                                        <button
+                                                                            (click)="SaveSubParam(bbbs,operational_exp_item.id)"
+                                                                            class="btn btn-sm btn-primary"
+                                                                            type="button">
+                                                                            Save </button>
+                                                                    </div>
+
+                                                                </div>
+                                                                <ul (click)="editSubMode=operational_exp_item"
+                                                                    class="budget-sub"
+                                                                    *ngIf="operational_exp_item.items && editSubMode!=operational_exp_item.id ">
+                                                                    <li
+                                                                        *ngFor="let operational_item_item of operational_exp_item.items">
+                                                                        {{
+                                                                        operational_item_item.value?operational_item_item.value:operational_item_item
+                                                                        }}
+                                                                    </li>
+                                                                </ul>
+                                                            </li>
+                                                            <li>
+                                                                <button (confirm)="addParam($event)" type="button"
+                                                                    [swal]="{ title: 'Add Expense Category', text: 'Are you Sure you want to add new Expense Category', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel',  input: 'text'
+                }" class="btn btn-secondary btn-xs no-radius"> Add Category <i class="mdi mdi-plus"></i> </button>
+                                                            </li>
+                                                        </ol>
+                                                    </li>
+
+                                                    <li>
+                                                        <div class="subchart-text bg-light ">
+                                                            <div class="d-flex pe-2">
+                                                                Office Expenses
+                                                                <span class="gap"></span>
+                                                                ({{ office }}%)
+                                                                <span class="filler"></span>
+                                                                <span class="text-primary text-sm border-right">AED
+                                                                    {{office_amount/12
+                                                                    | number :'1.1-1' }}/Month
+                                                                </span>
+                                                                <span class="gap"></span>
+                                                                AED{{ office_amount | number }}
+                                                            </div>
+                                                        </div>
+                                                        <ul class="budget-sub">
+                                                            <li>RENT, RATES</li>
+                                                            <li>SPONSORSHIP FEES</li>
+                                                            <li>COMPLIANCE Expense and fee</li>
+                                                            <li>RERA LICENCE FEES / LAND DEPARTMENT FEE/ RERA
+                                                                TRAINING
+                                                                EXP:</li>
+                                                            <li>AUDIT FEES</li>
+                                                            <li>OFFICE EQUIPMENT purchase and Depreciation</li>
+                                                            <li>FURNITURE & FIXTURES purchase and Depreciation</li>
+                                                            <li>WATER & ELECTRICITY CHARGES</li>
+                                                            <li>TRADE LICENSE FEES</li>
+                                                            <li>VEHICLES and depreciation</li>
+                                                            <li>CHARITY / Donation</li>
+                                                            <li>LEGAL CHARGE</li>
+                                                            <li>Insurance for Company asset</li>
+                                                            <li>BANK CHARGES</li>
+                                                            <li>INTEREST - RELATED ENTERPRISES</li>
+                                                            <li>MISC EXPENSES</li>
+                                                            <li>BAD DEBTS</li>
+                                                            <li>SERVICE CHARGES / H.O. OVERHEADS</li>
+                                                            <li>LOSS ON SALE OF FIXED ASSETS</li>
+                                                        </ul>
+                                                    </li>
+                                                    <li>
+                                                        <div class="subchart-text bg-light">
+                                                            <div class="d-flex pe-2">
+                                                                Staff Additional Benefit
+                                                                <span class="gap"></span>
+                                                                ({{ staff }}%)
+                                                                <span class="filler"></span>
+                                                                <span class="text-primary text-sm border-right">AED
+                                                                    {{staff_amount/12
+                                                                    | number :'1.1-1' }}/Month
+                                                                </span>
+                                                                <span class="gap"></span>
+                                                                AED{{ staff_amount | number }}
+                                                            </div>
+                                                        </div>
+                                                        <ul class="budget-sub">
+                                                            <li> Staffs Incentive /Bonus / Managers incentive</li>
+                                                            <li> Any profit share to anyone.</li>
+                                                            <li> Referral fee</li>
+                                                            <li> SALES PROMOTION AWRADS to agents</li>
+                                                            <li> BONUS ON EXTRA COMMISSION</li>
+                                                            <li> TEAM COMMISSION /INCENTIVE</li>
+                                                        </ul>
+                                                    </li>
+
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ol>
+                            </li>
+                            <li>
+                                <div class="outborder bg-success">
+                                    <div class="chart-text nowrap text-white">
+                                        <span
+                                            class="me-2 btn btn-sm btn-rounded btn-light">{{profit_percentage}}%</span>
+                                        {{ profit_amount | number }}
+                                        <h5 class="text-md mt-1 text-white nowrap">Profit Allocation</h5>
+                                    </div>
+                                </div>
+                                <ol>
+                                    <li>
+                                        <div class="subchart-text nowrap">Corporative Tax</div>
+                                    </li>
+                                    <li>
+                                        <div class="subchart-text nowrap">Management Expense
+                                        </div>
+                                    </li>
+
+                                </ol>
+                            </li>
+
+                        </ol>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>

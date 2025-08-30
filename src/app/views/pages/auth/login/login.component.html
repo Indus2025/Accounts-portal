@@ -1,0 +1,161 @@
+<div class="row w-100 mx-0 auth-page">
+    <div class="col-md-8 col-xl-5 mx-auto">
+        <form [formGroup]="loginForm" (ngSubmit)="onLoggedin()" *ngIf="!forgot_password">
+            <div class="card">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="v-center">
+                            <div class="pt-5 px-3 text-center  login-suer">
+                                <img src="assets/fp2.gif" width="200" class="">
+                                <h3 class="mb-1 text-dark mt-3"> Sign In </h3>
+                                <p> Agent/Admin/Employee </p>
+                                <h5 class="text-sm tex-muted mt-1"> <i class="text-info mdi mdi-shield"></i> Multi-Layer
+                                    Secure Login </h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 ps-md-0">
+
+
+
+                        <div class="auth-form-wrapper px-4 pt-5 pb-5">
+                            <img src="assets/newlogo.png" class="ms-4 img-fluid" width="300"  >
+                            <div class="pe-4">
+                                <div class="text-left row mt-2">
+                                    <mat-form-field appearance="outline" class="text-dark width-100 pl-0">
+                                        <label class=" text-muted">Username</label>
+                                        <input type="text" formControlName="username" id="username" matInput
+                                            placeholder="enter username">
+                                        <i class="feather icon-user" matSuffix></i>
+                                    </mat-form-field>
+                                </div>
+                                <div class="text-left row">
+                                    <mat-form-field class="width-100 pl-0" appearance="outline">
+                                        <label class="text-muted">Password</label>
+                                        <input [type]="!toggleVisib ? 'password' : 'text'" formControlName="password"
+                                            autocomplete="off" matInput placeholder="enter password"
+                                            class="text-danger">
+                                        <i class="feather pointer icon-eye-off" matSuffix (click)="toggleVisib=true"
+                                            *ngIf="!toggleVisib"></i>
+                                        <i class="feather pointer icon-eye" matSuffix (click)="toggleVisib=false"
+                                            *ngIf="toggleVisib"></i>
+                                    </mat-form-field>
+                                </div>
+                                <div class="mt-1">
+                                    <div class="d-flex">
+                                        <div>
+                                            <button [disabled]="loading" class=" btn btn-primary me-2 px-4 mb-2 mb-md-0"
+                                                type="submit">
+                                                <span *ngIf="loading"> Validating... </span>
+                                                <span *ngIf="!loading"> Login </span>
+                                            </button>
+                                        </div>
+                                        <div class="mt-2">
+                                            <button type="button" (click)="forgot_password=true"
+                                                class="btn btn-text btn-sm p-0 fw-bold">Forgot password
+                                                ? </button>
+                                        </div>
+                                    </div>
+                                    <div class="text-danger py-2" *ngIf="error_login">
+                                        <strong>Invalid</strong> credentials, Please try again
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </form>
+
+
+        <div *ngIf="forgot_password">
+            <div class="row">
+                <div class="col-md-6 mx-auto pb-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <ng-container *ngIf="forgot_step==1">
+                                <h1 class="mb-3"> <img src="assets/password.png" width="150"> </h1>
+                                <h4 class="mb-0 text-primary mt-0"> Forgot Password </h4>
+                                <p class="mb-3"> Enter your email address to reset your password </p>
+                                <div>
+                                    <input type="email" #resetemail class="form-control" id="email"
+                                        placeholder="e-mail">
+                                </div>
+                                <button [disabled]="loading" (click)="resetEmailfn(resetemail.value)"
+                                    class=" btn btn-primary btn-block me-2 px-4 my-2">
+                                    <span *ngIf="loading"> Checking... </span>
+                                    <span *ngIf="!loading"> Submit </span>
+                                </button>
+                                <div class="text-danger pl-2 py-2" *ngIf="error_login">
+                                    <strong>Invalid</strong> email address
+                                </div>
+                            </ng-container>
+                            <ng-container *ngIf="forgot_step==2">
+                                <h1> <i class="mdi mdi-help-circle text-muted"></i></h1>
+                                <h4 class="mb-0 text-primary mt-0"> Enter your OTP </h4>
+                                <p class="mb-3"> Check your Email for OTP to reset your password </p>
+                                <div>
+                                    <input #otp_field type="text" class="form-control"
+                                        placeholder="Please enter your OTP">
+                                </div>
+                                <button [disabled]="loading" (click)="checkOTP(otp_field.value)"
+                                    class=" btn btn-primary btn-block me-2 px-4 my-2">
+                                    <span *ngIf="loading"> Checking... </span>
+                                    <span *ngIf="!loading"> Submit </span>
+                                </button>
+                                <div class="text-danger pl-2 py-2" *ngIf="error_login">
+                                    <strong>Incorrect</strong> OTP
+                                </div>
+                            </ng-container>
+                            <ng-container *ngIf="forgot_step==3">
+                                <div class="mb-3 text-success text-center"> <i class="mdi mdi-check"></i> OTP Accepted
+                                </div>
+                                <h1> <i class="mdi mdi-lock text-muted"></i></h1>
+                                <h4 class="mb-0 text-primary mt-0"> Reset password </h4>
+                                <p class="mb-3"> Enter your new password and confirm to reset </p>
+
+                                <div class="text-left row">
+                                    <mat-form-field class="width-100 pl-0" appearance="standard">
+                                        <label class="text-muted">Password</label>
+                                        <input (keyup)="checkPassword(password.value)" #password
+                                            [type]="!toggleVisib ? 'password' : 'text'" autocomplete="off" matInput
+                                            class="text-danger">
+                                        <i class="feather pointer icon-eye-off" matSuffix (click)="toggleVisib=true"
+                                            *ngIf="!toggleVisib"></i>
+                                        <i class="feather pointer icon-eye" matSuffix (click)="toggleVisib=false"
+                                            *ngIf="toggleVisib"></i>
+                                    </mat-form-field>
+                                    <p *ngIf="password_strong" class="text-success"> Strong Password </p>
+                                    <p *ngIf="!password_strong && password.value!='' " class="text-warning"> Weak
+                                        Password </p>
+                                    <p *ngIf="!password_strong" class="text-muted text-xs">[ Uppercase, Lowercase,
+                                        Number, Special Character,
+                                        Minimum length :6 Characters ]</p>
+
+                                </div>
+
+                                <button [disabled]="loading" class=" btn btn-primary btn-block me-2 px-4 my-2"
+                                    (click)="submitPassword(password.value)">
+                                    <span *ngIf="loading"> Checking... </span>
+                                    <span *ngIf="!loading"> Submit </span>
+                                </button>
+                            </ng-container>
+
+                            <button class="btn btn-text p-0 text-primary" type="button" (click)="cancelForget()"> Cancel
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+<div class="most-bottom">
+    <p> echosystem phase 1 - v0.18 </p>
+</div>

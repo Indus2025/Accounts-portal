@@ -1,0 +1,749 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                Customer Details <i class="mdi mdi-chevron-right"></i>
+                {{ customer_details.name | slice:0:30 }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div mat-dialog-content>
+        <div class="p-5  text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+        <div *ngIf="!loader">
+            <div>
+
+                <div class="card">
+                    <div class="d-flex justify-content-center rounded-bottom">
+                        <ul class="d-flex align-items-center m-0 p-0">
+                            <li (click)="changeTab('overview')" class="tabs-cust-view d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='overview'">
+                                <i class="feather icon-columns me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block ">
+                                    Overvirew </span>
+                            </li>
+                            <li (click)="changeTab('history')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='history'">
+                                <i class="feather icon-layers me-1 icon-md"></i>
+                                History <span class="mx-1 badge bg-danger">{{
+                                    deal_list.length }}</span>
+                            </li>
+                            <li (click)="changeTab('aml')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='aml'">
+                                <i class="feather icon-shield me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='ml'">Compliance <span class="badge bg-danger">{{
+                                        risk_score>0?risk_score:'' }}</span> </span>
+                            </li>
+                            <li (click)="changeTab('docs')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='docs'">
+                                <i class="feather icon-image me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='docs'">Documents <span
+                                        class="badge bg-danger">{{
+                                        doc_list.length }}</span> </span>
+                            </li>
+                            <li (click)="changeTab('alerts')"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="current_tab=='alerts'">
+                                <i class="feather icon-alert-triangle me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="current_tab=='alerts'">Alerts <span class="badge bg-danger">{{
+                                        total_alerts }}</span> </span>
+                            </li>
+                        </ul>
+                        <span class="filler"></span>
+                        <button class="btn btn-text btn-sm btn-icon-text" (click)="openEditCustomer(0,'')">
+                            <i class="feather icon-edit btn-icon-prepend"></i> Edit Customer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+
+                <div *ngIf="current_tab=='overview'" class="p-5">
+                    <div class="position-relative">
+                        <div class="d-flex justify-content-between align-items-center mt-n2">
+                            <div class="d-flex bg-white shadow-sm px-4 py-2 br-min">
+                                <div>
+                                    <img class="wd-70 rounded-circle" src="assets/female.jpg"
+                                        *ngIf="customer_details.gender=='female'">
+                                    <img class="wd-70 rounded-circle" src="assets/male.jpg"
+                                        *ngIf="customer_details.gender=='male'">
+                                    <img class="wd-70 rounded-circle" src="assets/uni.png"
+                                        *ngIf="!customer_details.gender || customer_details.gender ==''">
+                                </div>
+                                <div class="px-2 pt-3">
+                                    <h5 class="br-min mb-0 ms-1 text-dark">{{ customer_details.name
+                                        }}</h5>
+                                    <span class="text-capitalize br-min ms-1 text-primary">{{
+                                        customer_details.customer_type
+                                        }} customer</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="pt-3" *ngIf="customer_details.premium=='1'"><i class="mdi mdi-crown text-warning"></i>
+                            Premium Customer
+                        </p>
+                    </div>
+
+
+                    <div class="row no-gutters pt-3 mt-3">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <div class="mb-2">
+                                    <div class="d-flex v-center">
+                                        <p class="font-weight-bold text-primary "> Profile completion </p>
+                                        <span class="filler"></span>
+                                        <button class="btn btn-sm p-0 btn-link"
+                                            (click)="parameter_mode=!parameter_mode">
+                                            Parameters <i class="feather icon-chevron-right"></i> </button>
+                                    </div>
+                                    <ngb-progressbar
+                                        [type]="generalService.checkScore(customer_details.profile_completion)"
+                                        [value]="customer_details.profile_completion"
+                                        [showValue]="true"></ngb-progressbar>
+                                </div>
+                                <table *ngIf="parameter_mode" class="table table-small ">
+                                    <tbody>
+                                        <tr *ngFor="let param_item of param_loop">
+                                            <td *ngIf="param_item.score>0" class="bg-primary d-flex v-center">
+                                                <i class="feather icon-check-circle me-1"></i> {{ param_item.title
+                                                }}<span class="filler"></span>
+                                                {{param_item.score}}
+                                            </td>
+                                            <td *ngIf="param_item.score==0" class="bg-light d-flex v-center">
+                                                <i class="feather icon-x-circle me-1"></i> {{ param_item.title}}
+                                                <span class="filler"></span>
+                                                {{param_item.score}}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+
+                            <table class="table table-small table-striped mb-3">
+                                <tbody>
+                                    <tr>
+                                        <th> Fullname </th>
+                                        <td> {{ customer_details.name }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Customer type </th>
+                                        <td> {{customer_details.customer_type }} Client
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.customer_type!='corporate'">
+                                        <th> D.O.B </th>
+                                        <td> {{ readService.getFormattedDateOnly(customer_details.date_of_birth) }}
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.customer_type=='corporate'">
+                                        <th> Corporate Type </th>
+                                        <td class="text-capitalize"> {{ customer_details.corporate_type }} </td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.customer_type!='corporate'">
+                                        <th> Current residence </th>
+                                        <td class="text-capitalize"> {{ customer_details.current_resident }} </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Nationality </th>
+                                        <td> {{ nationality_data?.nicename }}</td>
+                                    </tr>
+                                    <tr *ngIf="birth_place_data?.nicename">
+                                        <th> Place Of Birth </th>
+                                        <td> {{ birth_place_data?.nicename }}</td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.current_employer!=''">
+                                        <th> Current Employer </th>
+                                        <td> {{ customer_details?.current_employer }}</td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.designation!=''">
+                                        <th> Designation </th>
+                                        <td> {{ customer_details?.designation }}</td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.industry_title">
+                                        <th> Current Working Industry </th>
+                                        <td> {{ customer_details.industry_title }} </td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.employment_title">
+                                        <th> Employment type </th>
+                                        <td> {{ customer_details.employment_title }} </td>
+                                    </tr>
+                                    <ng-container>
+                                        <p class="font-weight-bold text-primary mb-2 mt-3">
+                                            Contact Details
+                                        </p>
+                                    </ng-container>
+                                    <tr>
+                                        <th> Phone </th>
+                                        <td> {{ customer_details.phone_1?customer_details.phone_1:'- - -' }}
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.phone_2">
+                                        <th> Alt Phone </th>
+                                        <td> {{ customer_details.phone_2 }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Email </th>
+                                        <td> {{ customer_details.email?customer_details.email:'- - -' }}</td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.email_2">
+                                        <th> Email secondary </th>
+                                        <td> {{ customer_details.email_2 }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Current Residence Address </th>
+                                        <td> {{ customer_details.address_1 }}
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="customer_details.address_2">
+                                        <th> Address as per ID </th>
+                                        <td> {{ customer_details.address_2 }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th> Resident / Non Resident </th>
+                                        <td class="text-uppercase"> {{ customer_details.is_resident }}
+                                        </td>
+                                    </tr>
+
+                                    <ng-container>
+                                        <p class="font-weight-bold text-primary mb-2 mt-3">
+                                            Other Details
+                                        </p>
+                                    </ng-container>
+
+                                    <tr>
+                                        <th> TRN </th>
+                                        <td> {{ customer_details.TRN?customer_details.TRN:'- - -' }} </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-md-8 pl-1">
+
+
+
+                            <div>
+                                <div class="mt-0 mb-1 d-flex">
+                                    <p class="bg-white text-primary">
+                                        Bank Details
+                                    </p>
+
+                                    <span class="filler"></span>
+                                    <button class="btn btn-sm btn-primary " (click)="newBank('add','',{})">
+                                        <i class="feather icon-add"></i> Add
+                                        Account </button>
+                                </div>
+
+                                <table class="table border table-small mb-0 width-100p">
+                                    <thead>
+                                        <tr>
+                                            <th> Beneficiary name </th>
+                                            <th> Account Number </th>
+                                            <th> Bank Name </th>
+                                            <th> Account Type </th>
+                                            <th> Branch </th>
+                                            <th> SWIFT </th>
+                                            <th> </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let bank_account of bank">
+                                            <td (click)="newBank('edit',bank_account.id,bank_account)"
+                                                class="text-uppercase">{{bank_account.account_name }} </td>
+                                            <td (click)="newBank('edit',bank_account.id,bank_account)">{{
+                                                bank_account.account_number}}</td>
+                                            <td (click)="newBank('edit',bank_account.id,bank_account)">{{
+                                                bank_account.account_type }} </td>
+                                            <td (click)="newBank('edit',bank_account.id,bank_account)">
+                                                {{bank_account.bank_name }} </td>
+                                            <td (click)="newBank('edit',bank_account.id,bank_account)">
+                                                {{bank_account.branch_name }} </td>
+                                            <td (click)="newBank('edit',bank_account.id,bank_account)">
+                                                {{bank_account.iban_number }} </td>
+                                            <td class="text-right">
+                                                <button
+                                                    [swal]="{ title: 'Delete Bank Account', text: 'Are you Sure you want to delete bank account', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                    (confirm)="updateAny({id:bank_account.id,mode:'delete_bank_account'})"
+                                                    class="btn btn-xs btn-danger"><i class="feather icon-trash"></i>
+                                                    Delete </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div>
+                                <div *ngIf="bank.length==0" class="p-5 text-center bg-light">
+                                    <p>No bank accounts linked </p>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <p class="mb-1 bg-white text-primary">
+                                    <i class="feather icon-clock"></i> Action Log
+                                </p>
+                                <div class="p-3 border bg-light">
+                                    <p class="text-success mb-2">
+                                        <i class="mdi mdi-checkbox-marked-outline"></i> <span class="text-muted"> {{
+                                            created_by_data.fullname }} </span>
+                                        added this customer on <span class="text-muted">{{
+                                            readService.getFormattedDate(created_by_data.created_date) }} </span>
+                                    </p>
+                                    <p class="text-success mb-0">
+                                        <i class="mdi mdi-checkbox-marked-outline"></i> <span class="text-muted"> {{
+                                            modified_by_data.fullname }} </span>
+                                        modified this customer on <span class="text-muted">{{
+                                            readService.getFormattedDate(modified_by_data.modified_date) }} </span>
+                                    </p>
+                                </div>
+                            </div>
+
+
+
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div *ngIf="current_tab=='history'" class="p-3">
+                    <div class="row no-gutters pt-2">
+                        <div class="col-12 mx-auto">
+
+                            <div *ngIf="deal_list.length>0">
+                                <h5 class=" mb-2"> Deal History </h5>
+
+                                <table class="table table-bordered table-striped table-banking table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Location</th>
+                                            <th> 1st Party </th>
+                                            <th> 2nd Party </th>
+                                            <th>Deal Value</th>
+                                            <th>Commission</th>
+                                            <th>External Share</th>
+                                            <th>Gross</th>
+                                            <th>Net Indus</th>
+                                            <th>Date </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let trans_item of deal_list" [routerLink]="['/transactions/update']"
+                                            [queryParams]="{ dealid: trans_item.id}">
+                                            <td class="text-capitalize">{{ trans_item.category }} </td>
+                                            <td>{{ trans_item.location }}</td>
+                                            <td> {{ trans_item.first_party_name | slice:0:20 }} </td>
+                                            <td> {{ trans_item.second_party_name | slice:0:20 }} </td>
+                                            <td>AED {{ trans_item.purchase_price | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.total_commission | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.external_share | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.gross_commission | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.net_indus | number : '1.0-0' }}</td>
+                                            <td>AED {{ readService.getFormattedDateOnly(trans_item.created_date) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h5 class="mt-4 mb-2"> Refferal </h5>
+
+                                <table class="table table-bordered table-striped table-banking table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Location</th>
+                                            <th>1st Party </th>
+                                            <th>2nd Party </th>
+                                            <th>Deal Value</th>
+                                            <th>Commission</th>
+                                            <th>External Share</th>
+                                            <th>Gross</th>
+                                            <th>Net Indus</th>
+                                            <th>Date </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let trans_item of ref_list" [routerLink]="['/transactions/update']"
+                                            [queryParams]="{ dealid: trans_item.id}">
+                                            <td class="text-capitalize">{{ trans_item.category }} </td>
+                                            <td>{{ trans_item.location }}</td>
+                                            <td> {{ trans_item.first_party_name | slice:0:20 }} </td>
+                                            <td> {{ trans_item.second_party_name | slice:0:20 }} </td>
+                                            <td>AED {{ trans_item.purchase_price | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.total_commission | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.external_share | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.gross_commission | number : '1.0-0' }}</td>
+                                            <td>AED {{ trans_item.net_indus | number : '1.0-0' }}</td>
+                                            <td>AED {{ readService.getFormattedDateOnly(trans_item.created_date) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+
+
+
+                            <div *ngIf="deal_list.length==0" class="bg-light p-4 text-center">
+                                <p class="text-muted mb-0"> No transactions </p>
+                            </div>
+
+                            <div *ngIf="invoices.length>0">
+                                <h5 class=" mb-2 mt-3"> Invoices </h5>
+
+                                <table class="table table-striped table-primary table-small table-bordered mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice number </th>
+                                            <th>Percentage</th>
+                                            <th>Invoice Date</th>
+                                            <th>Status </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let existing_invoices_item of invoices">
+                                            <td> {{ existing_invoices_item.invoice_number }} </td>
+                                            <td> {{ existing_invoices_item.percentage }}%</td>
+                                            <td> {{
+                                                readService.getFormattedDateOnly(existing_invoices_item.invoice_date) }}
+                                            </td>
+                                            <td> Pending </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <div *ngIf="current_tab=='docs'" class="p-5">
+                    <div class="d-flex mb-2">
+                        <h5 class="mb-0"> Customer Documents </h5>
+                        <span class="filler"></span>
+                        <button class="btn ms-1 btn-sm btn-primary " (click)="openEditCustomer('1','')">
+                            <i class="feather icon-plus"></i> Upload Document
+                        </button>
+                    </div>
+                    <hr>
+                    <div>
+                        <app-attachlist view_type="grid" [id]="id" doc_for="customer"
+                            (changer)="checkOutcoming($event)">
+                        </app-attachlist>
+                    </div>
+                </div>
+
+
+                <div *ngIf="current_tab=='alerts'" class="p-5">
+                    <div class=" row no-gutters pt-4">
+                        <div class="col-7">
+                            <h4 class=" mb-3 ms-2"> Alerts & Warnings </h4>
+                            <table class="table table-small ">
+                                <tbody>
+                                    <tr *ngFor="let alert_item of alerts_array ; let i = index ">
+                                        <td> <i class="mdi mdi-close text-danger"></i> {{ alert_item.message }}</td>
+                                        <td class="text-right">
+                                            <ng-container *ngIf="alert_item.type!='profile'">
+                                                <button (click)="onFileSelected(alert_item)"
+                                                    class="btn btn-sm btn-primary">
+                                                    Upload </button>
+                                                <input type="file" (change)="openFileUpload($event)" #fileInput
+                                                    class="d-none">
+                                            </ng-container>
+                                        </td>
+                                    </tr>
+
+                                    <tr *ngFor="let expired_item of expired_docs ; let r = index ">
+                                        <td class="text-capitalize"> <i class="mdi mdi-close text-danger"></i> {{
+                                            expired_item.doc_name }} expired {{
+                                            readService.getFromNow(expired_item.expiry_date) }}
+                                        </td>
+                                        <td>
+                                            <button (click)="onFileSelected2(expired_item)"
+                                                class="btn btn-sm btn-primary">
+                                                Upload </button>
+                                            <input type="file" (change)="openFileUpload($event)" #fileInput2
+                                                class="d-none">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <div *ngIf="current_tab=='aml'">
+
+                    <div class="border-bottom d-flex justify-content-right rounded-bottom">
+                        <span class="filler"></span>
+                        <ul class="d-flex align-items-right m-0 p-0">
+                            <li (click)="compliance_tab='KYC'" class="tabs-cust-view d-flex align-items-center"
+                                [class.atcive-tab]="compliance_tab=='KYC'" triggers="mouseenter:mouseleave"
+                                popoverTitle="KYC"
+                                ngbPopover="Know Your Customer, Shows the necessary updated customer details.">
+                                <i class="feather icon-user-check me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block ">
+                                    KYC </span>
+                            </li>
+                            <li (click)="compliance_tab='screening_report'" triggers="mouseenter:mouseleave"
+                                popoverTitle="Screening Report"
+                                ngbPopover="Upload the screening report from 3rd party like Dow Jones"
+                                class="tabs-cust-view ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="compliance_tab=='screening_report'">
+                                <i class="feather icon-crosshair me-1 icon-md"></i>
+                                Screening report
+                            </li>
+                            <li (click)="compliance_tab='risk_ass'" triggers="mouseenter:mouseleave"
+                                popoverTitle="Risk Assessment"
+                                ngbPopover="Risk score calculated based on the 8 parameters"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="compliance_tab=='risk_ass'">
+                                <i class="feather icon-shield me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="compliance_tab=='risk_ass'">Risk Assessment </span>
+                            </li>
+                            <li (click)="compliance_tab='review_report'"
+                                class="tabs-cust-view  ps-3 border-start d-flex align-items-center"
+                                [class.atcive-tab]="compliance_tab=='review_report'">
+                                <i class="feather icon-file me-1 icon-md"></i>
+                                <span class="pt-1px d-none d-md-block text-body"
+                                    [class.text-primary]="compliance_tab=='review_report'">Compliance Review Report
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+
+                    <div *ngIf="compliance_tab=='KYC'" class="px-3 pt-1">
+                        <app-kyc [customerID]="id" [reload]="kyc_reload"></app-kyc>
+
+
+                    </div>
+
+
+                    <div class="p-5 " *ngIf="compliance_tab=='risk_ass'">
+                        <div class="text-center bg-light"
+                            *ngIf="!customer_details.industry_risk && !customer_details.country_risk && !customer_details.employment_risk ">
+                            <h5 class="mb-1"> No data </h5>
+                            <p>Not enough data for risk assessment</p>
+                        </div>
+
+                        <div class=" row no-gutters"
+                            *ngIf="customer_details.industry_risk || customer_details.country_risk || customer_details.employment_risk ">
+
+                            <div class="col-12 mb-4">
+                                <h4> Risk Assessment </h4>
+                            </div>
+
+                            <div class="col-4">
+                                <apx-chart [series]="cloudStorageChartOptions.series"
+                                    [chart]="cloudStorageChartOptions.chart" [colors]="cloudStorageChartOptions.colors"
+                                    [plotOptions]="cloudStorageChartOptions.plotOptions"
+                                    [fill]="cloudStorageChartOptions.fill" [stroke]="cloudStorageChartOptions.stroke"
+                                    [labels]="cloudStorageChartOptions.labels">
+                                </apx-chart>
+                            </div>
+                            <div class="col-4">
+
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-earth"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Nationality : {{
+                                            customer_details.country_name?customer_details.country_name:'No data' }}
+                                        </p>
+                                        <h5>Risk :{{
+                                            customer_details.country_risk?customer_details.country_risk:0
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+
+                                <hr>
+
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-dresser"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Country of Birth : {{
+                                            birth_place_data?birth_place_data.nicename:'No data' }} </p>
+                                        <h5>Risk :{{
+                                            birth_place_data?birth_place_data.risk_score:''
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+
+                                <hr>
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-dresser"></i></div>
+                                    <div>
+                                        <p class="text-muted">Country of Residence : {{
+                                            current_resident_data?current_resident_data.nicename:'No data' }} </p>
+                                        <h5>Risk :{{
+                                            current_resident_data?current_resident_data.risk_score:''
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+                                <hr>
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-dresser"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Screening :
+                                            <span *ngIf="screening_risk && screening_risk.screening "> {{
+                                                generalService.getScreening(screening_risk.screening).name }}
+                                            </span>
+                                        </p>
+                                        <h5>Risk :{{
+                                            screening_score
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col-4 pt-1">
+
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-dresser"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Employment type : {{
+                                            customer_details?customer_details.employment_title:'No data' }}
+                                        </p>
+                                        <h5>Risk :{{
+                                            customer_details?customer_details.employment_risk:0
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-briefcase"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Industry : {{
+                                            customer_details?customer_details.industry_title:'No data' }}
+                                        </p>
+                                        <h5>Risk :{{
+                                            customer_details?customer_details.industry_risk:0
+                                            }}</h5>
+                                    </div>
+                                </div>
+                                <hr>
+
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-earth"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Work Location : {{
+                                            work_location_data?work_location_data.nicename:'No data' }} </p>
+                                        <h5>Risk :{{
+                                            work_location_data?work_location_data.risk_score:0
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+
+                                <hr>
+                                <div class="d-flex">
+                                    <div class="py-1 px-3 text-muted big-icon"><i class="mdi mdi-cash"></i></div>
+                                    <div>
+                                        <p class="text-muted"> Source of Fund : <span
+                                                *ngIf="!customer_details.fund_source">
+                                                No data </span> <span *ngIf="customer_details.fund_source"> {{
+                                                customer_details.fund_source }} </span> </p>
+                                        <h5>Risk :{{
+                                            fund_source_risk?fund_source_risk:0
+                                            }}</h5>
+                                    </div>
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="compliance_tab=='screening_report'" class="p-5">
+
+                        <div class="col-12 mt-5">
+                            <h5 class="mb-1"> Screeing Report </h5>
+                            <div class="pt-2" *ngIf="screening_report">
+
+                                <table class="table border table-small mb-0 width-100p">
+                                    <thead>
+                                        <tr>
+                                            <th> Title </th>
+                                            <th> Doc Type </th>
+                                            <th> Format </th>
+                                            <th> Date </th>
+                                            <th> Uploaded by </th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let screening_item of screening_report">
+                                            <td class="text-capitalize">
+                                                {{
+                                                screening_item.doc_name?screening_item.doc_name:readService.slugtoTitleB(screening_item.doc_type)
+                                                }}
+                                            </td>
+                                            <td class="text-capitalize"> {{
+                                                readService.slugtoTitleB(screening_item.doc_type) }}</td>
+                                            <td>{{screening_item.format }} </td>
+                                            <td>{{readService.getFromNow(screening_item.created_date) }} </td>
+                                            <td>{{screening_item.first_name }} </td>
+                                            <td> <button
+                                                    [swal]="{ title: 'Delete Screening Report', text: 'Are you Sure you want to delete AML screening report for from cutomer data', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                                    (confirm)="updateAny({id:screening_item.docID,mode:'delete_document'})"
+                                                    class="btn btn-xs  btn-danger"><i class="feather icon-trash"></i>
+                                                    Delete
+                                                </button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                            <div class="p-5 text-center bg-light" *ngIf="screening_report.length==0">
+                                <p> Not uploaded online screening report </p>
+                            </div>
+                            <button (click)="openEditCustomer(1,'screening_report')"
+                                class="btn btn-primary btn-sm mt-3"> <i class="mdi mdi-upload"></i> Upload Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div *ngIf="compliance_tab=='review_report'" class="px-3 pt-1">
+                        <app-compliancereview [risk_score]="risk_score" [customerID]="id"
+                            [reload]="kyc_reload"></app-compliancereview>
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+</div>

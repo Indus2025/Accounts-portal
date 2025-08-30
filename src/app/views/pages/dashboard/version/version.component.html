@@ -1,0 +1,138 @@
+<div class="container-fluid version-container">
+
+    <div class="col-12 text-right">
+        <button class="btn btn-light no-radius" [class.activetabre]="current_tab=='version'"
+            (click)="changeTab('version')"> Version Control </button>
+        <button class="btn btn-light no-radius " [class.activetabre]="current_tab=='requests'"
+            (click)="changeTab('requests')"> <i class=" mdi mdi-bug "></i> Requests </button>
+    </div>
+
+    <div class="p-2">
+
+        <!-- Version Management Tab -->
+        <div class="row py-4" *ngIf="current_tab=='version'">
+            <div class="col-12">
+                <div class="version-header">
+                    <h3><i class="feather icon-terminal"></i> Version Control</h3>
+                    <button class="btn btn-primary" (click)="openAddVersionDialog()">
+                        <i class="feather icon-plus me-2"></i> Add New Version
+                    </button>
+                </div>
+
+                <!-- Versions Table -->
+                <div class="table-container">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>App Name</th>
+                                <th>Version</th>
+                                <th>Notes</th>
+                                <th>Updated Date</th>
+                                <th width="100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let version of versions">
+                                <td>
+                                    <strong>{{ version.app_name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge">{{ version.version }}</span>
+                                </td>
+                                <td>{{ version.notes }}</td>
+                                <td>{{ version.updated_date }}</td>
+                                <td>
+                                    <button class="btn btn-outline-danger"
+                                            (click)="deleteVersion(version)"
+                                            title="Delete Version">
+                                        <i class="feather icon-trash-2"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr *ngIf="versions.length === 0">
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <i class="feather icon-file-text"></i>
+                                        <h5>No versions found</h5>
+                                        <p>Click "Add New Version" to get started</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Requests Tab -->
+        <div class="row" *ngIf="current_tab=='requests'">
+            <div class="col-12 ">
+                <div class="d-flex v-center bg-dark p-2 high_tab">
+                    <div class="ps-1 d-flex bg-white v-center">
+                        <i class="feather icon-search"></i>
+                        <input type="text" placeholder="Search.." [value]="searchval" (change)="searchRequest($event)">
+                        <i *ngIf="searchval!=''" class="feather icon-x mx-2 text-danger pointer"
+                            (click)="navigateTo('search',null)"></i>
+                    </div>
+                    <span class="filler"></span>
+                    <button class="btn btn-sm no-radius btn-light" (click)="getVersionData()"> Reload </button>
+                    <span class="ms-1"></span>
+                    <button class="btn btn-sm no-radius bg-greensea" (click)="opnReport()"> <i
+                            class="feather icon-folder-plus "></i> Report Bug </button>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div>
+                    <table class="table ticket-table">
+                        <tbody>
+                            <tr *ngFor="let bug_item of bug_list">
+                                <td class="max-tick">
+                                    <div class="ps-2">
+                                        <p class="text-sm fw-bold text-dark">{{ bug_item.title }} , <b
+                                                class="text-danger"> {{
+                                                bug_item.module }} </b> </p>
+                                        <p class="text-sm text-muted"> {{ bug_item.comment | slice:0:200 }} </p>
+                                    </div>
+                                </td>
+                                <td width="300">
+                                    <div class="d-flex v-center nowrap">
+                                        <div *ngIf="bug_item.dp">
+                                            <img width="50" class="rounded-circlea no-radius"
+                                                src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{bug_item.dp}}"
+                                                >
+                                        </div>
+                                        <div *ngIf="!bug_item.dp">
+                                            <img width="50" class="rounded-circle no-radius" src="assets/female2.png"
+                                                *ngIf="bug_item.gender=='female'">
+                                            <img width="50" class="rounded-circle no-radius" src="assets/male2.png"
+                                                *ngIf="bug_item.gender=='male'">
+                                            <img width="50" class="rounded-circle no-radius" src="assets/uni.png"
+                                                *ngIf="!bug_item.gender || bug_item.gender ==''">
+                                        </div>
+                                        <span class="mx-1"></span>
+                                        <div>
+                                            <p class="fw-bold mb-0">{{ bug_item.f_name }} {{ bug_item.l_name }}</p>
+                                            <p class="text-muted">Submitted {{ read.getFromNow(bug_item.created_date) }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="badge {{generalService.priorityStatus(bug_item.priority).color}}">
+                                        {{generalService.priorityStatus(bug_item.priority).title}} Priority
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    <div class="badge {{generalService.ticketStatus(bug_item.status).color}}">
+                                        {{ generalService.ticketStatus(bug_item.status).title }}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

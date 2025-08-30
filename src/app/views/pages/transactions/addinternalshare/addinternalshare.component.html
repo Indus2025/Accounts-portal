@@ -1,0 +1,172 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="px-2 py-2 bg-dark d-flex dragcursor" mat-dialog-header>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn btn-text p-0 text-white pointer">
+                Close <i class="mdi mdi-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+
+        <div class="d-flex mb-2 v-center">
+            <div class="text-left">
+                <img width="80" class=" rounded " src="{{read.getURLs().base_url }}uploads_public/dp/thumb/{{agent.dp}}"
+                    *ngIf="agent.dp ">
+                <img width="80" class=" shadow rounded " src="assets/female.jpg"
+                    *ngIf="agent.gender=='female' && !agent.dp ">
+                <img width="80" class=" shadow rounded " src="assets/male.jpg"
+                    *ngIf="agent.gender=='male' && !agent.dp ">
+                <img width="80" class=" shadow rounded " src="assets/male.jpg" *ngIf="agent.gender=='' && !agent.dp ">
+            </div>
+
+            <div class="px-3">
+                <h5 class="text-uppercase tx-14 fw-bolder mb-0">
+                    {{agent.first_name }} {{agent.last_name }}
+                </h5>
+                <!-- <p class="tx-13 mb-0">
+                    Incentive Eligibility : 5% </p> -->
+            </div>
+        </div>
+
+
+        <div class="row">
+
+            <div class="col-12">
+                <label class="col-form-label"> Agent Gross commission
+                </label>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-0 ">
+                    <input type="text" class="form-control" [value]="percentage_AA"
+                        (keyup)="calculatePercent_AA($any($event.target).value)">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" class="form-control" (keyup)="calculateAmount_AA($any($event.target).value)"
+                        [value]="amount_AA">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">AED</span>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-12">
+                <label class="col-form-label"> Agent Commission Share </label>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" class="form-control" [value]="agent_commission"
+                        (keyup)="setCommissionPercent($any($event.target).value)">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" class="form-control" [value]="agent_commission_amount"
+                        (keyup)="setCommissionAmount($any($event.target).value)">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">AED</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label class="col-form-label"> Agent Incentive </label>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" (keyup)="setIncentivePercent($any($event.target).value)" [value]="incentive"
+                        class="form-control">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" (keyup)="setIncentiveAmount($any($event.target).value)" [value]="incentive_amount" class="form-control">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">AED</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label class="col-form-label"> Agent Total </label>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" disabled="true" class="form-control" [value]="percentage_AI"
+                        (keyup)="calculatePercent_AI($any($event.target).value)">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" disabled="true" class="form-control" [value]="amount_AI">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">AED</span>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-12">
+                <label class="col-form-label"> Indus Share </label>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" [disabled]="true" class="form-control" [value]="percentage_I">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" [disabled]="true" class="form-control" [value]="amount_I">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">AED</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-2">
+                <textarea class="form-control" (blur)="setCOmment($any($event.target).value)" rows="4"
+                    [value]="comment_internal" placeholder="Comment.."></textarea>
+            </div>
+
+
+
+
+            <div class="col-md-12 mt-3 ">
+                <div class="d-flex">
+                    <span class="filler"></span>
+                    <button class="btn btn-secondary" type="button" (click)="saveData()"> Save </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

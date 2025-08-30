@@ -1,0 +1,45 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark pt-0 ps-3 pb-0 pe-2 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white"> Add To Bucket</p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-text text-white pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bg-white px-3 pt-3 pb-5" mat-dialog-content>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="d-flex">
+                    <label class="col-form-label">Bucket</label>
+                    <span class="filler"></span>
+                    <button (click)="createNew('bucket')" class="btn-xs text-primary p-0 btn btn-text"
+                        type="button">Create
+                        New
+                    </button>
+                </div>
+                <ng-select class="pl-0 col-12" (change)="setBucket($event)" [items]="bucket_list" bindLabel="name"
+                    bindValue="slug" [searchable]="true">
+                </ng-select>
+            </div>
+
+
+            <div class="col-md-12 mt-2">
+                <button type="button" (click)="submitSave()" class="btn btn-block btn-secondary px-4"
+                    [disabled]="loader">
+                    <span *ngIf="loader">Saving Data...</span> <span *ngIf="!loader"> Proceed
+                    </span>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>

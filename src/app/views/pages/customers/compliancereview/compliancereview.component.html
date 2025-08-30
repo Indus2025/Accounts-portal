@@ -1,0 +1,185 @@
+<div class="row">
+
+    <div class="col-3 bg-kyc py-5 px-4 text-center ">
+        <img src="assets/aml.png" width="160">
+        <h3 class="text-white mb-2"> AML Compliance <br> Review Report </h3>
+        <p class="mb-2 text-white text-sm text-justify"> Please check the customer details submitted , Please
+            provide the missing
+            requires data. Alternatively
+            You can send Review form to the customer for verification and data completion. </p>
+
+        <ol class="text-sm sections-li mt-4">
+            <li>AML Compliance Review</li>
+            <li>Compliance Recommendation</li>
+            <li>Declaration</li>
+        </ol>
+
+        <div class=" mt-4 row">
+            <div class="col">
+                <button class="btn  btn-block bg-white color-kyc " type="button"> Send <i class="mdi mdi-send"></i>
+                </button>
+            </div>
+            <div class="col">
+                <button class="btn btn-block btn-outline-light" type="button"> Download <i class="mdi mdi-download"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-7 mx-auto p-5 kyc-form bg-white">
+        <div class="row">
+            <div class="col-12">
+                <h5> Office Use Only </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="col-form-label"> Customer Reference No. </label>
+                        <input type="text" disabled class="form-control" [value]="kyc_data.ref_number">
+                    </div>
+                    <div class="col-6">
+                        <label class="col-form-label"> Customer's Name </label>
+                        <input type="text" class="form-control" [value]="kyc_data.name" placeholder="nationality"
+                            disabled>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-4">
+                        <label class="col-form-label"> Passport </label>
+                        <input type="text" class="form-control" [value]="passport_details?.doc_number" disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Nationality </label>
+                        <input type="text" class="form-control" [value]="kyc_data?.nicename"
+                            placeholder="Contry of Birth" disabled>
+                    </div>
+                    <div class="col-4">
+                        <label class="col-form-label"> Date of Birth </label>
+                        <input type="text" class="form-control" id="dob"
+                            [value]="read.getFormattedDateOnly(kyc_data.date_of_birth)" placeholder="Date of Birth"
+                            disabled>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5> AML Compliance Review </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <label class="col-form-label"> Customer background </label>
+                        <input type="text" [value]="kyc_data.industry_title" disabled class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="col-form-label"> Customer Risk Rating (≈) {{risk_score}} </label>
+                        <input type="text" [value]="generalService.riskScore(risk_score)" disabled class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="col-form-label"> Sactions </label>
+                        <input type="text" [value]="generalService.getScreening(screening_details.screening).name"
+                            disabled class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="col-form-label"> Politically Exposed Person (PEP)</label>
+                        <input type="text" disabled class="form-control" value="NO">
+                    </div>
+                    <div class="col-12">
+                        <label class="col-form-label"> Source of Fund / Wealth </label>
+                        <input type="text" disabled class="form-control text-capitalize" [value]="kyc_data.fund_source">
+                    </div>
+                    <div class="col-12">
+                        <label class="col-form-label"> Any Other Informations </label>
+                        <input type="text" disabled class="form-control" [value]="other_details">
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+
+        <div class="row mt-5" id="contactID">
+            <div class="col-12">
+                <h5> Compliance Recommendation </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <label class="col-form-label"> Recommendation </label>
+                        <textarea rows="2" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h5> DECLARATION </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+
+                        <p class="text-sm">
+                            I, the undersigned employee working at INDUS Real Estate, declare that I have reviewed the
+                            Individual KYC Checklist form and evaluated the information and the documents provided on
+                            the Know Your Customer (Individual) Form. I have based the above recommendation on my
+                            understanding of the client profile and taking into consideration the risk based due
+                            diligence measures. I understand that any false declarations or omissions may lead to
+                            disciplinary and/or criminal proceedings where appropriate.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <hr>
+                <div class="row">
+                    <div class="col-4">
+                        <label class="col-form-label mt-4">
+                            Signature
+                        </label>
+                        <div>
+                            <img src="https://www.indusecosystem.com/accounts/engine/uploads/misc/sign-abj.png"
+                                width="190">
+                        </div>
+                    </div>
+                    <div class="col-8">
+                        <!-- <div class="bg-light p-1 border">
+
+                        </div> -->
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <label class="col-form-label">
+                            Name
+                        </label>
+                        <p>Abhijith Rajendran</p>
+                    </div>
+                    <div class="col-6">
+                        <label class="col-form-label">
+                            Date
+                        </label>
+                        <p type="text" *ngIf="comp_date"> {{ read.getFormattedDate(comp_date) }} </p>
+                    </div>
+
+                </div>
+            </div>
+
+
+        </div>

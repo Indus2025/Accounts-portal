@@ -1,0 +1,150 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                <i class="mdi mdi-book-open"></i> External share
+            </p>
+            <span class="filler"></span>
+            <button mat-dialog-close class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-3" mat-dialog-content>
+
+
+
+        <div class="d-flex pb-2 v-center">
+
+
+            <div>
+                <table class="table table-small table-bordered">
+                    <tbody>
+                        <tr>
+                            <th>
+                                <h6 class="mb-0 text-muted">Property value</h6>
+                            </th>
+                            <td>
+                                <h6 class="mb-0"> <span class="text-sm">AED</span> {{property_value | number }}</h6>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>
+                                <h6 class="mb-0 text-muted">Total Commission </h6>
+                            </th>
+                            <td>
+                                <h6 class="mb-0"> <span class="text-sm">AED</span> {{parent_actual_commission_amount |
+                                    number }}</h6>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+
+
+
+
+            <span class="filler"></span>
+            <div *ngIf="total_percentage<100 ">
+
+                <div ngbDropdown>
+                    <button class="btn btn-secondary " type="button" id="dropdownBasic1" ngbDropdownToggle>
+                        <i class="feather icon-plus-circle"></i> Add External Share
+                    </button>
+                    <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                        <button (click)="editItem({},'add','customer')" ngbDropdownItem> Customer
+                        </button>
+                        <button (click)="editItem({},'add','referral')" ngbDropdownItem>
+                            Referral Person
+                        </button>
+                        <button (click)="editItem({},'add','agent')" ngbDropdownItem>
+                            External Agent
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <table class="table table-borderless table-stripeda form-table mb-0">
+            <thead>
+                <tr>
+                    <th> Sharing Percetage </th>
+                    <th> Amount </th>
+                    <th> VAT (%) </th>
+                    <th> VAT Amount </th>
+                    <th> Total (VAT inc.) </th>
+                    <th> Type of User </th>
+                    <th> Name </th>
+                    <th class="text-right">
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let saved_agent_item of agent_array">
+
+                    <td> {{ saved_agent_item.percentage }}% </td>
+                    <td> AED {{ saved_agent_item.amount | number }} </td>
+                    <td> {{ saved_agent_item.VAT | number }}% </td>
+                    <td> AED {{ saved_agent_item.VAT_amount | number }} </td>
+                    <td> AED {{ saved_agent_item.net_amount |
+                        number }} </td>
+                    <td class="text-capitalize"> External {{ saved_agent_item.user_type }} </td>
+                    <td class="text-capitalize">
+                        {{ saved_agent_item.user_name | ellipsis:40 }}
+                    </td>
+                    <td class="btn-td2">
+                        <button class="btn btn-light btn-sm" type="button"
+                            (click)="editItem(saved_agent_item,'edit','')">
+                            Edit </button>
+                        <button class="btn btn-error btn-sm" type="button" (click)="removeAgent(saved_agent_item)">
+                            Delete </button>
+                    </td>
+                </tr>
+
+            </tbody>
+            <tfoot *ngIf="agent_array.length>0  ">
+                <tr class="text-center text-dark bg-white">
+                    <td> {{ total_percentage }}% </td>
+                    <td> AED {{ calculated_amount | number }} </td>
+                    <td> {{ calculated_vat_percentage }}% </td>
+                    <td> AED {{ calculated_total_vat | number }} </td>
+                    <td colspan="4"> AED {{calculated_net_external_amount | number }} </td>
+                </tr>
+            </tfoot>
+
+        </table>
+
+        <div class="d-flex mt-3" *ngIf="agent_array.length>0  ">
+            <h4 class="text-md text-primary mb-0"> Remaining Amount = <span class="text-muted text-xs">AED</span>
+                {{parent_actual_commission_amount - calculated_amount | number }} </h4>
+            <span class="filler"></span>
+
+        </div>
+
+        <div class="row" *ngIf="error_obj.status">
+            <div class="col-4 mt-3 " *ngIf="error_obj.status">
+                <div class="text-white bounce alert alert-danger bg-danger d-flex">
+                    <p class="mb-0"> Error : {{ error_obj.message }}</p>
+                    <span class="filler"></span>
+                    <button class="btn btn-text text-white btn-sm" (click)="error_obj={ status:false }">OK</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div *ngIf="agent_array.length>0" class="py-2 d-flex">
+            <span class="filler"></span>
+            <button class="btn btn-light" type="button" mat-dialog-close> Cancel</button>
+            <span class="mx-1"></span>
+            <button (click)="addSubmit()" class="btn btn-primary" type="submit">
+                Done <i class="feather icon-save"></i> </button>
+        </div>
+
+
+
+    </div>

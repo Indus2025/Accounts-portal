@@ -1,0 +1,208 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center ps-4 d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 pl-2 text-white">
+                Payment Voucher - {{ next_ref }}
+            </p>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-light" mat-dialog-content>
+
+        <div class="bg-light p-4">
+
+
+            <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                <div class="row mb-1">
+
+                    <div class="col-md-12" *ngIf="already_paid.length>0">
+                        <table class="table table-small table-success mb-3">
+                            <thead>
+                                <tr>
+                                    <th>Amount</th>
+                                    <th>Payment Mode</th>
+                                    <th>Type of Payment</th>
+                                    <th>Ref No.</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let already_paid_each of already_paid">
+                                    <td> AED {{already_paid_each.total_amount | number }}</td>
+                                    <td class="text-capitalize">{{read.slugtoTitleC(already_paid_each.payment_mode)}}
+                                    </td>
+                                    <td class="text-capitalize">{{ read.slugtoTitleC(already_paid_each.type_of_pay)}}
+                                    </td>
+                                    <td>{{ already_paid_each.ref }}
+                                    </td>
+                                    <td class="text-right text-capitalize">
+                                        {{read.slugtoTitleC(already_paid_each.internal_external)}}</td>
+                                    <td class="text-right">
+                                        <button type="button" (click)="openPaid(already_paid_each)"
+                                            class="btn no-radius btn-xs btn-primary me-1"><i
+                                                class="feather icon-edit font-closetable"></i> Update</button>
+                                        <button
+                                            [swal]="{ title: 'Delete Payment Voucher', text: 'Are you sure you want to delete payment voucher', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }"
+                                            (confirm)="deletePay(already_paid_each.id)"
+                                            class="btn no-radius btn-danger btn-xs">
+                                            <i class="feather icon-trash font-closetable"></i> </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>Total Paid</th>
+                                    <th colspan="5" class="text-right"> AED {{ pay_data_total.total | number }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-7">
+                            <div class="row mb-1">
+                            <ng-container *ngIf="pay_data_total_amount_balance>0 || action=='edit' ">
+                                    <div class="col-sm-12">
+                                        <label for="date" class="col-form-label">Ref. Number</label>
+                                        <div class="input-group">
+                                            <input placeholder="Ref. Number" class="form-control" formControlName="ref">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-5">
+                                        <label for="date" class="col-form-label">Dated </label>
+                                        <div class="input-group">
+                                            <input mask="d0/M0/0000" placeholder="dd/mm/yyyy" [showMaskTyped]="true"
+                                                class="form-control" formControlName="pay_date">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-7">
+                                        <label for="amount" class="col-form-label"> Amount
+                                        </label>
+                                        <input type="text" class="form-control" id="amount" formControlName="pay_amount"
+                                            placeholder="Amount">
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label for="amount" class="col-form-label"> Paid by
+                                        </label>
+                                        <input type="text" class="form-control" id="paid_by" formControlName="paid_by"
+                                            placeholder="Paid by">
+                                    </div>
+
+                                    <div class="col-5">
+                                        <label class="col-form-label"> &nbsp; </label>
+                                        <mat-select (selectionChange)="setCtype($event.value)"
+                                            formControlName="user_type" class="form-control" placeholder="User Type">
+                                            <mat-option value="agent">External Agent</mat-option>
+                                            <mat-option value="customer">Customer</mat-option>
+                                            <mat-option value="referral">Referral Person</mat-option>
+                                            <mat-option value="internal_agent">Internal Agent</mat-option>
+                                            <mat-option value="other">Other</mat-option>
+                                        </mat-select>
+                                    </div>
+
+                                    <div class="col-7">
+                                        <label class="col-form-label">Paid to</label>
+                                        <ng-select [items]="defualt_user_list" bindLabel="name"
+                                            formControlName="user_id" bindValue="id" [searchable]="true">
+                                            <ng-template ng-option-tmp let-item="item">
+                                                <p class="mb-0 text-primary"> {{item.name}}</p>
+                                                <p class="mb-0"> Phone : {{ item.phone_1 }} </p>
+                                            </ng-template>
+                                        </ng-select>
+                                    </div>
+
+                                    <div class="col-5">
+                                        <label class="col-form-label">Mode of Payment</label>
+                                        <ng-select (change)="setPmode($event.id)" formControlName="payment_mode"
+                                            [items]="pay_mode_list" bindLabel="title" bindValue="id"
+                                            [searchable]="true">
+                                        </ng-select>
+                                    </div>
+
+                                    <ng-container *ngIf="pmode_id=='cheque'">
+                                        <div class="col-7">
+                                            <label class="col-form-label"> Cheque Number
+                                            </label>
+                                            <input type="text" class="form-control" placeholder="Cheque number"
+                                                formControlName="cheque_number">
+                                        </div>
+                                        <div class="col-5">
+                                            <label for="date" class="col-form-label">Cheque Dated </label>
+                                            <div class="input-group">
+                                                <input mask="d0/M0/0000" formControlName="cheque_date"
+                                                    placeholder="dd/mm/yyyy" [showMaskTyped]="true"
+                                                    class="form-control">
+
+                                            </div>
+                                        </div>
+                                        <div class="col-7">
+                                            <label for="cheque_name" class="col-form-label">Cheque name
+                                            </label>
+                                            <input type="text" class="form-control" id="cheque_name"
+                                                formControlName="cheque_name" placeholder="Cheque name">
+                                        </div>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="pmode_id=='bank_transfer'">
+                                        <div class="col-7">
+                                            <label class="col-form-label"> T.T Number
+                                            </label>
+                                            <input type="text" class="form-control" placeholder="T.T number"
+                                                formControlName="TT_number">
+                                        </div>
+                                        <div class="col-5">
+                                            <label class="col-form-label">Bank</label>
+                                            <ng-select formControlName="bank" [items]="bank_list" bindLabel="name"
+                                                bindValue="id" [searchable]="true">
+                                            </ng-select>
+                                        </div>
+                                    </ng-container>
+
+                                    <div class="col-7">
+                                        <label for="date" class="col-form-label">Bank Reconciliation Date </label>
+                                        <div class="input-group">
+                                            <input mask="d0/M0/0000" formControlName="reconciliation"
+                                                placeholder="dd/mm/yyyy" [showMaskTyped]="true" class="form-control">
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-sm-12">
+                                        <label for="comment" class="col-form-label">Description</label>
+                                        <textarea formControlName="comment" class="form-control" rows="6"></textarea>
+                                    </div>
+
+
+
+                                    <div class="col-sm-12 mt-3">
+                                        <div class="d-flex">
+                                            <span class="filler"></span>
+                                            <button type="submit" [disabled]="addLoader" (click)="clearForm()"
+                                                class="me-1 btn btn-secondary">
+                                                Cancel </button>
+                                            <button type="submit" [disabled]="addLoader" class="btn btn-primary">
+                                                Submit </button>
+                                        </div>
+                                    </div>
+
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+
+        </div>
+    </div>
+</div>

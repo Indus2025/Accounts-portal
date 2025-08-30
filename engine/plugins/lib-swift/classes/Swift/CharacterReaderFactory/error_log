@@ -1,0 +1,1 @@
+[21-Jun-2024 07:05:52 UTC] PHP Fatal error:  Interface 'Swift_CharacterReaderFactory' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/CharacterReaderFactory/SimpleCharacterReaderFactory.php on line 16

@@ -1,0 +1,5 @@
+[21-Jun-2024 07:07:04 UTC] PHP Fatal error:  Interface 'Swift_KeyCache' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/KeyCache/ArrayKeyCache.php on line 16
+[21-Jun-2024 07:07:06 UTC] PHP Fatal error:  Interface 'Swift_KeyCache' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/KeyCache/DiskKeyCache.php on line 16
+[21-Jun-2024 07:07:08 UTC] PHP Fatal error:  Interface 'Swift_InputByteStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/KeyCache/KeyCacheInputStream.php on line 16
+[21-Jun-2024 07:07:10 UTC] PHP Fatal error:  Interface 'Swift_KeyCache' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/KeyCache/NullKeyCache.php on line 16
+[21-Jun-2024 07:07:12 UTC] PHP Fatal error:  Interface 'Swift_KeyCache_KeyCacheInputStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/KeyCache/SimpleKeyCacheInputStream.php on line 16

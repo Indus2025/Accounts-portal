@@ -1,0 +1,1 @@
+[21-Jun-2024 11:08:52 UTC] PHP Fatal error:  Interface 'Swift_Transport_EsmtpHandler' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/Transport/Esmtp/AuthHandler.php on line 16

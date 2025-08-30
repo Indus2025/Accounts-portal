@@ -1,0 +1,265 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-primary py-2 px-4 d-flex dragcursor" mat-dialog-header>
+            <h5 class="mb-0 pl-2 text-white" *ngIf="mode=='add'"> Add External User </h5>
+            <h5 class="mb-0 pl-2 text-white" *ngIf="mode=='edit'"> Update External User </h5>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="btn btn-text p-0 text-white pointer">
+                Close <i class="feather icon-x-square"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="px-3 bg-light" mat-dialog-content>
+
+
+        <div class="row">
+
+            <div class="col-md-12 mx-auto grid-margin">
+                <div class="bg-light border">
+                    <div class="px-2">
+
+
+                        <aw-wizard navBarLayout="large-empty-symbols" [defaultStepIndex]="dstep" #wizardForm>
+
+                            <aw-wizard-step stepTitle="Basic Details" [navigationSymbol]="{ symbol: '1' }">
+                                <form (ngSubmit)="form1Submit()" [formGroup]="validationForm1">
+                                    <div class="row mb-1 py-4">
+
+                                        <div class="col-md-6 ">
+
+
+                                            <div class="row mb-1">
+                                                <div class="col-sm-6">
+                                                    <label for="type" class="col-form-label"> User type
+                                                        <span class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.type.errors">
+                                                            Required </span>
+                                                    </label>
+                                                    <ng-select class="text-capitalize" formControlName="type" [items]="['referral','agent']">
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="gender" class="col-form-label"> Gender
+                                                        <span class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.gender.errors">
+                                                            Required </span>
+                                                    </label>
+                                                    <ng-select formControlName="gender" [items]="['male','female']">
+                                                    </ng-select>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="row mb-1">
+                                                <div class="col-12">
+                                                    <label for="name" class="col-form-label">Name <span
+                                                            class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.name.errors">
+                                                            Required </span></label>
+                                                    <div>
+                                                        <input type="text" class="form-control" id="name"
+                                                            formControlName="name" placeholder="Name">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="row mb-1">
+
+                                                <div class="col-sm-6">
+                                                    <label for="dob" class="col-sm-12 col-form-label">Date of
+                                                        Birth </label>
+                                                    <div class="input-group">
+                                                        <input (change)="setDate($event)" mask="d0/M0/0000"
+                                                            class="form-control" placeholder="dd/mm/yyyy"
+                                                            [showMaskTyped]="true" formControlName="dob">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-6">
+                                                    <label for="nationality" class="col-form-label">Nationality</label>
+                                                    <ng-select formControlName="nationality" [items]="country_array"
+                                                        bindLabel="name" bindValue="code" [searchable]="true">
+                                                    </ng-select>
+                                                </div>
+
+
+                                            </div>
+
+
+
+
+                                            <div class="row mb-1">
+                                                <div class="col-6">
+                                                    <label for="phone" class=" col-form-label">Phone
+                                                        <span class="text-danger text-xs"
+                                                            *ngIf="validationForm1.controls.phone.errors">
+                                                            Required </span>
+                                                    </label>
+                                                    <div>
+                                                        <input mask="000-000000000"
+                                                            (change)="checkDuplicates($any($event.target).value,'phone')"
+                                                            prefix="+" [showMaskTyped]="false" type="text"
+                                                            class="form-control" id="phone" formControlName="phone"
+                                                            placeholder="Phone">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <label for="email" class="col-form-label">Email</label>
+                                                    <div>
+                                                        <input type="email" class="form-control" id="email"
+                                                            formControlName="email" placeholder="Email">
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+
+                                            <div class="row mb-1">
+                                                <div class="col-md-12">
+                                                    <label for="address" class="col-form-label">Address </label>
+                                                    <div>
+                                                        <input class="form-control" id="address"
+                                                            formControlName="address" type="text" placeholder="address">
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 text-right">
+                                                    <div class="d-flex mt-4">
+                                                        <span class="filler"></span>
+                                                        <button [disabled]="addLoader" class="btn px-5 btn-primary"
+                                                            type="submit">Continue</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-6">
+                                            <div class="row mb-1">
+                                                <div class="col-6">
+                                                    <label for="brn" class="col-form-label">BRN number</label>
+                                                    <input type="text" class="form-control" id="brn"
+                                                        formControlName="brn" placeholder="BRN">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label for="company" class="col-form-label">Company name</label>
+                                                    <input type="text" class="form-control" id="company"
+                                                        formControlName="company" placeholder="Company">
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="row mb-1">
+                                        <div class="col-12">
+                                            <div *ngIf="errorObject.status " class="alert-danger alert">
+                                                {{ errorObject.value }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </form>
+                            </aw-wizard-step>
+
+
+
+                            <aw-wizard-step stepTitle="Documents" [navigationSymbol]="{ symbol: '2' }">
+
+                                <div class="row">
+                                    <div class="col-md-12 mt-3">
+                                        <div class="bg-white p-1 mb-2">
+                                            <app-attachdoc [id]="id" doc_for="external_user"
+                                                (changer)="checkOutcoming($event)">
+                                            </app-attachdoc>
+                                        </div>
+                                        <div class="bg-white p-1" *ngIf="attachments_list.length>0">
+                                            <app-attachlist [id]="id" doc_for="external_user"
+                                                (changer)="checkOutcoming($event)">
+                                            </app-attachlist>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                                <div class="row mb-1">
+                                    <div class="col-12 text-right">
+                                        <div class="d-flex mt-2">
+                                            <span class="filler"></span>
+                                            <button class="btn btn-secondary me-2" type="button"
+                                                awPreviousStep>Back</button>
+                                            <button class="btn px-5 btn-primary" awNextStep
+                                                type="button">Continue</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aw-wizard-step>
+
+                            <aw-wizard-step stepTitle="Bank Accounts" [navigationSymbol]="{ symbol: '3' }">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="p-3">
+                                            <div class="d-flex my-3">
+                                                <span class="filler"></span>
+                                                <button (click)="addBank('add','')" type="button"
+                                                    class="btn btn-primary btn-sm btn-rounded">
+                                                    <i class="feather icon-plus"></i>
+                                                    Add New
+                                                </button>
+                                            </div>
+                                            <table class="table table-small table-primary mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th> Beneficiary name </th>
+                                                        <th> Account Number </th>
+                                                        <th> Bank Name </th>
+                                                        <th> Account Type </th>
+                                                        <th> Branch </th>
+                                                        <th> SWIFT </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let bank_account of bank_accounts">
+                                                        <td class="text-uppercase">{{bank_account.account_name }} </td>
+                                                        <td>{{ bank_account.account_number}}</td>
+                                                        <td>{{ bank_account.account_type }} </td>
+                                                        <td>{{bank_account.bank_name }} </td>
+                                                        <td>{{bank_account.branch_name }} </td>
+                                                        <td>{{bank_account.swift }} </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <div class="p-5 text-center" *ngIf="bank_accounts.length==0"> No bank
+                                                accounts </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="d-flex">
+                                            <span class="filler"></span>
+                                            <button awPreviousStep class="btn px-5" type="button">Back</button>
+                                            <span class="gap"></span>
+                                            <button class="btn px-5 btn-primary" (click)="closeNicely()"
+                                                type="button">Done</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aw-wizard-step>
+
+
+                        </aw-wizard>
+
+                    </div>
+                </div>
+            </div> <!-- col -->
+
+        </div> <!-- row -->
+
+
+    </div>
+
+</div>

@@ -1,0 +1,437 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                C.D.F <i class="feather icon-arrow-right"></i> Deal
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div mat-dialog-content>
+        <div class="p-5 text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+        <div *ngIf="!loader">
+
+            <div *ngIf="stage=='party-data'">
+                <ng-container *ngIf="validityLoader">
+                    <div class="p-3 d-block">
+                        <p class="text-primary"><span class="spinner-border text-primary spinner-border-sm"
+                                aria-hidden="true"></span> Validating CDF details... </p>
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="!validityLoader">
+                    <div *ngIf="contact_check" class="p-3">
+                        <div class="alert py-1 px-2 alert-dark mb-1"> <strong class="text-primary">Existing
+                                customer : </strong>
+                            [{{ cdf_data.name}}] is already existing in accounts database.Check the details below.
+                        </div>
+                        <table class="table table-small table-dark">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>E-mail</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let ex_user_item of existing_user">
+                                    <td>{{ex_user_item.name}}</td>
+                                    <td>{{ex_user_item.phone_1}}</td>
+                                    <td>{{ex_user_item.email}}</td>
+                                    <td class="text-right">
+                                        <button type="button" *ngIf="!confirm_customer"
+                                            (click)="selectCustomer(ex_user_item.id)"
+                                            class="btn btn-sm btn-primary no-radius"> Select
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div *ngIf="!contact_check || contact_check=='false'" class="p-3">
+                        <div class="alert py-1 px-2 alert-dark mb-1">
+                            <p><strong class="text-primary">New Customer : </strong>
+                                [{{ cdf_data.name
+                                }}] is new to accounts database.Available details will be added to the customers list.
+                            </p>
+                            <div class="d-flex">
+                                <span class="filler"></span>
+                                <button class=" mt-1 btn btn-sm btn-primary no-radius" (click)="addCustomer()"
+                                    type="button">
+                                    Add Customer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="confirm_customer && second_party " class="p-3">
+                        <fieldset>
+                            <legend>SECOND PARTY</legend>
+                            <app-quickview [id]="second_party"></app-quickview>
+                        </fieldset>
+                    </div>
+
+                    <div class="p-3" *ngIf="second_party">
+                        <fieldset>
+                            <legend>FIRST PARTY</legend>
+                            <app-userpicker (userOutput)="setUserPick('first',$event)" [add_option]="true"
+                                user_type="customer" placeholder="Search here"></app-userpicker>
+                            <div *ngIf="first_party" class="pt-2">
+                                <app-quickview [id]="first_party"></app-quickview>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div class="d-flex px-3" *ngIf="first_party && second_party">
+                        <span class="filler"></span>
+                        <button type="button" class="btn btn-secondary" (click)="proceedParty()"> Submit & Proceed
+                        </button>
+                    </div>
+                </ng-container>
+            </div>
+
+            <div *ngIf="stage=='deal-data'">
+                <div class="p-4">
+                    <form (ngSubmit)="form2Submit()" [formGroup]="validationForm2">
+
+                        <div class="bg-light v-center d-flex py-2 px-3 mb-4">
+                            <p class="mb-0"> StakeHolders details updated</p>
+                            <span class="filler"></span>
+                            <button (click)="stage='party-data'" class="btn btn-sm no-radius btn-outline-dark"
+                                type="button"> Details </button>
+                        </div>
+
+
+                        <fieldset class="mb-4">
+                            <legend> Unit Details </legend>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="usage" class="col-form-label">Usage
+                                    </label>
+                                    <ng-select formControlName="usage" id="usage" [items]="use_array" bindLabel="title"
+                                        bindValue="slug" [searchable]="false">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="category" class="col-form-label">Category </label>
+                                    <ng-select id="category" formControlName="category" (change)="categorySet($event)"
+                                        [items]="category_array" bindLabel="title" bindValue="slug" [searchable]="false">
+                                    </ng-select>
+                                </div>
+                                <div class="col-4">
+                                    <label for="property_type" class="col-form-label">
+                                        Property type </label>
+                                    <ng-select id="property_type" formControlName="property_type" [items]="p_type_list"
+                                        bindLabel="name" bindValue="slug" [searchable]="true">
+                                    </ng-select>
+                                </div>
+
+
+
+                                <div class="col-sm-6" *ngIf="category_selected=='rent'">
+                                    <label for="contract_start_date" class=" col-form-label">Contract start
+                                        date</label>
+                                    <div class="input-group">
+                                        <input id="contract_start_date" formControlName="contract_start_date"
+                                            mask="d0/M0/0000" class="form-control" placeholder="dd/mm/yyyy"
+                                            [showMaskTyped]="true">
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6" *ngIf="category_selected=='rent'">
+                                    <label for="contract_end_date" class=" col-form-label">Contract end
+                                        date</label>
+                                    <div class="input-group">
+                                        <input id="contract_end_date" formControlName="contract_end_date"
+                                            mask="d0/M0/0000" class="form-control" placeholder="dd/mm/yyyy"
+                                            [showMaskTyped]="true">
+                                    </div>
+                                </div>
+
+
+                                <div class="col-md-6" *ngIf="category_selected=='rent'">
+                                    <label for="premise_number" class="col-form-label"> Premise number (DEWA)
+                                    </label>
+                                    <input type="text" class="form-control" id="premise_number"
+                                        formControlName="premise_number" placeholder="Premise number">
+                                </div>
+
+                                <div class="col-sm-6" *ngIf="category_selected=='rent'">
+                                    <label for="payment_mode" class="col-form-label"> Payment mode </label>
+                                    <ng-select formControlName="payment_mode" id="payment_mode"
+                                        [items]="['cash','cheque','debit cards','credit cards','electronic bank transfers.']">
+                                    </ng-select>
+                                </div>
+                                <div class="col-sm-6" *ngIf="category_selected=='rent'">
+                                    <label for="security_deposit" class="col-form-label"> Security deposit
+                                    </label>
+                                    <input type="text" class="form-control" id="security_deposit"
+                                        formControlName="security_deposit" placeholder="Security deposit">
+                                </div>
+
+
+                                <div class="col-sm-12">
+                                    <label for="location" class="col-form-label">Location</label>
+                                    <input type="text" class="form-control" id="location" formControlName="location"
+                                        placeholder="location">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="building_number" class="col-form-label">Building number</label>
+                                    <input type="text" class="form-control" id="building_number"
+                                        formControlName="building_number" placeholder="Building number">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="building_name" class="col-form-label">Building Name</label>
+                                    <input type="text" class="form-control" id="building_name"
+                                        formControlName="building_name" placeholder="Building Name">
+                                </div>
+                                <div class="col-sm-12">
+                                    <label for="project" class="col-form-label">Project</label>
+                                    <input type="text" class="form-control" id="project" formControlName="project"
+                                        placeholder="Project name">
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <label for="developer" class="col-form-label">
+                                        Developer </label>
+                                    <ng-select formControlName="developer" [items]="developer_list" bindLabel="title"
+                                        bindValue="id" id="developer" [searchable]="true">
+                                    </ng-select>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="community" class=" col-form-label">Community</label>
+                                    <ng-select id="community" [searchable]="true" [items]="community_list"
+                                        formControlName="community" bindLabel="title" bindValue="id"
+                                        placeholder="search community">
+                                    </ng-select>
+                                </div>
+
+
+
+                                <div class="col-md-6 ">
+                                    <label for="plot_number" class="col-form-label">Plot
+                                        number</label>
+                                    <input type="text" class="form-control" id="plot_number"
+                                        formControlName="plot_number" placeholder="Plot number">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="unit_number" class="col-form-label">Unit number</label>
+                                    <input type="text" class="form-control" id="unit_number"
+                                        formControlName="unit_number" placeholder="Unit number">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="bedroom" class="col-form-label">Bedroom</label>
+                                    <ng-select id="bedroom" [items]="[1,2,3,4,5,6,7,8,'Studio']"
+                                        formControlName="bedroom" placeholder="bedroom">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-check pt-4 mt-2">
+                                        <input type="checkbox" id="authCheck" formControlName="maid_room"
+                                            class="form-check-input ">
+                                        <label class="form-check-label" for="authCheck">
+                                            + Maid Room
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="row">
+                                        <div class="col-sm-5">
+                                            <label for="size_unit" class="col-form-label">Unit</label>
+                                            <ng-select [items]="['sqft','sqm']" id="size_unit"
+                                                formControlName="size_unit" placeholder="Unit">
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-sm-7">
+                                            <label for="size" class="col-form-label">Size</label>
+                                            <input type="text" class="form-control" id="size" formControlName="size"
+                                                placeholder="size">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="mb-4">
+                            <legend> Other Details </legend>
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <label for="deal_date" class=" col-form-label">Date</label>
+                                    <div class="input-group">
+                                        <input formControlName="deal_date" id="deal_date" mask="d0/M0/0000"
+                                            class="form-control" placeholder="dd/mm/yyyy" [showMaskTyped]="true">
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-4">
+                                    <label for="branch" class="col-form-label">Branch</label>
+                                    <ng-select formControlName="branch" id="branch" [items]="['BDO','DMCC','Both']">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-sm-4">
+                                    <label for="commission_type" class="col-form-label">Commission
+                                        type</label>
+                                    <ng-select [items]="commission_type_array" bindValue="value" bindLabel="title"
+                                        formControlName="commission_type" id="commission_type">
+                                    </ng-select>
+                                </div>
+
+                            </div>
+                        </fieldset>
+
+
+                        <fieldset class="mb-4">
+                            <legend> Financial Details </legend>
+                            <div class="row">
+                                <div class="col-12">
+
+
+                                    <div class="row mb-1">
+                                        <div class="col-md-12">
+                                            <label for="property_price" class=" col-form-label">Property Value </label>
+                                            <div class="input-group">
+                                                <input type="text" (keyup)="setPrice($any($event))" class="form-control"
+                                                    id="property_price" formControlName="property_price">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">AED</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label for="actual_commission" class="col-form-label">
+                                                Commission (%) </label>
+                                            <div class="input-group">
+                                                <input type="text" step="0.001" [value]="actual_commission_percentage"
+                                                    (keyup)="calculateActualComm($any($event.target).value)"
+                                                    class="form-control" id="actual_commission"
+                                                    formControlName="actual_commission">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-7">
+                                            <label for="commission_amount" class="col-form-label">
+                                                Commission amount </label>
+                                            <div class="input-group">
+                                                <input [value]="actual_commission_amount"
+                                                    (keyup)="calculateActualCommPercentage($any($event.target).value)"
+                                                    type="text" class="form-control" id="commission_amount"
+                                                    formControlName="actual_commission_amount">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">AED</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-5">
+                                            <label for="vat" class="col-form-label">VAT (%) </label>
+                                            <div class="input-group">
+                                                <input [value]="vat_percentage"
+                                                    (keyup)="calculateVAT($any($event.target).value)" type="text"
+                                                    class="form-control" id="vat" formControlName="vat">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-7">
+                                            <label for="vat_amount" class="col-form-label">VAT amount </label>
+                                            <div class="input-group">
+                                                <input [value]="vat_amount"
+                                                    (keyup)="calculateVATPercentage($any($event.target).value)"
+                                                    type="text" class="form-control" id="vat_amount"
+                                                    formControlName="vat_amount">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">AED</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-12">
+                                            <label for="total_amount" class="col-form-label">Total amount </label>
+                                            <div class="input-group">
+                                                <input type="hidden" [value]="total_amount" class="form-control"
+                                                    id="total_amount" formControlName="total_amount">
+                                                <input type="text" value="{{total_amount | number:'1.0-2' }}"
+                                                    class="form-control">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">AED</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+                        </fieldset>
+
+                        <div class="mt-4 d-flex">
+                            <span class="filler"></span>
+                            <button class="btn btn-light me-2" (click)="stage='party-data'" type="button">Back</button>
+                            <button class="btn btn-secondary" type="submit">Save & Continue</button>
+                        </div>
+
+
+                    </form>
+                </div>
+            </div>
+
+            <div *ngIf="stage=='sharing-data'">
+                <div class="p-4">
+                    <div>
+                        <div class="bg-light v-center d-flex py-2 px-3 mb-4">
+                            <p class="mb-0"> Deal details updated</p>
+                            <span class="filler"></span>
+                            <button class="btn btn-sm no-radius btn-outline-dark" (click)="viewDeal()" type="button"> Details </button>
+                        </div>
+                    </div>
+                    <fieldset class="mb-4">
+                        <div class="pt-4" *ngIf="dealID">
+                            <legend> Commission Sharing </legend>
+                            <div>
+                                <app-internalsharingmain [id]="dealID"></app-internalsharingmain>
+                            </div>
+
+                            <div class="mt-5">
+                                <app-otherexpencesmain [id]="dealID">
+                                </app-otherexpencesmain>
+                            </div>
+                            <div class="mt-5">
+                                <app-externalsharingmain [id]="dealID">
+                                </app-externalsharingmain>
+                            </div>
+
+
+                        </div>
+
+                    </fieldset>
+                    <div class="d-flex">
+                        <span class="filler"></span>
+                        <button type="button" class="btn btn-secondary">
+                            Done
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

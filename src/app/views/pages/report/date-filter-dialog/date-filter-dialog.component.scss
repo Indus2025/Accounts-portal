@@ -1,0 +1,23 @@
+// Date Filter Dialog Styles
+.dragcursor {
+    cursor: move;
+}
+
+.close-btn-icon {
+    font-size: 18px;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #333;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

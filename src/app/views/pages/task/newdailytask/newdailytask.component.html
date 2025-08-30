@@ -1,0 +1,100 @@
+<div mat-dialog-container>
+
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="bg-dark py-0 v-center d-flex dragcursor" mat-dialog-header>
+            <p class="mb-0 px-2 mr-3 text-white">
+                Daily Task
+            </p>
+            <span class="filler"></span>
+            <button (click)="manualDismiss()" class="btn-sm btn btn-danger no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div mat-dialog-content>
+        <div class="p-5 text-center" *ngIf="loader">
+            <p class="my-5"> Loading data.. </p>
+        </div>
+
+
+
+        <div class="px-4 py-4" *ngIf="!loader">
+            <div class="">
+                <button type="button" (click)="NewItem()" class="btn btn-sm btn-secondary "> New </button>
+                <div *ngIf="new_item">
+                    <div class="mb-2">
+                        <div class="row mb-2">
+                            <div class="col-3">
+                                <input #taskDateInput class="form-control" type="date" placeholder="Date">
+
+                            </div>
+                            <div class="col-9">
+                                <input #tasktitleInput class="form-control" type="text" placeholder="Title ">
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-12">
+                                <textarea #taskNoteInput class="form-control" type="text" placeholder="Note"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <button class="btn btn-secondary btn-sm"
+                            (click)="addtoList(taskDateInput.value, tasktitleInput.value,taskNoteInput.value)">
+                            <i class="feather icon-plus"></i> Add New
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex my-2">
+                <span class="filler"></span>
+                <!-- <button type="button" class="btn btn-outline-secondary btn-sm"
+                    (click)="addtoList(taskDateInput.value, tasktitleInput.value,chequeNoteInput.value)"> New
+                    Item <i class="feather icon-plus"></i> </button> -->
+            </div>
+            <fieldset>
+                <legend> Task Item </legend>
+                <ul class="ps-0 ms-0 mt-3">
+                    <li class="d-flex pb-3 border-bottom-nl v-center mb-2" *ngFor="let dt_list_each of dt_list">
+                        <div>
+                            <h5 class="mb-1">{{ dt_list_each.title | ellipsis:30}}</h5>
+                            <p class="text-muted text-sm lh-1">{{ dt_list_each.note | ellipsis:300 }}</p>
+                        </div>
+                        <span class="filler"></span>
+                        <div class="nowrap"> {{ dt_list_each.dated }} </div>
+                        <span class="px-4"></span>
+                        <div class="bg-danger pointer text-center">
+                            <div>
+                                <button class="btn btn-text btn-sm text-white" type="button"
+                                    (confirm)="deleteDT(dt_list_each.id)"
+                                    [swal]="{ title: 'Delete', text: 'Are you Sure you want to delete this cheque details', icon: 'question', confirmButtonText: 'Proceed',showDenyButton: true,  denyButtonText:'Cancel' }">
+                                    <i class="feather icon-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+                <table class="table table-small">
+                    <tbody>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </fieldset>
+
+
+            <div class="d-flex mt-2">
+                <span class="filler"></span>
+                <button type="button" (click)="finalSave()" class="btn blue-gradient2 text-white"> Submit </button>
+            </div>
+
+        </div>
+    </div>
+</div>

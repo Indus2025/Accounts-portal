@@ -1,0 +1,64 @@
+// Portal-specific row styling
+.by {
+  border-left: 3px solid #dc3545 !important;
+  background-color: #fff5f5;
+}
+
+.pf {
+  border-left: 3px solid #198754 !important;
+  background-color: #f0fff4;
+}
+
+.du {
+  border-left: 3px solid #0d6efd !important;
+  background-color: #f0f8ff;
+}
+
+// Light blue background for stat cards
+.bg-light-blue {
+  background-color: #99a0a8 !important;
+}
+
+// Profile card improvements
+.card {
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+  }
+
+  .card-body {
+    padding: 0.3rem !important;
+
+    .small {
+      font-size: 0.75rem !important;
+      margin-bottom: 0.25rem !important;
+    }
+
+    .fw-bold {
+      font-size: 0.875rem !important;
+      line-height: 1.2 !important;
+    }
+  }
+}
+
+// Profile section specific styling
+.flex-shrink-0 {
+  flex-shrink: 0 !important;
+}
+
+.flex-grow-1 {
+  flex-grow: 1 !important;
+}
+
+.gap-1 {
+  gap: 0.25rem !important;
+}
+
+.text-dark {
+  color: #212529 !important;
+}
+
+.text-muted {
+  color: #6c757d !important;
+}

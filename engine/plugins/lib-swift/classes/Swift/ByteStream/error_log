@@ -1,0 +1,4 @@
+[21-Jun-2024 07:05:24 UTC] PHP Fatal error:  Interface 'Swift_InputByteStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/ByteStream/AbstractFilterableInputStream.php on line 16
+[21-Jun-2024 07:05:26 UTC] PHP Fatal error:  Interface 'Swift_InputByteStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/ByteStream/ArrayByteStream.php on line 16
+[21-Jun-2024 07:05:28 UTC] PHP Fatal error:  Class 'Swift_ByteStream_AbstractFilterableInputStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/ByteStream/FileByteStream.php on line 16
+[21-Jun-2024 07:05:30 UTC] PHP Fatal error:  Class 'Swift_ByteStream_FileByteStream' not found in /home/indusecosystem/public_html/accounts/engine/plugins/lib-swift/classes/Swift/ByteStream/TemporaryFileByteStream.php on line 14

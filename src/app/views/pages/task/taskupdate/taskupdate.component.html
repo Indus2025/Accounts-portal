@@ -1,0 +1,92 @@
+<div mat-dialog-container>
+
+    <div cdkDragRootElement=".cdk-overlay-pane" cdkDrag>
+        <div cdkDragHandle class="v-center px-2 bg-dark d-flex dragcursor" mat-dialog-header>
+            <h5 class="text-white"> Update Task </h5>
+            <span class="filler"></span>
+            <button (click)="closeNicely()" class="pe-0 btn-sm btn btn-text text-white no-radius pointer">
+                <i class="close-btn-icon mdi mdi-window-close"></i>
+            </button>
+        </div>
+    </div>
+
+
+
+    <div class="bg-white px-3 pb-3" mat-dialog-content>
+
+        <div class="row mt-3">
+            <div class="col-md-12">
+
+                <p class="mb-1"> <b>Task name : </b> {{ task_data.title }}</p>
+
+                <div class="my-2">
+                    <p class="badge bg-light text-dark text-capitalize">Priority: {{ task_data.priority }} </p>
+                    <p class="ms-2 badge bg-danger" *ngIf="task_data.due_date">Due Date : {{
+                        read.getFormattedDateOnly(task_data.due_date) }} </p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-6 pe-1"><label class="col-form-label"> Task Progress </label>
+                        <ng-select [clearable]="false" [(ngModel)]="current_status" (change)="setStatus($event.id)"
+                            [items]="[{ title:'Task Done',id:'DONE' },{ title:'Working',id:'OPEN' },{ title:'Decline Task',id:'REJECTED' }]"
+                            bindLabel="title" bindValue="id">
+                        </ng-select>
+                    </div>
+                    <div class="col-6 ps-1"><label class="col-form-label"> Percentage </label><input
+                            (keyup)="setPercent($any($event).target.value)" min="0" max="100" type="text" matInput
+                            [(ngModel)]="current_percent" [disabled]="current_status=='DONE'" class="form-control">
+                    </div>
+                </div>
+
+                <p class="mt-2 mb-2" *ngIf="current_status=='OPEN' || current_status=='DONE' ">
+                    <ngb-progressbar [value]="current_percent" class="task-progress" [type]="percent_color">
+                        {{ current_percent }} </ngb-progressbar>
+                </p>
+
+                <div class="row" *ngIf="current_status=='OPEN' || current_status=='DONE' ">
+                    <div class="col-md-6 pe-1">
+                        <label class="col-form-label">Task Start Date </label>
+                        <div class="input-group">
+                            <input [(ngModel)]="task_start_date"
+                                (change)="setDate($any($event.target).value,'start_date')" type="datetime-local"
+                                class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 ps-1">
+                        <label class="col-form-label">Task Finish Date </label>
+                        <div class="input-group">
+                            <input [(ngModel)]="task_finish_date"
+                                (change)="setDate($any($event.target).value,'finish_date')" class="form-control"
+                                type="datetime-local">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mb-2"><label class="col-form-label"> Comment </label><textarea rows="4"
+                        placeholder="Enter your comment..." #comment_fld (keyup)="comment=comment_fld.value"
+                        class="form-control"></textarea>
+                    <div class="text-sm text-muted filler">
+                        <span class="filler"></span>
+                        <span>{{ comment_fld.value.length }} /255</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="d-flex">
+                    <span class="filler"></span>
+                    <button type="button" mat-dialog-close class="btn btn-outline-dark">
+                        Cancel </button>
+                    <span class="ms-1"></span>
+                    <button type="button" (click)="addSubmit()" class="btn btn-dark">
+                        Update </button>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
